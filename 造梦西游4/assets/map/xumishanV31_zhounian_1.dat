@@ -1,0 +1,506 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.0" orientation="orthogonal" renderorder="right-down" width="94" height="38" tilewidth="32" tileheight="32" nextobjectid="45">
+ <properties>
+  <property name="birthHeight" value="100"/>
+  <property name="birthWidth" value="100"/>
+  <property name="birthX" value="32"/>
+  <property name="birthY" value="448"/>
+ </properties>
+ <tileset firstgid="1" name="NPC头像" tilewidth="32" tileheight="32" tilecount="200" columns="10">
+  <image source="NPCtouxiang.jpg" width="320" height="640"/>
+  <tile id="0">
+   <properties>
+    <property name="npcId" value="2020"/>
+   </properties>
+  </tile>
+  <tile id="1">
+   <properties>
+    <property name="npcId" value="2021"/>
+   </properties>
+  </tile>
+  <tile id="2">
+   <properties>
+    <property name="npcId" value="2022"/>
+   </properties>
+  </tile>
+  <tile id="3">
+   <properties>
+    <property name="npcId" value="2023"/>
+   </properties>
+  </tile>
+  <tile id="4">
+   <properties>
+    <property name="npcId" value="2024"/>
+   </properties>
+  </tile>
+  <tile id="5">
+   <properties>
+    <property name="npcId" value="2051"/>
+    <property name="view" value="1"/>
+   </properties>
+  </tile>
+  <tile id="6">
+   <properties>
+    <property name="npcId" value="2081"/>
+    <property name="view" value="1"/>
+   </properties>
+  </tile>
+  <tile id="7">
+   <properties>
+    <property name="npcId" value="2101"/>
+   </properties>
+  </tile>
+  <tile id="8">
+   <properties>
+    <property name="npcId" value="2051"/>
+   </properties>
+  </tile>
+  <tile id="9">
+   <properties>
+    <property name="npcId" value="2082"/>
+   </properties>
+  </tile>
+  <tile id="10">
+   <properties>
+    <property name="npcId" value="2056"/>
+   </properties>
+  </tile>
+  <tile id="11">
+   <properties>
+    <property name="npcId" value="2083"/>
+   </properties>
+  </tile>
+  <tile id="12">
+   <properties>
+    <property name="npcId" value="2087"/>
+   </properties>
+  </tile>
+  <tile id="32">
+   <properties>
+    <property name="npcId" value="2086"/>
+   </properties>
+  </tile>
+  <tile id="40">
+   <properties>
+    <property name="npcId" value="2085"/>
+   </properties>
+  </tile>
+ </tileset>
+ <imagelayer name="bg17">
+  <image source="xumishan/bg30.png" width="3000" height="1200"/>
+ </imagelayer>
+ <imagelayer name="bg19">
+  <image source="../xumishan/拱桥.png"/>
+  <properties>
+   <property name="noChange" type="bool" value="true"/>
+   <property name="x" value="0"/>
+   <property name="y" value="0"/>
+  </properties>
+ </imagelayer>
+ <imagelayer name="bg15">
+  <image source="xumishan/bg20.png" width="3000" height="1200"/>
+ </imagelayer>
+ <imagelayer name="bg16">
+  <image source="../xumishan/拱桥.png"/>
+  <properties>
+   <property name="noChange" type="bool" value="true"/>
+   <property name="x" value="0"/>
+   <property name="y" value="0"/>
+  </properties>
+ </imagelayer>
+ <imagelayer name="bg10">
+  <image source="xumishan/bg10.png" width="3000" height="1200"/>
+ </imagelayer>
+ <imagelayer name="bg18">
+  <image source="../xumishan/拱桥.png"/>
+  <properties>
+   <property name="noChange" type="bool" value="true"/>
+   <property name="x" value="0"/>
+   <property name="y" value="0"/>
+  </properties>
+ </imagelayer>
+ <imagelayer name="bg11">
+  <image source="../xumishan/拱桥.png"/>
+  <properties>
+   <property name="noChange" type="bool" value="true"/>
+   <property name="x" value="0"/>
+   <property name="y" value="0"/>
+  </properties>
+ </imagelayer>
+ <imagelayer name="bg12">
+  <image source="../xumishan/拱桥.png"/>
+  <properties>
+   <property name="x" value="495.4"/>
+   <property name="y" value="576.8"/>
+  </properties>
+ </imagelayer>
+ <imagelayer name="front11">
+  <image source="../xumishan/拱桥.png"/>
+  <properties>
+   <property name="mouseEnabled" type="bool" value="false"/>
+   <property name="noChange" type="bool" value="true"/>
+   <property name="parent_mouseEnabled" type="bool" value="false"/>
+   <property name="x" value="0"/>
+   <property name="y" value="0"/>
+  </properties>
+ </imagelayer>
+ <objectgroup name="对象层 1">
+  <object id="1" name="monsterBirthPoint" type="models.vo.MonsterBirthVO" gid="4" x="581" y="1218" width="32" height="32">
+   <properties>
+    <property name="createAfterPoint" value="0"/>
+    <property name="createAfterPointDealAll" value="0"/>
+    <property name="id" value="1"/>
+    <property name="total" value="1"/>
+   </properties>
+  </object>
+  <object id="2" name="CreateMonsterTrigger" type="viewers.component.CreateMonsterTrigger" x="451" y="1180" width="82" height="46">
+   <properties>
+    <property name="point" value="1"/>
+   </properties>
+  </object>
+  <object id="3" name="BattleExitGateway" type="viewers.entitys.others.BattleExitGateway" x="714" y="1182" width="93" height="47">
+   <properties>
+    <property name="bId" value="0"/>
+    <property name="itemId" value="1187"/>
+    <property name="visible" value="0"/>
+   </properties>
+  </object>
+  <object id="4" name="water" type="com.game.engine.nape.WaterBody" x="2699" y="1124" width="320" height="137">
+   <properties>
+    <property name="collideMan" value="1"/>
+    <property name="density" value="6"/>
+    <property name="viscosity" value="1"/>
+   </properties>
+  </object>
+  <object id="5" name="ship" type="viewers.component.Trigger" x="2688" y="1104" width="307" height="51">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="groupType" value="floor"/>
+    <property name="height" value="40"/>
+    <property name="itemId" value="1020"/>
+    <property name="moveScreen" value="1"/>
+    <property name="night" value="1"/>
+    <property name="scaleX" value="1"/>
+    <property name="trigger" value="0"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="6" name="触发地藏" type="viewers.entitys.others.JITrigger" x="969" y="641" width="807" height="500">
+   <properties>
+    <property name="bid" value="2014"/>
+    <property name="content" value="地藏以大孝大愿度化众生，而今亦尝囚禁之苦，唯盼英雄临世，救地藏渡此劫。"/>
+    <property name="ctype" value="viewers.entitys.others.DialogTrigger"/>
+    <property name="deletedAtTriggerAfter" value="0"/>
+    <property name="deletedByBid" value="2014"/>
+    <property name="mcbtn" value="2"/>
+    <property name="playerLevel" value="30"/>
+    <property name="prevBid" value="2022"/>
+   </properties>
+  </object>
+  <object id="7" name="解救观音" type="viewers.entitys.others.JITrigger" x="994" y="664" width="807" height="500">
+   <properties>
+    <property name="bid" value="2002"/>
+    <property name="content" value="吾观世间百态，望众生脱离苦难，而今菩萨亦尝囚禁之苦。唯盼英雄临世，以大悲愿力，救观音渡此劫。"/>
+    <property name="ctype" value="viewers.entitys.others.DialogTrigger"/>
+    <property name="deletedAtTriggerAfter" value="0"/>
+    <property name="deletedByBid" value="2002"/>
+    <property name="mcbtn" value="1"/>
+    <property name="playerLevel" value="20"/>
+    <property name="prevBid" value="-1"/>
+   </properties>
+  </object>
+  <object id="8" name="触发普贤" type="viewers.entitys.others.JITrigger" x="1007" y="709" width="807" height="500">
+   <properties>
+    <property name="bid" value="2022"/>
+    <property name="content" value="普贤以无量大行度化众生，而今亦尝囚禁之苦，唯盼英雄临世，救普贤渡此劫。"/>
+    <property name="ctype" value="viewers.entitys.others.DialogTrigger"/>
+    <property name="deletedAtTriggerAfter" value="0"/>
+    <property name="deletedByBid" value="2022"/>
+    <property name="mcbtn" value="3"/>
+    <property name="playerLevel" value="25"/>
+    <property name="prevBid" value="2002"/>
+   </properties>
+  </object>
+  <object id="9" name="BattleExitGateway" type="viewers.entitys.others.BattleExitGateway" x="303.5" y="620.5" width="93" height="50">
+   <properties>
+    <property name="autoOpen" value="1"/>
+    <property name="bId" value="2082"/>
+    <property name="itemId" value="1187"/>
+    <property name="needRoleLevel" value="40"/>
+    <property name="visible" value="0"/>
+   </properties>
+  </object>
+  <object id="10" name="地板" type="Gound" x="2552" y="1120" width="136" height="256"/>
+  <object id="16" name="bg161_day" type="Trigger" x="957" y="650" width="809" height="607">
+   <properties>
+    <property name="active" type="bool" value="true"/>
+    <property name="addChildLayer" value="bg16"/>
+    <property name="aniPath" value="xumishanV1,bg161"/>
+    <property name="display" type="bool" value="true"/>
+    <property name="isOpen" type="bool" value="true"/>
+    <property name="script" value="viewers.entitys.prefabs.WImageItem"/>
+   </properties>
+  </object>
+  <object id="24" name="bg162_day" type="Trigger" x="2282" y="787" width="719" height="412">
+   <properties>
+    <property name="active" type="bool" value="true"/>
+    <property name="addChildLayer" value="bg16"/>
+    <property name="aniPath" value="xumishanV1,bg162"/>
+    <property name="display" type="bool" value="true"/>
+    <property name="isOpen" type="bool" value="true"/>
+    <property name="script" value="viewers.entitys.prefabs.WImageItem"/>
+   </properties>
+  </object>
+  <object id="12" name="bg111_day" type="Trigger" x="0" y="710" width="232" height="372">
+   <properties>
+    <property name="active" type="bool" value="false"/>
+    <property name="addChildLayer" value="bg11"/>
+    <property name="aniPath" value="xumishanV1,bg111"/>
+    <property name="display" type="bool" value="true"/>
+    <property name="isOpen" type="bool" value="false"/>
+    <property name="script" value="viewers.entitys.prefabs.WImageItem"/>
+   </properties>
+  </object>
+  <object id="27" name="bg113_day" type="Trigger" x="1688" y="662" width="165" height="149">
+   <properties>
+    <property name="active" type="bool" value="false"/>
+    <property name="addChildLayer" value="bg11"/>
+    <property name="aniPath" value="xumishanV1,bg113"/>
+    <property name="display" type="bool" value="true"/>
+    <property name="isOpen" type="bool" value="false"/>
+    <property name="script" value="viewers.entitys.prefabs.WImageItem"/>
+   </properties>
+  </object>
+  <object id="28" name="bg114_day" type="Trigger" x="1971" y="674" width="223" height="135">
+   <properties>
+    <property name="active" type="bool" value="false"/>
+    <property name="addChildLayer" value="bg11"/>
+    <property name="aniPath" value="xumishanV1,bg114"/>
+    <property name="display" type="bool" value="true"/>
+    <property name="isOpen" type="bool" value="false"/>
+    <property name="script" value="viewers.entitys.prefabs.WImageItem"/>
+   </properties>
+  </object>
+  <object id="29" name="bg115_day" type="Trigger" x="2588" y="710" width="232" height="372">
+   <properties>
+    <property name="active" type="bool" value="false"/>
+    <property name="addChildLayer" value="bg11"/>
+    <property name="aniPath" value="xumishanV1,bg115"/>
+    <property name="display" type="bool" value="true"/>
+    <property name="isOpen" type="bool" value="false"/>
+    <property name="script" value="viewers.entitys.prefabs.WImageItem"/>
+   </properties>
+  </object>
+  <object id="30" name="bg111_night" type="Trigger" x="0" y="710" width="232" height="372">
+   <properties>
+    <property name="active" type="bool" value="false"/>
+    <property name="addChildLayer" value="bg11"/>
+    <property name="aniPath" value="xumishanV1,bg111_night"/>
+    <property name="display" type="bool" value="true"/>
+    <property name="isOpen" type="bool" value="false"/>
+    <property name="script" value="viewers.entitys.prefabs.WImageItem"/>
+   </properties>
+  </object>
+  <object id="32" name="bg113_night" type="Trigger" x="1688" y="662" width="165" height="149">
+   <properties>
+    <property name="active" type="bool" value="false"/>
+    <property name="addChildLayer" value="bg11"/>
+    <property name="aniPath" value="xumishanV1,bg113_night"/>
+    <property name="display" type="bool" value="true"/>
+    <property name="isOpen" type="bool" value="false"/>
+    <property name="script" value="viewers.entitys.prefabs.WImageItem"/>
+   </properties>
+  </object>
+  <object id="33" name="bg114_night" type="Trigger" x="1971" y="674" width="223" height="135">
+   <properties>
+    <property name="active" type="bool" value="false"/>
+    <property name="addChildLayer" value="bg11"/>
+    <property name="aniPath" value="xumishanV1,bg114_night"/>
+    <property name="display" type="bool" value="true"/>
+    <property name="isOpen" type="bool" value="false"/>
+    <property name="script" value="viewers.entitys.prefabs.WImageItem"/>
+   </properties>
+  </object>
+  <object id="13" name="bg115_night" type="Trigger" x="2588" y="710" width="232" height="372">
+   <properties>
+    <property name="active" type="bool" value="false"/>
+    <property name="addChildLayer" value="bg11"/>
+    <property name="aniPath" value="xumishanV1,bg115_night"/>
+    <property name="display" type="bool" value="true"/>
+    <property name="isOpen" type="bool" value="false"/>
+    <property name="script" value="viewers.entitys.prefabs.WImageItem"/>
+   </properties>
+  </object>
+  <object id="18" name="bg191_day" type="Trigger" x="401" y="41" width="600" height="554">
+   <properties>
+    <property name="active" type="bool" value="true"/>
+    <property name="addChildLayer" value="bg19"/>
+    <property name="aniPath" value="xumishan_zhounianV1,bg191"/>
+    <property name="display" type="bool" value="true"/>
+    <property name="isOpen" type="bool" value="true"/>
+    <property name="script" value="viewers.entitys.prefabs.WImageItem"/>
+   </properties>
+  </object>
+  <object id="34" name="bg192_day" type="Trigger" x="2054" y="-128" width="600" height="554">
+   <properties>
+    <property name="active" type="bool" value="true"/>
+    <property name="addChildLayer" value="bg19"/>
+    <property name="aniPath" value="xumishan_zhounianV1,bg192"/>
+    <property name="display" type="bool" value="true"/>
+    <property name="isOpen" type="bool" value="true"/>
+    <property name="script" value="viewers.entitys.prefabs.WImageItem"/>
+   </properties>
+  </object>
+  <object id="35" name="bg193_day" type="Trigger" x="668" y="93" width="600" height="554">
+   <properties>
+    <property name="active" type="bool" value="true"/>
+    <property name="addChildLayer" value="bg19"/>
+    <property name="aniPath" value="xumishan_zhounianV1,bg193"/>
+    <property name="display" type="bool" value="true"/>
+    <property name="isOpen" type="bool" value="true"/>
+    <property name="script" value="viewers.entitys.prefabs.WImageItem"/>
+   </properties>
+  </object>
+  <object id="36" name="bg194_day" type="Trigger" x="1414" y="-66" width="600" height="554">
+   <properties>
+    <property name="active" type="bool" value="true"/>
+    <property name="addChildLayer" value="bg19"/>
+    <property name="aniPath" value="xumishan_zhounianV1,bg194"/>
+    <property name="display" type="bool" value="true"/>
+    <property name="isOpen" type="bool" value="true"/>
+    <property name="script" value="viewers.entitys.prefabs.WImageItem"/>
+   </properties>
+  </object>
+  <object id="20" name="bg181_day" type="Trigger" x="0" y="410" width="952" height="570">
+   <properties>
+    <property name="active" type="bool" value="false"/>
+    <property name="addChildLayer" value="bg18"/>
+    <property name="aniPath" value="xumishan_zhounianV1,bg181"/>
+    <property name="display" type="bool" value="true"/>
+    <property name="isOpen" type="bool" value="false"/>
+    <property name="script" value="viewers.entitys.prefabs.WImageItem"/>
+   </properties>
+  </object>
+  <object id="37" name="bg182_day" type="Trigger" x="958" y="397" width="836" height="537">
+   <properties>
+    <property name="active" type="bool" value="false"/>
+    <property name="addChildLayer" value="bg18"/>
+    <property name="aniPath" value="xumishan_zhounianV1,bg182"/>
+    <property name="display" type="bool" value="true"/>
+    <property name="isOpen" type="bool" value="false"/>
+    <property name="script" value="viewers.entitys.prefabs.WImageItem"/>
+   </properties>
+  </object>
+  <object id="38" name="bg183_day" type="Trigger" x="1810" y="190" width="1002" height="782">
+   <properties>
+    <property name="active" type="bool" value="false"/>
+    <property name="addChildLayer" value="bg18"/>
+    <property name="aniPath" value="xumishan_zhounianV1,bg183"/>
+    <property name="display" type="bool" value="true"/>
+    <property name="isOpen" type="bool" value="false"/>
+    <property name="script" value="viewers.entitys.prefabs.WImageItem"/>
+   </properties>
+  </object>
+  <object id="39" name="bg181_night" type="Trigger" x="0" y="410" width="952" height="570">
+   <properties>
+    <property name="active" type="bool" value="false"/>
+    <property name="addChildLayer" value="bg18"/>
+    <property name="aniPath" value="xumishan_zhounianV1,bg181_night"/>
+    <property name="display" type="bool" value="true"/>
+    <property name="isOpen" type="bool" value="false"/>
+    <property name="script" value="viewers.entitys.prefabs.WImageItem"/>
+   </properties>
+  </object>
+  <object id="40" name="bg182_night" type="Trigger" x="958" y="397" width="836" height="537">
+   <properties>
+    <property name="active" type="bool" value="false"/>
+    <property name="addChildLayer" value="bg18"/>
+    <property name="aniPath" value="xumishan_zhounianV1,bg182_night"/>
+    <property name="display" type="bool" value="true"/>
+    <property name="isOpen" type="bool" value="false"/>
+    <property name="script" value="viewers.entitys.prefabs.WImageItem"/>
+   </properties>
+  </object>
+  <object id="21" name="bg183_night" type="Trigger" x="1810" y="190" width="1002" height="782">
+   <properties>
+    <property name="active" type="bool" value="false"/>
+    <property name="addChildLayer" value="bg18"/>
+    <property name="aniPath" value="xumishan_zhounianV1,bg183_night"/>
+    <property name="display" type="bool" value="true"/>
+    <property name="isOpen" type="bool" value="false"/>
+    <property name="script" value="viewers.entitys.prefabs.WImageItem"/>
+   </properties>
+  </object>
+  <object id="23" name="front111_day" type="Trigger" x="1589" y="-247" width="600" height="554">
+   <properties>
+    <property name="active" type="bool" value="true"/>
+    <property name="addChildLayer" value="front11"/>
+    <property name="aniPath" value="xumishan_zhounianV1,front111"/>
+    <property name="display" type="bool" value="true"/>
+    <property name="isOpen" type="bool" value="true"/>
+    <property name="script" value="viewers.entitys.prefabs.WImageItem"/>
+   </properties>
+  </object>
+  <object id="41" name="front112_day" type="Trigger" x="0" y="0" width="600" height="554">
+   <properties>
+    <property name="active" type="bool" value="true"/>
+    <property name="addChildLayer" value="front11"/>
+    <property name="aniPath" value="xumishan_zhounianV1,front112"/>
+    <property name="display" type="bool" value="true"/>
+    <property name="isOpen" type="bool" value="true"/>
+    <property name="script" value="viewers.entitys.prefabs.WImageItem"/>
+   </properties>
+  </object>
+  <object id="42" name="front113_day" type="Trigger" x="0" y="0" width="941" height="824">
+   <properties>
+    <property name="active" type="bool" value="true"/>
+    <property name="addChildLayer" value="front11"/>
+    <property name="aniPath" value="xumishan_zhounianV1,front113"/>
+    <property name="display" type="bool" value="true"/>
+    <property name="isOpen" type="bool" value="true"/>
+    <property name="script" value="viewers.entitys.prefabs.WImageItem"/>
+   </properties>
+  </object>
+  <object id="43" name="front114_day" type="Trigger" x="1000" y="0" width="941" height="1122">
+   <properties>
+    <property name="active" type="bool" value="true"/>
+    <property name="addChildLayer" value="front11"/>
+    <property name="aniPath" value="xumishan_zhounianV1,front114"/>
+    <property name="display" type="bool" value="true"/>
+    <property name="isOpen" type="bool" value="true"/>
+    <property name="script" value="viewers.entitys.prefabs.WImageItem"/>
+   </properties>
+  </object>
+  <object id="44" name="front115_day" type="Trigger" x="2000" y="0" width="841" height="1068">
+   <properties>
+    <property name="active" type="bool" value="true"/>
+    <property name="addChildLayer" value="front11"/>
+    <property name="aniPath" value="xumishan_zhounianV1,front115"/>
+    <property name="display" type="bool" value="true"/>
+    <property name="isOpen" type="bool" value="true"/>
+    <property name="script" value="viewers.entitys.prefabs.WImageItem"/>
+   </properties>
+  </object>
+  <object id="11" name="更换白天黑夜物件" type="Trigger" x="-300" y="400" width="100" height="100">
+   <properties>
+    <property name="active" type="bool" value="true"/>
+    <property name="clipItems" value="bg161_day,bg162_day,bg111_day,bg113_day,bg114_day,bg115_day,bg111_night,bg113_night,bg114_night,bg115_night,front111_day,front112_day,front113_day,front114_day,front115_day,bg191_day,bg192_day,bg193_day,bg194_day,bg181_day,bg182_day,bg183_day,bg181_night,bg182_night,bg183_night"/>
+    <property name="dayItems" value="bg111_day,bg113_day,bg114_day,bg115_day,bg181_day,bg182_day,bg183_day"/>
+    <property name="des">常规地图
+dayItems:bg111_day,bg113_day,bg114_day,bg115_day
+nightItems:bg111_night,bg113_night,bg114_night,bg115_night
+
+周年庆
+dayItems:bg111_day,bg113_day,bg114_day,bg115_day,bg181_day,bg182_day,bg183_day
+nightItems:bg111_night,bg113_night,bg114_night,bg115_night,bg181_night,bg182_night,bg183_night</property>
+    <property name="nightItems" value="bg111_night,bg113_night,bg114_night,bg115_night,bg181_night,bg182_night,bg183_night"/>
+    <property name="script" value="viewers.entitys.prefabs.others.XumisanDayNightItemTrigger"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <layer name="npc" width="94" height="38">
+  <data encoding="base64" compression="zlib">
+   eJztztkJgEAQRMH1QlEMxPwTNAFBcIXGtep3mOaVAgAAAMBTXTrgg5Z0AEDAkA7gNXM6oGFbOgCgIVM6AIDm9ekAALiw3tzHiu2j4hfgS/Z0AMBPnB5tAGo=
+  </data>
+ </layer>
+</map>

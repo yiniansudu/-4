@@ -1,0 +1,5804 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<RECORDS>
+  <RECORD>
+
+    <id>1</id>
+    <type>1</type>
+    <name>6月充值--假的测试数据</name>
+    <rewardId>51126</rewardId>
+    <activeId>993</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>2</id>
+    <type>1</type>
+    <name>7月充值--假的测试数据</name>
+    <rewardId>51126</rewardId>
+    <activeId>993</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>3</id>
+    <type>1</type>
+    <name>8月充值--假的测试数据</name>
+    <rewardId>51126</rewardId>
+    <activeId>993</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>4</id>
+    <type>1</type>
+    <name>9月充值--假的测试数据</name>
+    <rewardId>51126</rewardId>
+    <activeId>993</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100001</id>
+    <type>1</type>
+    <name>6月充值-测试</name>
+    <rewardId>51126</rewardId>
+    <activeId>993</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100002</id>
+    <type>1</type>
+    <name>7月充值-测试</name>
+    <rewardId>51126</rewardId>
+    <activeId>993</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100003</id>
+    <type>1</type>
+    <name>8月充值-测试</name>
+    <rewardId>51126</rewardId>
+    <activeId>993</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100004</id>
+    <type>1</type>
+    <name>9月充值-测试</name>
+    <rewardId>51126</rewardId>
+    <activeId>993</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100005</id>
+    <type>1</type>
+    <name>7月充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1005</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100006</id>
+    <type>1</type>
+    <name>7月充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1005</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100007</id>
+    <type>1</type>
+    <name>7月充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1005</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100008</id>
+    <type>1</type>
+    <name>7月充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1005</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100009</id>
+    <type>1</type>
+    <name>7月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1011</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100010</id>
+    <type>1</type>
+    <name>7月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1011</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100011</id>
+    <type>1</type>
+    <name>7月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1011</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100012</id>
+    <type>1</type>
+    <name>7月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1011</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100013</id>
+    <type>1</type>
+    <name>8月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1020</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100014</id>
+    <type>1</type>
+    <name>8月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1020</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100015</id>
+    <type>1</type>
+    <name>8月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1020</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100016</id>
+    <type>1</type>
+    <name>8月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1020</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100017</id>
+    <type>1</type>
+    <name>8月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1020</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100018</id>
+    <type>1</type>
+    <name>8月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1020</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100019</id>
+    <type>1</type>
+    <name>9月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1027</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100020</id>
+    <type>1</type>
+    <name>9月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1027</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100021</id>
+    <type>1</type>
+    <name>9月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1027</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100022</id>
+    <type>1</type>
+    <name>9月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1027</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100023</id>
+    <type>1</type>
+    <name>10月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1045</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100024</id>
+    <type>1</type>
+    <name>10月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1045</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100025</id>
+    <type>1</type>
+    <name>10月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1045</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100026</id>
+    <type>1</type>
+    <name>10月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1045</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100027</id>
+    <type>1</type>
+    <name>10月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1045</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100028</id>
+    <type>1</type>
+    <name>10月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1045</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100029</id>
+    <type>1</type>
+    <name>11月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1052</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100030</id>
+    <type>1</type>
+    <name>11月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1052</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100031</id>
+    <type>1</type>
+    <name>11月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1052</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100032</id>
+    <type>1</type>
+    <name>11月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1052</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100033</id>
+    <type>1</type>
+    <name>12月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1063</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100034</id>
+    <type>1</type>
+    <name>12月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1063</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100035</id>
+    <type>1</type>
+    <name>12月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1063</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100036</id>
+    <type>1</type>
+    <name>12月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1063</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100037</id>
+    <type>1</type>
+    <name>1月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1066</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100038</id>
+    <type>1</type>
+    <name>1月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1066</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100039</id>
+    <type>1</type>
+    <name>1月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1066</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100040</id>
+    <type>1</type>
+    <name>1月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1066</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100041</id>
+    <type>1</type>
+    <name>1月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1080</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100042</id>
+    <type>1</type>
+    <name>1月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1080</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100043</id>
+    <type>1</type>
+    <name>1月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1080</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100044</id>
+    <type>1</type>
+    <name>1月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1080</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100045</id>
+    <type>1</type>
+    <name>1月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1080</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100046</id>
+    <type>1</type>
+    <name>1月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1080</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100047</id>
+    <type>1</type>
+    <name>2月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1092</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100048</id>
+    <type>1</type>
+    <name>2月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1092</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100049</id>
+    <type>1</type>
+    <name>2月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1092</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100050</id>
+    <type>1</type>
+    <name>2月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1092</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100051</id>
+    <type>1</type>
+    <name>2月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1092</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100052</id>
+    <type>1</type>
+    <name>2月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1092</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100053</id>
+    <type>1</type>
+    <name>2月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1092</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100054</id>
+    <type>1</type>
+    <name>2月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1092</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100055</id>
+    <type>1</type>
+    <name>2月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1092</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100056</id>
+    <type>1</type>
+    <name>2月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1092</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100057</id>
+    <type>1</type>
+    <name>2月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1092</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100058</id>
+    <type>1</type>
+    <name>2月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1092</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100059</id>
+    <type>1</type>
+    <name>3月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1098</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100060</id>
+    <type>1</type>
+    <name>3月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1098</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100061</id>
+    <type>1</type>
+    <name>3月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1098</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100062</id>
+    <type>1</type>
+    <name>3月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1098</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100063</id>
+    <type>1</type>
+    <name>3月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1098</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100064</id>
+    <type>1</type>
+    <name>3月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1098</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100065</id>
+    <type>1</type>
+    <name>4月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1109</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100066</id>
+    <type>1</type>
+    <name>4月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1109</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100067</id>
+    <type>1</type>
+    <name>4月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1109</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100068</id>
+    <type>1</type>
+    <name>4月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1109</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100069</id>
+    <type>1</type>
+    <name>4月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1109</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100070</id>
+    <type>1</type>
+    <name>4月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1109</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100071</id>
+    <type>1</type>
+    <name>4月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1109</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100072</id>
+    <type>1</type>
+    <name>4月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1109</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100073</id>
+    <type>1</type>
+    <name>4月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1109</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100074</id>
+    <type>1</type>
+    <name>4月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1109</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100075</id>
+    <type>1</type>
+    <name>4月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1109</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100076</id>
+    <type>1</type>
+    <name>4月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1109</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100077</id>
+    <type>1</type>
+    <name>5月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1117</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100078</id>
+    <type>1</type>
+    <name>5月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1117</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100079</id>
+    <type>1</type>
+    <name>5月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1117</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100080</id>
+    <type>1</type>
+    <name>5月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1117</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100081</id>
+    <type>1</type>
+    <name>5月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1117</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100082</id>
+    <type>1</type>
+    <name>5月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1117</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100083</id>
+    <type>1</type>
+    <name>5月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1117</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100084</id>
+    <type>1</type>
+    <name>5月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1117</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100085</id>
+    <type>1</type>
+    <name>5月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1117</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100086</id>
+    <type>1</type>
+    <name>5月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1117</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100087</id>
+    <type>1</type>
+    <name>5月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1117</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100088</id>
+    <type>1</type>
+    <name>5月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1117</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100089</id>
+    <type>1</type>
+    <name>6月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1122</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100090</id>
+    <type>1</type>
+    <name>6月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1122</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100091</id>
+    <type>1</type>
+    <name>6月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1122</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100092</id>
+    <type>1</type>
+    <name>6月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1122</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100093</id>
+    <type>1</type>
+    <name>6月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1122</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100094</id>
+    <type>1</type>
+    <name>6月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1122</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100095</id>
+    <type>1</type>
+    <name>6月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1122</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100096</id>
+    <type>1</type>
+    <name>6月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1122</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100097</id>
+    <type>1</type>
+    <name>6月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1122</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100098</id>
+    <type>1</type>
+    <name>6月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1122</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100099</id>
+    <type>1</type>
+    <name>6月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1122</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100100</id>
+    <type>1</type>
+    <name>6月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1122</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100101</id>
+    <type>1</type>
+    <name>7月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1133</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100102</id>
+    <type>1</type>
+    <name>7月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1133</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100103</id>
+    <type>1</type>
+    <name>7月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1133</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100104</id>
+    <type>1</type>
+    <name>7月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1133</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100105</id>
+    <type>1</type>
+    <name>7月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1133</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100106</id>
+    <type>1</type>
+    <name>7月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1133</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100107</id>
+    <type>1</type>
+    <name>7月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1133</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100108</id>
+    <type>1</type>
+    <name>7月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1133</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100109</id>
+    <type>1</type>
+    <name>7月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1133</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100110</id>
+    <type>1</type>
+    <name>7月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1133</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100111</id>
+    <type>1</type>
+    <name>7月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1133</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100112</id>
+    <type>1</type>
+    <name>7月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1133</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100113</id>
+    <type>1</type>
+    <name>7月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1133</activeId>
+    <maxNum>1</maxNum>
+    <extGem>170000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100114</id>
+    <type>1</type>
+    <name>7月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1133</activeId>
+    <maxNum>1</maxNum>
+    <extGem>180000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100115</id>
+    <type>1</type>
+    <name>7月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1133</activeId>
+    <maxNum>1</maxNum>
+    <extGem>190000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100116</id>
+    <type>1</type>
+    <name>7月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1133</activeId>
+    <maxNum>1</maxNum>
+    <extGem>200000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100117</id>
+    <type>1</type>
+    <name>7月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1141</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100118</id>
+    <type>1</type>
+    <name>7月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1141</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100119</id>
+    <type>1</type>
+    <name>7月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1141</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100120</id>
+    <type>1</type>
+    <name>7月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1141</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100121</id>
+    <type>1</type>
+    <name>7月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1141</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100122</id>
+    <type>1</type>
+    <name>7月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1141</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100123</id>
+    <type>1</type>
+    <name>7月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1141</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100124</id>
+    <type>1</type>
+    <name>7月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1141</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100125</id>
+    <type>1</type>
+    <name>7月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1141</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100126</id>
+    <type>1</type>
+    <name>7月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1141</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100127</id>
+    <type>1</type>
+    <name>7月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1141</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100128</id>
+    <type>1</type>
+    <name>7月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1141</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100129</id>
+    <type>1</type>
+    <name>7月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1141</activeId>
+    <maxNum>1</maxNum>
+    <extGem>170000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100130</id>
+    <type>1</type>
+    <name>7月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1141</activeId>
+    <maxNum>1</maxNum>
+    <extGem>180000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100131</id>
+    <type>1</type>
+    <name>7月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1141</activeId>
+    <maxNum>1</maxNum>
+    <extGem>190000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100132</id>
+    <type>1</type>
+    <name>7月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1141</activeId>
+    <maxNum>1</maxNum>
+    <extGem>200000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100133</id>
+    <type>1</type>
+    <name>8月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1148</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100134</id>
+    <type>1</type>
+    <name>8月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1148</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100135</id>
+    <type>1</type>
+    <name>8月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1148</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100136</id>
+    <type>1</type>
+    <name>8月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1148</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100137</id>
+    <type>1</type>
+    <name>8月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1148</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100138</id>
+    <type>1</type>
+    <name>8月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1148</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100139</id>
+    <type>1</type>
+    <name>8月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1148</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100140</id>
+    <type>1</type>
+    <name>8月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1148</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100141</id>
+    <type>1</type>
+    <name>8月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1148</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100142</id>
+    <type>1</type>
+    <name>8月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1148</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100143</id>
+    <type>1</type>
+    <name>8月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1148</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100144</id>
+    <type>1</type>
+    <name>8月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1148</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100145</id>
+    <type>1</type>
+    <name>8月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1148</activeId>
+    <maxNum>1</maxNum>
+    <extGem>170000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100146</id>
+    <type>1</type>
+    <name>8月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1148</activeId>
+    <maxNum>1</maxNum>
+    <extGem>180000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100147</id>
+    <type>1</type>
+    <name>8月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1148</activeId>
+    <maxNum>1</maxNum>
+    <extGem>190000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100148</id>
+    <type>1</type>
+    <name>8月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1148</activeId>
+    <maxNum>1</maxNum>
+    <extGem>200000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100149</id>
+    <type>1</type>
+    <name>8月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1153</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100150</id>
+    <type>1</type>
+    <name>8月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1153</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100151</id>
+    <type>1</type>
+    <name>8月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1153</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100152</id>
+    <type>1</type>
+    <name>8月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1153</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100153</id>
+    <type>1</type>
+    <name>8月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1153</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100154</id>
+    <type>1</type>
+    <name>8月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1153</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100155</id>
+    <type>1</type>
+    <name>8月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1153</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100156</id>
+    <type>1</type>
+    <name>8月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1153</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100157</id>
+    <type>1</type>
+    <name>8月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1153</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100158</id>
+    <type>1</type>
+    <name>8月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1153</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100159</id>
+    <type>1</type>
+    <name>8月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1153</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100160</id>
+    <type>1</type>
+    <name>8月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1153</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100161</id>
+    <type>1</type>
+    <name>8月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1153</activeId>
+    <maxNum>1</maxNum>
+    <extGem>170000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100162</id>
+    <type>1</type>
+    <name>8月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1153</activeId>
+    <maxNum>1</maxNum>
+    <extGem>180000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100163</id>
+    <type>1</type>
+    <name>8月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1153</activeId>
+    <maxNum>1</maxNum>
+    <extGem>190000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100164</id>
+    <type>1</type>
+    <name>8月第二波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1153</activeId>
+    <maxNum>1</maxNum>
+    <extGem>200000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100165</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1178</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100166</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1178</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100167</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1178</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100168</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1178</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100169</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1178</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100170</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1178</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100171</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1178</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100172</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1178</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100173</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1178</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100174</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1178</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100175</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1178</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100176</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1178</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100177</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1178</activeId>
+    <maxNum>1</maxNum>
+    <extGem>170000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100178</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1178</activeId>
+    <maxNum>1</maxNum>
+    <extGem>180000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100179</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1178</activeId>
+    <maxNum>1</maxNum>
+    <extGem>190000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100180</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1178</activeId>
+    <maxNum>1</maxNum>
+    <extGem>200000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100181</id>
+    <type>1</type>
+    <name>11月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1185</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100182</id>
+    <type>1</type>
+    <name>11月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1185</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100183</id>
+    <type>1</type>
+    <name>11月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1185</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100184</id>
+    <type>1</type>
+    <name>11月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1185</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100185</id>
+    <type>1</type>
+    <name>11月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1185</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100186</id>
+    <type>1</type>
+    <name>11月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1185</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100187</id>
+    <type>1</type>
+    <name>11月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1185</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100188</id>
+    <type>1</type>
+    <name>11月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1185</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100189</id>
+    <type>1</type>
+    <name>11月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1185</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100190</id>
+    <type>1</type>
+    <name>11月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1185</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100191</id>
+    <type>1</type>
+    <name>11月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1185</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100192</id>
+    <type>1</type>
+    <name>11月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1185</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100193</id>
+    <type>1</type>
+    <name>12月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1201</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100194</id>
+    <type>1</type>
+    <name>12月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1201</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100195</id>
+    <type>1</type>
+    <name>12月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1201</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100196</id>
+    <type>1</type>
+    <name>12月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1201</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100197</id>
+    <type>1</type>
+    <name>12月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1201</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100198</id>
+    <type>1</type>
+    <name>12月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1201</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100199</id>
+    <type>1</type>
+    <name>12月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1201</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100200</id>
+    <type>1</type>
+    <name>12月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1201</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100201</id>
+    <type>1</type>
+    <name>12月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1201</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100202</id>
+    <type>1</type>
+    <name>12月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1201</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100203</id>
+    <type>1</type>
+    <name>12月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1201</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100204</id>
+    <type>1</type>
+    <name>12月第一波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1201</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100205</id>
+    <type>1</type>
+    <name>12月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1207</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100206</id>
+    <type>1</type>
+    <name>12月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1207</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100207</id>
+    <type>1</type>
+    <name>12月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1207</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100208</id>
+    <type>1</type>
+    <name>12月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1207</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100209</id>
+    <type>1</type>
+    <name>12月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1207</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100210</id>
+    <type>1</type>
+    <name>12月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1207</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100211</id>
+    <type>1</type>
+    <name>12月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1207</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100212</id>
+    <type>1</type>
+    <name>12月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1207</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100213</id>
+    <type>1</type>
+    <name>12月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1207</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100214</id>
+    <type>1</type>
+    <name>12月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1207</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100215</id>
+    <type>1</type>
+    <name>12月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1207</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100216</id>
+    <type>1</type>
+    <name>12月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1207</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100217</id>
+    <type>1</type>
+    <name>12月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1207</activeId>
+    <maxNum>1</maxNum>
+    <extGem>170000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100218</id>
+    <type>1</type>
+    <name>12月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1207</activeId>
+    <maxNum>1</maxNum>
+    <extGem>180000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100219</id>
+    <type>1</type>
+    <name>12月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1207</activeId>
+    <maxNum>1</maxNum>
+    <extGem>190000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100220</id>
+    <type>1</type>
+    <name>12月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1207</activeId>
+    <maxNum>1</maxNum>
+    <extGem>200000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100221</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1216</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100222</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1216</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100223</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1216</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100224</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1216</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100225</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1216</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100226</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1216</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100227</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1216</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100228</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1216</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100229</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1216</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100230</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1216</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100231</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1216</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100232</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1216</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100233</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1216</activeId>
+    <maxNum>1</maxNum>
+    <extGem>170000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100234</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1216</activeId>
+    <maxNum>1</maxNum>
+    <extGem>180000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100235</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1216</activeId>
+    <maxNum>1</maxNum>
+    <extGem>190000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100236</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1216</activeId>
+    <maxNum>1</maxNum>
+    <extGem>200000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100237</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1216</activeId>
+    <maxNum>1</maxNum>
+    <extGem>210000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100238</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1216</activeId>
+    <maxNum>1</maxNum>
+    <extGem>220000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100239</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1216</activeId>
+    <maxNum>1</maxNum>
+    <extGem>230000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100240</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1216</activeId>
+    <maxNum>1</maxNum>
+    <extGem>240000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100241</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1216</activeId>
+    <maxNum>1</maxNum>
+    <extGem>250000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100242</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1216</activeId>
+    <maxNum>1</maxNum>
+    <extGem>260000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100243</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1216</activeId>
+    <maxNum>1</maxNum>
+    <extGem>270000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100244</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1216</activeId>
+    <maxNum>1</maxNum>
+    <extGem>280000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100245</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1216</activeId>
+    <maxNum>1</maxNum>
+    <extGem>290000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100246</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1216</activeId>
+    <maxNum>1</maxNum>
+    <extGem>300000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100247</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1228</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100248</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1228</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100249</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1228</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100250</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1228</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100251</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1228</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100252</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1228</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100253</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1228</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100254</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1228</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100255</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1228</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100256</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1228</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100257</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1228</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100258</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1228</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100259</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1228</activeId>
+    <maxNum>1</maxNum>
+    <extGem>170000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100260</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1228</activeId>
+    <maxNum>1</maxNum>
+    <extGem>180000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100261</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1228</activeId>
+    <maxNum>1</maxNum>
+    <extGem>190000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100262</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1228</activeId>
+    <maxNum>1</maxNum>
+    <extGem>200000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100263</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1228</activeId>
+    <maxNum>1</maxNum>
+    <extGem>210000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100264</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1228</activeId>
+    <maxNum>1</maxNum>
+    <extGem>220000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100265</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1228</activeId>
+    <maxNum>1</maxNum>
+    <extGem>230000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100266</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1228</activeId>
+    <maxNum>1</maxNum>
+    <extGem>240000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100267</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1228</activeId>
+    <maxNum>1</maxNum>
+    <extGem>250000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100268</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1228</activeId>
+    <maxNum>1</maxNum>
+    <extGem>260000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100269</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1228</activeId>
+    <maxNum>1</maxNum>
+    <extGem>270000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100270</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1228</activeId>
+    <maxNum>1</maxNum>
+    <extGem>280000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100271</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1228</activeId>
+    <maxNum>1</maxNum>
+    <extGem>290000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100272</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1228</activeId>
+    <maxNum>1</maxNum>
+    <extGem>300000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100273</id>
+    <type>1</type>
+    <name>3月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1234</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100274</id>
+    <type>1</type>
+    <name>3月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1234</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100275</id>
+    <type>1</type>
+    <name>3月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1234</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100276</id>
+    <type>1</type>
+    <name>3月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1234</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100277</id>
+    <type>1</type>
+    <name>3月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1234</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100278</id>
+    <type>1</type>
+    <name>3月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1234</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100279</id>
+    <type>1</type>
+    <name>3月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1234</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100280</id>
+    <type>1</type>
+    <name>3月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1234</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100281</id>
+    <type>1</type>
+    <name>3月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1234</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100282</id>
+    <type>1</type>
+    <name>3月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1234</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100283</id>
+    <type>1</type>
+    <name>3月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1234</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100284</id>
+    <type>1</type>
+    <name>3月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1234</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100285</id>
+    <type>1</type>
+    <name>4月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1245</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100286</id>
+    <type>1</type>
+    <name>4月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1245</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100287</id>
+    <type>1</type>
+    <name>4月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1245</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100288</id>
+    <type>1</type>
+    <name>4月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1245</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100289</id>
+    <type>1</type>
+    <name>4月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1245</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100290</id>
+    <type>1</type>
+    <name>4月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1245</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100291</id>
+    <type>1</type>
+    <name>4月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1245</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100292</id>
+    <type>1</type>
+    <name>4月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1245</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100293</id>
+    <type>1</type>
+    <name>4月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1245</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100294</id>
+    <type>1</type>
+    <name>4月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1245</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100295</id>
+    <type>1</type>
+    <name>4月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1245</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100296</id>
+    <type>1</type>
+    <name>4月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1245</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100297</id>
+    <type>1</type>
+    <name>5月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1252</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100298</id>
+    <type>1</type>
+    <name>5月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1252</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100299</id>
+    <type>1</type>
+    <name>5月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1252</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100300</id>
+    <type>1</type>
+    <name>5月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1252</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100301</id>
+    <type>1</type>
+    <name>5月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1252</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100302</id>
+    <type>1</type>
+    <name>5月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1252</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100303</id>
+    <type>1</type>
+    <name>5月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1252</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100304</id>
+    <type>1</type>
+    <name>5月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1252</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100305</id>
+    <type>1</type>
+    <name>5月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1252</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100306</id>
+    <type>1</type>
+    <name>5月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1252</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100307</id>
+    <type>1</type>
+    <name>5月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1252</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100308</id>
+    <type>1</type>
+    <name>5月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1252</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100309</id>
+    <type>1</type>
+    <name>5月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1252</activeId>
+    <maxNum>1</maxNum>
+    <extGem>170000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100310</id>
+    <type>1</type>
+    <name>5月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1252</activeId>
+    <maxNum>1</maxNum>
+    <extGem>180000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100311</id>
+    <type>1</type>
+    <name>5月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1252</activeId>
+    <maxNum>1</maxNum>
+    <extGem>190000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100312</id>
+    <type>1</type>
+    <name>5月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1252</activeId>
+    <maxNum>1</maxNum>
+    <extGem>200000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100313</id>
+    <type>1</type>
+    <name>6月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1258</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100314</id>
+    <type>1</type>
+    <name>6月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1258</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100315</id>
+    <type>1</type>
+    <name>6月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1258</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100316</id>
+    <type>1</type>
+    <name>6月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1258</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100317</id>
+    <type>1</type>
+    <name>6月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1258</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100318</id>
+    <type>1</type>
+    <name>6月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1258</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100319</id>
+    <type>1</type>
+    <name>6月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1258</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100320</id>
+    <type>1</type>
+    <name>6月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1258</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100321</id>
+    <type>1</type>
+    <name>6月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1258</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100322</id>
+    <type>1</type>
+    <name>6月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1258</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100323</id>
+    <type>1</type>
+    <name>6月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1258</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100324</id>
+    <type>1</type>
+    <name>6月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1258</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100325</id>
+    <type>1</type>
+    <name>6月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1258</activeId>
+    <maxNum>1</maxNum>
+    <extGem>170000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100326</id>
+    <type>1</type>
+    <name>6月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1258</activeId>
+    <maxNum>1</maxNum>
+    <extGem>180000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100327</id>
+    <type>1</type>
+    <name>6月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1258</activeId>
+    <maxNum>1</maxNum>
+    <extGem>190000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100328</id>
+    <type>1</type>
+    <name>6月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1258</activeId>
+    <maxNum>1</maxNum>
+    <extGem>200000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100329</id>
+    <type>1</type>
+    <name>6月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1271</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100330</id>
+    <type>1</type>
+    <name>6月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1271</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100331</id>
+    <type>1</type>
+    <name>6月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1271</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100332</id>
+    <type>1</type>
+    <name>6月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1271</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100333</id>
+    <type>1</type>
+    <name>6月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1271</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100334</id>
+    <type>1</type>
+    <name>6月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1271</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100335</id>
+    <type>1</type>
+    <name>6月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1271</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100336</id>
+    <type>1</type>
+    <name>6月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1271</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100337</id>
+    <type>1</type>
+    <name>6月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1271</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100338</id>
+    <type>1</type>
+    <name>6月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1271</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100339</id>
+    <type>1</type>
+    <name>6月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1271</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100340</id>
+    <type>1</type>
+    <name>6月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1271</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100341</id>
+    <type>1</type>
+    <name>6月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1271</activeId>
+    <maxNum>1</maxNum>
+    <extGem>170000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100342</id>
+    <type>1</type>
+    <name>6月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1271</activeId>
+    <maxNum>1</maxNum>
+    <extGem>180000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100343</id>
+    <type>1</type>
+    <name>6月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1271</activeId>
+    <maxNum>1</maxNum>
+    <extGem>190000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100344</id>
+    <type>1</type>
+    <name>6月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1271</activeId>
+    <maxNum>1</maxNum>
+    <extGem>200000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100345</id>
+    <type>1</type>
+    <name>7月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1277</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100346</id>
+    <type>1</type>
+    <name>7月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1277</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100347</id>
+    <type>1</type>
+    <name>7月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1277</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100348</id>
+    <type>1</type>
+    <name>7月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1277</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100349</id>
+    <type>1</type>
+    <name>7月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1277</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100350</id>
+    <type>1</type>
+    <name>7月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1277</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100351</id>
+    <type>1</type>
+    <name>7月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1277</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100352</id>
+    <type>1</type>
+    <name>7月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1277</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100353</id>
+    <type>1</type>
+    <name>7月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1277</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100354</id>
+    <type>1</type>
+    <name>7月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1277</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100355</id>
+    <type>1</type>
+    <name>7月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1277</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100356</id>
+    <type>1</type>
+    <name>7月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1277</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100357</id>
+    <type>1</type>
+    <name>7月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1277</activeId>
+    <maxNum>1</maxNum>
+    <extGem>170000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100358</id>
+    <type>1</type>
+    <name>7月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1277</activeId>
+    <maxNum>1</maxNum>
+    <extGem>180000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100359</id>
+    <type>1</type>
+    <name>7月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1277</activeId>
+    <maxNum>1</maxNum>
+    <extGem>190000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100360</id>
+    <type>1</type>
+    <name>7月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1277</activeId>
+    <maxNum>1</maxNum>
+    <extGem>200000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100361</id>
+    <type>1</type>
+    <name>8月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1285</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100362</id>
+    <type>1</type>
+    <name>8月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1285</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100363</id>
+    <type>1</type>
+    <name>8月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1285</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100364</id>
+    <type>1</type>
+    <name>8月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1285</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100365</id>
+    <type>1</type>
+    <name>8月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1285</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100366</id>
+    <type>1</type>
+    <name>8月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1285</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100367</id>
+    <type>1</type>
+    <name>8月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1285</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100368</id>
+    <type>1</type>
+    <name>8月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1285</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100369</id>
+    <type>1</type>
+    <name>8月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1285</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100370</id>
+    <type>1</type>
+    <name>8月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1285</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100371</id>
+    <type>1</type>
+    <name>8月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1285</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100372</id>
+    <type>1</type>
+    <name>8月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1285</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100373</id>
+    <type>1</type>
+    <name>8月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1285</activeId>
+    <maxNum>1</maxNum>
+    <extGem>170000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100374</id>
+    <type>1</type>
+    <name>8月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1285</activeId>
+    <maxNum>1</maxNum>
+    <extGem>180000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100375</id>
+    <type>1</type>
+    <name>8月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1285</activeId>
+    <maxNum>1</maxNum>
+    <extGem>190000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100376</id>
+    <type>1</type>
+    <name>8月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1285</activeId>
+    <maxNum>1</maxNum>
+    <extGem>200000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100377</id>
+    <type>1</type>
+    <name>8月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1291</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100378</id>
+    <type>1</type>
+    <name>8月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1291</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100379</id>
+    <type>1</type>
+    <name>8月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1291</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100380</id>
+    <type>1</type>
+    <name>8月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1291</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100381</id>
+    <type>1</type>
+    <name>8月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1291</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100382</id>
+    <type>1</type>
+    <name>8月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1291</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100383</id>
+    <type>1</type>
+    <name>8月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1291</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100384</id>
+    <type>1</type>
+    <name>8月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1291</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100385</id>
+    <type>1</type>
+    <name>8月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1291</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100386</id>
+    <type>1</type>
+    <name>8月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1291</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100387</id>
+    <type>1</type>
+    <name>8月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1291</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100388</id>
+    <type>1</type>
+    <name>8月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1291</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100389</id>
+    <type>1</type>
+    <name>8月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1291</activeId>
+    <maxNum>1</maxNum>
+    <extGem>170000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100390</id>
+    <type>1</type>
+    <name>8月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1291</activeId>
+    <maxNum>1</maxNum>
+    <extGem>180000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100391</id>
+    <type>1</type>
+    <name>8月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1291</activeId>
+    <maxNum>1</maxNum>
+    <extGem>190000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100392</id>
+    <type>1</type>
+    <name>8月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1291</activeId>
+    <maxNum>1</maxNum>
+    <extGem>200000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100393</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1292</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100394</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1292</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100395</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1292</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100396</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1292</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100397</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1292</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100398</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1292</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100399</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1292</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100400</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1292</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100401</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1292</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100402</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1292</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100403</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1292</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100404</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1292</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100405</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1292</activeId>
+    <maxNum>1</maxNum>
+    <extGem>170000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100406</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1292</activeId>
+    <maxNum>1</maxNum>
+    <extGem>180000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100407</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1292</activeId>
+    <maxNum>1</maxNum>
+    <extGem>190000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100408</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1292</activeId>
+    <maxNum>1</maxNum>
+    <extGem>200000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100409</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1292</activeId>
+    <maxNum>1</maxNum>
+    <extGem>210000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100410</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1292</activeId>
+    <maxNum>1</maxNum>
+    <extGem>220000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100411</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1292</activeId>
+    <maxNum>1</maxNum>
+    <extGem>230000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100412</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1292</activeId>
+    <maxNum>1</maxNum>
+    <extGem>240000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100413</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1292</activeId>
+    <maxNum>1</maxNum>
+    <extGem>250000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100414</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1292</activeId>
+    <maxNum>1</maxNum>
+    <extGem>260000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100415</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1292</activeId>
+    <maxNum>1</maxNum>
+    <extGem>270000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100416</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1292</activeId>
+    <maxNum>1</maxNum>
+    <extGem>280000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100417</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1292</activeId>
+    <maxNum>1</maxNum>
+    <extGem>290000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100418</id>
+    <type>1</type>
+    <name>9月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1292</activeId>
+    <maxNum>1</maxNum>
+    <extGem>300000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100419</id>
+    <type>1</type>
+    <name>11月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1293</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100420</id>
+    <type>1</type>
+    <name>11月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1293</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100421</id>
+    <type>1</type>
+    <name>11月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1293</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100422</id>
+    <type>1</type>
+    <name>11月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1293</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100423</id>
+    <type>1</type>
+    <name>11月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1293</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100424</id>
+    <type>1</type>
+    <name>11月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1293</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100425</id>
+    <type>1</type>
+    <name>11月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1293</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100426</id>
+    <type>1</type>
+    <name>11月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1293</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100427</id>
+    <type>1</type>
+    <name>11月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1293</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100428</id>
+    <type>1</type>
+    <name>11月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1293</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100429</id>
+    <type>1</type>
+    <name>11月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1293</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100430</id>
+    <type>1</type>
+    <name>11月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1293</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100431</id>
+    <type>1</type>
+    <name>11月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1318</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100432</id>
+    <type>1</type>
+    <name>11月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1318</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100433</id>
+    <type>1</type>
+    <name>11月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1318</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100434</id>
+    <type>1</type>
+    <name>11月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1318</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100435</id>
+    <type>1</type>
+    <name>11月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1318</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100436</id>
+    <type>1</type>
+    <name>11月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1318</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100437</id>
+    <type>1</type>
+    <name>11月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1318</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100438</id>
+    <type>1</type>
+    <name>11月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1318</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100439</id>
+    <type>1</type>
+    <name>11月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1318</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100440</id>
+    <type>1</type>
+    <name>11月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1318</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100441</id>
+    <type>1</type>
+    <name>11月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1318</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100442</id>
+    <type>1</type>
+    <name>11月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1318</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100443</id>
+    <type>1</type>
+    <name>12月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1324</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100444</id>
+    <type>1</type>
+    <name>12月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1324</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100445</id>
+    <type>1</type>
+    <name>12月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1324</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100446</id>
+    <type>1</type>
+    <name>12月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1324</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100447</id>
+    <type>1</type>
+    <name>12月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1324</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100448</id>
+    <type>1</type>
+    <name>12月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1324</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100449</id>
+    <type>1</type>
+    <name>12月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1324</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100450</id>
+    <type>1</type>
+    <name>12月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1324</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100451</id>
+    <type>1</type>
+    <name>12月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1324</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100452</id>
+    <type>1</type>
+    <name>12月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1324</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100453</id>
+    <type>1</type>
+    <name>12月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1324</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100454</id>
+    <type>1</type>
+    <name>12月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1324</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100455</id>
+    <type>1</type>
+    <name>12月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1324</activeId>
+    <maxNum>1</maxNum>
+    <extGem>170000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100456</id>
+    <type>1</type>
+    <name>12月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1324</activeId>
+    <maxNum>1</maxNum>
+    <extGem>180000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100457</id>
+    <type>1</type>
+    <name>12月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1324</activeId>
+    <maxNum>1</maxNum>
+    <extGem>190000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100458</id>
+    <type>1</type>
+    <name>12月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1324</activeId>
+    <maxNum>1</maxNum>
+    <extGem>200000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100459</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1336</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100460</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1336</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100461</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1336</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100462</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1336</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100463</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1336</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100464</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1336</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100465</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1336</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100466</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1336</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100467</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1336</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100468</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1336</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100469</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1336</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100470</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1336</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100471</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1336</activeId>
+    <maxNum>1</maxNum>
+    <extGem>170000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100472</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1336</activeId>
+    <maxNum>1</maxNum>
+    <extGem>180000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100473</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1336</activeId>
+    <maxNum>1</maxNum>
+    <extGem>190000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100474</id>
+    <type>1</type>
+    <name>1月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1336</activeId>
+    <maxNum>1</maxNum>
+    <extGem>200000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100475</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1344</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100476</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1344</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100477</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1344</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100478</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1344</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100479</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1344</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100480</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1344</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100481</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1344</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100482</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1344</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100483</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1344</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100484</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1344</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100485</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1344</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100486</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1344</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100487</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1344</activeId>
+    <maxNum>1</maxNum>
+    <extGem>170000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100488</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1344</activeId>
+    <maxNum>1</maxNum>
+    <extGem>180000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100489</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1344</activeId>
+    <maxNum>1</maxNum>
+    <extGem>190000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100490</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1344</activeId>
+    <maxNum>1</maxNum>
+    <extGem>200000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100491</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1344</activeId>
+    <maxNum>1</maxNum>
+    <extGem>210000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100492</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1344</activeId>
+    <maxNum>1</maxNum>
+    <extGem>220000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100493</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1344</activeId>
+    <maxNum>1</maxNum>
+    <extGem>230000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100494</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1344</activeId>
+    <maxNum>1</maxNum>
+    <extGem>240000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100495</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1344</activeId>
+    <maxNum>1</maxNum>
+    <extGem>250000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100496</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1344</activeId>
+    <maxNum>1</maxNum>
+    <extGem>260000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100497</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1344</activeId>
+    <maxNum>1</maxNum>
+    <extGem>270000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100498</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1344</activeId>
+    <maxNum>1</maxNum>
+    <extGem>280000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100499</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1344</activeId>
+    <maxNum>1</maxNum>
+    <extGem>290000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100500</id>
+    <type>1</type>
+    <name>2月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1344</activeId>
+    <maxNum>1</maxNum>
+    <extGem>300000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100501</id>
+    <type>1</type>
+    <name>2月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1353</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100502</id>
+    <type>1</type>
+    <name>2月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1353</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100503</id>
+    <type>1</type>
+    <name>2月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1353</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100504</id>
+    <type>1</type>
+    <name>2月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1353</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100505</id>
+    <type>1</type>
+    <name>2月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1353</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100506</id>
+    <type>1</type>
+    <name>2月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1353</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100507</id>
+    <type>1</type>
+    <name>2月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1353</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100508</id>
+    <type>1</type>
+    <name>2月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1353</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100509</id>
+    <type>1</type>
+    <name>2月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1353</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100510</id>
+    <type>1</type>
+    <name>2月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1353</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100511</id>
+    <type>1</type>
+    <name>2月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1353</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100512</id>
+    <type>1</type>
+    <name>2月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1353</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100513</id>
+    <type>1</type>
+    <name>2月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1353</activeId>
+    <maxNum>1</maxNum>
+    <extGem>170000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100514</id>
+    <type>1</type>
+    <name>2月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1353</activeId>
+    <maxNum>1</maxNum>
+    <extGem>180000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100515</id>
+    <type>1</type>
+    <name>2月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1353</activeId>
+    <maxNum>1</maxNum>
+    <extGem>190000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100516</id>
+    <type>1</type>
+    <name>2月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1353</activeId>
+    <maxNum>1</maxNum>
+    <extGem>200000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100517</id>
+    <type>1</type>
+    <name>2月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1353</activeId>
+    <maxNum>1</maxNum>
+    <extGem>210000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100518</id>
+    <type>1</type>
+    <name>2月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1353</activeId>
+    <maxNum>1</maxNum>
+    <extGem>220000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100519</id>
+    <type>1</type>
+    <name>2月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1353</activeId>
+    <maxNum>1</maxNum>
+    <extGem>230000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100520</id>
+    <type>1</type>
+    <name>2月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1353</activeId>
+    <maxNum>1</maxNum>
+    <extGem>240000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100521</id>
+    <type>1</type>
+    <name>2月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1353</activeId>
+    <maxNum>1</maxNum>
+    <extGem>250000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100522</id>
+    <type>1</type>
+    <name>2月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1353</activeId>
+    <maxNum>1</maxNum>
+    <extGem>260000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100523</id>
+    <type>1</type>
+    <name>2月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1353</activeId>
+    <maxNum>1</maxNum>
+    <extGem>270000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100524</id>
+    <type>1</type>
+    <name>2月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1353</activeId>
+    <maxNum>1</maxNum>
+    <extGem>280000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100525</id>
+    <type>1</type>
+    <name>2月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1353</activeId>
+    <maxNum>1</maxNum>
+    <extGem>290000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100526</id>
+    <type>1</type>
+    <name>2月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1353</activeId>
+    <maxNum>1</maxNum>
+    <extGem>300000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100527</id>
+    <type>1</type>
+    <name>3月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1360</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100528</id>
+    <type>1</type>
+    <name>3月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1360</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100529</id>
+    <type>1</type>
+    <name>3月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1360</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100530</id>
+    <type>1</type>
+    <name>3月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1360</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100531</id>
+    <type>1</type>
+    <name>3月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1360</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100532</id>
+    <type>1</type>
+    <name>3月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1360</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100533</id>
+    <type>1</type>
+    <name>3月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1360</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100534</id>
+    <type>1</type>
+    <name>3月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1360</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100535</id>
+    <type>1</type>
+    <name>3月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1360</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100536</id>
+    <type>1</type>
+    <name>3月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1360</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100537</id>
+    <type>1</type>
+    <name>3月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1360</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100538</id>
+    <type>1</type>
+    <name>3月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1360</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100539</id>
+    <type>1</type>
+    <name>4月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1373</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100540</id>
+    <type>1</type>
+    <name>4月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1373</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100541</id>
+    <type>1</type>
+    <name>4月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1373</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100542</id>
+    <type>1</type>
+    <name>4月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1373</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100543</id>
+    <type>1</type>
+    <name>4月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1373</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100544</id>
+    <type>1</type>
+    <name>4月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1373</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100545</id>
+    <type>1</type>
+    <name>4月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1373</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100546</id>
+    <type>1</type>
+    <name>4月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1373</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100547</id>
+    <type>1</type>
+    <name>4月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1373</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100548</id>
+    <type>1</type>
+    <name>4月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1373</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100549</id>
+    <type>1</type>
+    <name>4月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1373</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100550</id>
+    <type>1</type>
+    <name>4月第1波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1373</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100551</id>
+    <type>1</type>
+    <name>4月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1380</activeId>
+    <maxNum>1</maxNum>
+    <extGem>50000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100552</id>
+    <type>1</type>
+    <name>4月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1380</activeId>
+    <maxNum>1</maxNum>
+    <extGem>60000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100553</id>
+    <type>1</type>
+    <name>4月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1380</activeId>
+    <maxNum>1</maxNum>
+    <extGem>70000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100554</id>
+    <type>1</type>
+    <name>4月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1380</activeId>
+    <maxNum>1</maxNum>
+    <extGem>80000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100555</id>
+    <type>1</type>
+    <name>4月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1380</activeId>
+    <maxNum>1</maxNum>
+    <extGem>90000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100556</id>
+    <type>1</type>
+    <name>4月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1380</activeId>
+    <maxNum>1</maxNum>
+    <extGem>100000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100557</id>
+    <type>1</type>
+    <name>4月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1380</activeId>
+    <maxNum>1</maxNum>
+    <extGem>110000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100558</id>
+    <type>1</type>
+    <name>4月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1380</activeId>
+    <maxNum>1</maxNum>
+    <extGem>120000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100559</id>
+    <type>1</type>
+    <name>4月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1380</activeId>
+    <maxNum>1</maxNum>
+    <extGem>130000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100560</id>
+    <type>1</type>
+    <name>4月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1380</activeId>
+    <maxNum>1</maxNum>
+    <extGem>140000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100561</id>
+    <type>1</type>
+    <name>4月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1380</activeId>
+    <maxNum>1</maxNum>
+    <extGem>150000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100562</id>
+    <type>1</type>
+    <name>4月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1380</activeId>
+    <maxNum>1</maxNum>
+    <extGem>160000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100563</id>
+    <type>1</type>
+    <name>4月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1380</activeId>
+    <maxNum>1</maxNum>
+    <extGem>170000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100564</id>
+    <type>1</type>
+    <name>4月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1380</activeId>
+    <maxNum>1</maxNum>
+    <extGem>180000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100565</id>
+    <type>1</type>
+    <name>4月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1380</activeId>
+    <maxNum>1</maxNum>
+    <extGem>190000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100566</id>
+    <type>1</type>
+    <name>4月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1380</activeId>
+    <maxNum>1</maxNum>
+    <extGem>200000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100567</id>
+    <type>1</type>
+    <name>4月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1380</activeId>
+    <maxNum>1</maxNum>
+    <extGem>210000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100568</id>
+    <type>1</type>
+    <name>4月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1380</activeId>
+    <maxNum>1</maxNum>
+    <extGem>220000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100569</id>
+    <type>1</type>
+    <name>4月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1380</activeId>
+    <maxNum>1</maxNum>
+    <extGem>230000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100570</id>
+    <type>1</type>
+    <name>4月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1380</activeId>
+    <maxNum>1</maxNum>
+    <extGem>240000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100571</id>
+    <type>1</type>
+    <name>4月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1380</activeId>
+    <maxNum>1</maxNum>
+    <extGem>250000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100572</id>
+    <type>1</type>
+    <name>4月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1380</activeId>
+    <maxNum>1</maxNum>
+    <extGem>260000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100573</id>
+    <type>1</type>
+    <name>4月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1380</activeId>
+    <maxNum>1</maxNum>
+    <extGem>270000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100574</id>
+    <type>1</type>
+    <name>4月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1380</activeId>
+    <maxNum>1</maxNum>
+    <extGem>280000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100575</id>
+    <type>1</type>
+    <name>4月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1380</activeId>
+    <maxNum>1</maxNum>
+    <extGem>290000</extGem>
+    </RECORD>
+  <RECORD>
+
+    <id>100576</id>
+    <type>1</type>
+    <name>4月第2波充值</name>
+    <rewardId>51126</rewardId>
+    <activeId>1380</activeId>
+    <maxNum>1</maxNum>
+    <extGem>300000</extGem>
+    </RECORD>
+</RECORDS>

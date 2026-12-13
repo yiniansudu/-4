@@ -1,0 +1,542 @@
+{
+	"game": "造梦西游4",
+	"edit": [
+		{
+			"label": "",
+			"data": "",
+			"note": ""
+		},
+		{
+			"label": "点券",
+			"data": "gem",
+			"note": "注意上限"
+		},
+	    {
+			"label": "灵魂",
+			"data": "spirit",
+			"note": "注意上限"
+		},
+		{
+			"label": "宝券",
+			"data": "baoQuan",
+			"note": ""
+		},
+		{
+			"label": "贝壳",
+			"data": "beiKe",
+			"note": ""
+		},
+		{
+			"label": "斗宠积分",
+			"data": "petArenaCoin",
+			"note": ""
+		},
+		{
+			"label": "全部",
+			"data": "all",
+			"note": ""
+		},
+		{
+			"label": "P1数据",
+			"data": "p1",
+			"note": ""
+		},
+		{
+			"label": "P2数据",
+			"data": "p2",
+			"note": ""
+		},
+		{
+			"label": "P1角色",
+			"data": "p1.kindName",
+			"note": ""
+		},
+		{
+			"label": "P2角色",
+			"data": "p2.kindName",
+			"note": ""
+		},
+		{
+			"label": "P1炼体数据",
+			"data": "body.p1",
+			"note": ""
+		},
+		{
+			"label": "P1剑阵数据",
+			"data": "sword.p1",
+			"note": ""
+		},
+		{
+			"label": "P1等级",
+			"data": "p1.level",
+			"note": ""
+		},
+		{
+			"label": "P2等级",
+			"data": "p2.level",
+			"note": ""
+		},
+		{
+			"label": "P1技能",
+			"data": "p1.fightSkills",
+			"note": ""
+		},
+		{
+			"label": "P2技能",
+			"data": "p2.fightSkills",
+			"note": ""
+		},
+		{
+			"label": "Buff",
+			"data": "buffs",
+			"note": "endData改为1.11111111111e+24可以永久保留"
+		},
+		{
+			"label": "P1装备",
+			"data": "p1.equipments",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P1装备-武器",
+			"data": "p1.equipments.weapon",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P1装备-武器-宝石",
+			"data": "p1.equipments.weapon.inlayInfo",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P1装备-武器二",
+			"data": "p1.equipments.weaponTwo",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P1装备-武器二-宝石",
+			"data": "p1.equipments.weaponTwo.inlayInfo",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P1装备-防具",
+			"data": "p1.equipments.armor",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P1装备-防具-宝石",
+			"data": "p1.equipments.armor.inlayInfo",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P1装备-法宝",
+			"data": "p1.equipments.amulet",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P1装备-法宝五行",
+			"data": "p1.equipments.amulet.fiveElements",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P1装备-魂环",
+			"data": "p1.equipments.soulHelmet",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P1装备-魂珏",
+			"data": "p1.equipments.soulArmour",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P1装备-魂铃",
+			"data": "p1.equipments.soulOrnamen",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P1装备-魂锥",
+			"data": "p1.equipments.soulWeapon",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P1装备-饰品",
+			"data": "p1.equipments.ornament",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P1装备-翅膀",
+			"data": "p1.equipments.wing",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P1装备-翅膀外观",
+			"data": "p1.equipments.wing.face",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P1装备-时装",
+			"data": "p1.equipments.suit",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P1装备-幻兵",
+			"data": "p1.equipments.fashionWeapon",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P1装备-称号",
+			"data": "p1.equipments.title",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P2装备",
+			"data": "p2.equipments",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P2装备-武器",
+			"data": "p2.equipments.weapon",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P2装备-武器-宝石",
+			"data": "p2.equipments.weapon.inlayInfo",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P2装备-武器二",
+			"data": "p2.equipments.weaponTwo",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P2装备-武器二-宝石",
+			"data": "p2.equipments.weaponTwo.inlayInfo",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P2装备-防具",
+			"data": "p2.equipments.armor",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P2装备-防具-宝石",
+			"data": "p2.equipments.armor.inlayInfo",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P2装备-法宝",
+			"data": "p2.equipments.amulet",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P2装备-法宝五行",
+			"data": "p2.equipments.amulet.fiveElements",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P2装备-魂环",
+			"data": "p2.equipments.soulHelmet",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P2装备-魂珏",
+			"data": "p2.equipments.soulArmour",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P2装备-魂铃",
+			"data": "p2.equipments.soulOrnamen",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P2装备-魂锥",
+			"data": "p2.equipments.soulWeapon",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P2装备-饰品",
+			"data": "p2.equipments.ornament",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P2装备-翅膀",
+			"data": "p2.equipments.wing",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P2装备-翅膀外观",
+			"data": "p2.equipments.wing.face",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P2装备-时装",
+			"data": "p2.equipments.suit",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P2装备-幻兵",
+			"data": "p2.equipments.fashionWeapon",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "P2装备-称号",
+			"data": "p2.equipments.title",
+			"note": "主要属性：hpmax：生命上限；mpmax:法力上限；atk：攻击；phyDef：物防；magRes：魔抗；reduceMagDef：破魔；reHP：回血；reMp：回魔；hit：命中；dodge：闪避；critical：暴击；toughness：韧性；lucky：运气；guardian:守护；backlash:反伤；suckBlood：吸血.按需要修改"
+		},
+		{
+			"label": "装备背包",
+			"data": "equipsBag.items",
+			"note": ""
+		},
+		{
+			"label": "道具背包",
+			"data": "itemsBag.items",
+			"note": "count代表数量，ID表示道具，请查询道具ID文件"
+		},
+		{
+			"label": "翅膀背包",
+			"data": "wingList.p1",
+			"note": ""
+		},
+		{
+			"label": "时装背包",
+			"data": "fashionsBag.items",
+			"note": ""
+		},
+		{
+			"label": "易盘背包",
+			"data": "yiPanBag.items",
+			"note": ""
+		},
+		{
+			"label": "魂器背包",
+			"data": "soulBag.items",
+			"note": ""
+		},
+		{
+			"label": "称号背包",
+			"data": "titleList.items",
+			"note": ""
+		},
+		{
+			"label": "羽毛背包",
+			"data": "featherBag.items",
+			"note": ""
+		},
+		{
+			"label": "魂石背包",
+			"data": "soulBeadBag.items",
+			"note": ""
+		},
+		{
+			"label": "宠物背包",
+			"data": "petList.pets",
+			"note": ""
+		},
+		{
+			"label": "坐骑背包",
+			"data": "horseList.horses",
+			"note": ""
+		},
+		{
+			"label": "仓库",
+			"data": "WareHouse.items",
+			"note": ""
+		},
+		{
+			"label": "仓库数量",
+			"data": "WareHouse.itemCount",
+			"note": ""
+		},
+		{
+			"label": "任务列表",
+			"data": "curTasks",
+			"note": "用法:用任务ID文件查询关卡状况。请查询任务ID文件。把taskstate改成1强制完成任务"
+		},
+		{
+			"label": "任务数据",
+			"data": "oldTasks",
+			"note": "用法:用任务ID文件查询已完成任务状况。num1表示已完成"
+		},
+		{
+			"label": "关卡数据",
+			"data": "copyHistory",
+			"note": "用法:用关卡ID文件查询关卡状况。可用相同代码格式的关卡ID+1加在最后一行中进行跳关。注意代码格式，标点符号，num设置为1"
+		}
+	],
+	"add": [
+		{
+			"label": "",
+			"data": "",
+			"note": ""
+		},
+		{
+			"label": "昵称修改",
+			"data": "",
+			"note": "示例: 造梦西游4单机"
+		},
+		{
+			"label": "进入关卡",
+			"data": "",
+			"note": "用法：输入代码id后点击确认添加。请查询关卡ID文件。示例：1029"
+		},
+		{
+			"label": "添加任务",
+			"data": "startTask",
+			"note": "用法：输入代码id后点击确认添加。请查询任务ID文件。示例：2008601"
+		},
+		{
+			"label": "添加装备",
+			"data": "addEquip",
+			"note": "用法：输入代码id后点击确认添加。请查询装备ID文件。示例：200001001"
+		},
+		{
+			"label": "添加道具",
+			"data": "addItem",
+			"note": "用法：输入代码id后点击确认添加。请查询道具ID文件。示例: 140200001"
+		},
+		{
+			"label": "添加道具|数量",
+			"data": "addItem",
+			"note": "用法：输入格式：代码id|数量(数量为负数-代表删除)。请查询道具ID文件。示例: 140200001|10"
+		},
+		{
+			"label": "批量添加道具",
+			"data": "addItems",
+			"note": "用法：输入格式：代码id|代码id。请查询道具ID文件。示例：140200001|140200002"
+		},
+		{
+			"label": "添加时装",
+			"data": "addFashion",
+			"note": "用法：输入代码id后点击确认添加。请查询时装ID文件。"
+		},
+		{
+			"label": "激活称号",
+			"data": "activateTitle",
+			"note": "用法：输入代码id后点击确认添加。请查询称号ID文件。"
+		},
+		{
+			"label": "激活翅膀",
+			"data": "activeWing",
+			"note": "用法：输入代码id后点击确认添加。请查询翅膀ID文件。"
+		},
+		{
+			"label": "添加羽毛",
+			"data": "addFeather",
+			"note": "用法：输入代码id后点击确认添加。请查询羽毛ID文件。"
+		},
+		{
+			"label": "添加法宝",
+			"data": "compositeMagicweapon",
+			"note": "用法：输入代码id后点击确认添加。请查询法宝ID文件。"
+		},
+		{
+			"label": "添加魂器",
+			"data": "addSoul",
+			"note": "用法：输入代码id后点击确认添加。请查询魂器ID文件。"
+		},
+		{
+			"label": "添加魂石",
+			"data": "addSoulBead",
+			"note": "用法：输入代码id|数量(数量为负数-代表删除)后点击确认添加。请查询魂石ID文件。：示例: 803000405|10"
+		},
+		{
+			"label": "添加宠物",
+			"data": "addPet",
+			"note": "用法：输入代码id后点击确认添加。请查询宠物ID文件。"
+		},
+		{
+			"label": "添加坐骑",
+			"data": "addHorse",
+			"note": "用法：输入代码id后点击确认添加。请查询坐骑ID文件。"
+		},
+		{
+			"label": "添加Buff",
+			"data": "addBuff",
+			"note": "用法：输入代码id后点击确认添加。请查询BUFFID文件。"
+		},
+		{
+			"label": "添加怪物",
+			"data": "addMonster",
+			"note": "用法：输入代码id后点击确认添加。请查询怪物ID文件。"
+		},
+		{
+			"label": "添加幻化",
+			"data": "addWardRobe",
+			"note": "用法：输入代码id后点击确认添加。请查询幻化ID文件。"
+		},
+		{
+			"label": "自我挑战",
+			"data": "pkself",
+			"note": "示例:代码id\n代码id|代码id"
+		}
+
+
+
+	],
+	"txt": [
+		{
+			"label": "",
+			"data": "",
+			"note": ""
+		},
+		{
+			"label": "道具表.xml",
+			"data": "/config/Prop.xml",
+			"note": ""
+		},
+		{
+			"label": "装备表.xml",
+			"data": "/config/Equipment.xml",
+			"note": ""
+		},
+		{
+			"label": "坐骑表.xml",
+			"data": "/config/Horse.xml",
+			"note": ""
+		},
+		{
+			"label": "宠物表.xml",
+			"data": "/config/Pet.xml",
+			"note": ""
+		},
+		{
+			"label": "时装表.xml",
+			"data": "/config/Fashion.xml",
+			"note": ""
+		},
+		{
+			"label": "称号表.xml",
+			"data": "/config/Title.xml",
+			"note": ""
+		},
+		{
+			"label": "翅膀表.xml",
+			"data": "/config/Wing.xml",
+			"note": ""
+		},
+		{
+			"label": "魂石表.xml",
+			"data": "/config/SoulBead.xml",
+			"note": ""
+		},
+		{
+			"label": "魂器表.xml",
+			"data": "/config/Soul.xml",
+			"note": ""
+		},
+		{
+			"label": "Buff表.xml",
+			"data": "/config/BuffScene.xml",
+			"note": ""
+		},
+		{
+			"label": "任务表.xml",
+			"data": "/config/TaskType.xml",
+			"note": ""
+		},
+		{
+			"label": "关卡表.xml",
+			"data": "/config/Dungeon.xml",
+			"note": ""
+		}
+	]
+}

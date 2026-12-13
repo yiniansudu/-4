@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.0" orientation="orthogonal" renderorder="right-down" width="150" height="60" tilewidth="32" tileheight="32" nextobjectid="4">
+ <properties>
+  <property name="birthHeight" value="100"/>
+  <property name="birthWidth" value="100"/>
+  <property name="birthX" value="32"/>
+  <property name="birthY" value="448"/>
+ </properties>
+ <tileset firstgid="1" name="NPC头像" tilewidth="32" tileheight="32" tilecount="200" columns="10">
+  <image source="NPCtouxiang.jpg" width="320" height="640"/>
+  <tile id="0">
+   <properties>
+    <property name="ID" value="1"/>
+    <property name="classType" value="LandEntity"/>
+    <property name="npcId" value="2026"/>
+   </properties>
+  </tile>
+  <tile id="1">
+   <properties>
+    <property name="ID" value="2"/>
+    <property name="classType" value="LandEntity"/>
+    <property name="npcId" value="2026"/>
+   </properties>
+  </tile>
+  <tile id="2">
+   <properties>
+    <property name="ID" value="3"/>
+    <property name="classType" value="LandEntity"/>
+    <property name="npcId" value="2026"/>
+   </properties>
+  </tile>
+  <tile id="3">
+   <properties>
+    <property name="ID" value="4"/>
+    <property name="classType" value="LandEntity"/>
+    <property name="npcId" value="2026"/>
+   </properties>
+  </tile>
+  <tile id="4">
+   <properties>
+    <property name="ID" value="5"/>
+    <property name="classType" value="LandEntity"/>
+    <property name="npcId" value="2026"/>
+   </properties>
+  </tile>
+  <tile id="5">
+   <properties>
+    <property name="ID" value="6"/>
+    <property name="classType" value="LandEntity"/>
+    <property name="npcId" value="2026"/>
+   </properties>
+  </tile>
+  <tile id="6">
+   <properties>
+    <property name="ID" value="7"/>
+    <property name="classType" value="LandEntity"/>
+    <property name="npcId" value="2026"/>
+   </properties>
+  </tile>
+  <tile id="7">
+   <properties>
+    <property name="batch" value="2"/>
+    <property name="beginTime" value="0"/>
+    <property name="dropIds" value="1"/>
+    <property name="group" value="2"/>
+    <property name="level" value="3"/>
+    <property name="mobId" value="3003"/>
+    <property name="view" value="2"/>
+   </properties>
+  </tile>
+  <tile id="8">
+   <properties>
+    <property name="batch" value="2"/>
+    <property name="beginTime" value="0"/>
+    <property name="dropIds" value="1"/>
+    <property name="group" value="3"/>
+    <property name="level" value="3"/>
+    <property name="mobId" value="3003"/>
+    <property name="view" value="2"/>
+   </properties>
+  </tile>
+  <tile id="9">
+   <properties>
+    <property name="batch" value="2"/>
+    <property name="beginTime" value="0"/>
+    <property name="dropIds" value="0"/>
+    <property name="group" value="4"/>
+    <property name="level" value="4"/>
+    <property name="mobId" value="3013"/>
+    <property name="view" value="2"/>
+   </properties>
+  </tile>
+  <tile id="10">
+   <properties>
+    <property name="ID" value="8"/>
+    <property name="classType" value="LandEntity"/>
+    <property name="npcId" value="2026"/>
+   </properties>
+  </tile>
+  <tile id="11">
+   <properties>
+    <property name="ID" value="9"/>
+    <property name="classType" value="LandEntity"/>
+    <property name="npcId" value="2026"/>
+   </properties>
+  </tile>
+  <tile id="12">
+   <properties>
+    <property name="ID" value="10"/>
+    <property name="classType" value="LandEntity"/>
+    <property name="npcId" value="2026"/>
+   </properties>
+  </tile>
+  <tile id="13">
+   <properties>
+    <property name="npcId" value="2027"/>
+   </properties>
+  </tile>
+  <tile id="14">
+   <properties>
+    <property name="ID" value="12"/>
+    <property name="classType" value="LandEntity"/>
+    <property name="npcId" value="2026"/>
+   </properties>
+  </tile>
+  <tile id="15">
+   <properties>
+    <property name="ID" value="11"/>
+    <property name="classType" value="LandEntity"/>
+    <property name="npcId" value="2026"/>
+   </properties>
+  </tile>
+  <tile id="17">
+   <properties>
+    <property name="ID" value="15"/>
+    <property name="classType" value="LandEntity"/>
+    <property name="npcId" value="2026"/>
+   </properties>
+  </tile>
+  <tile id="18">
+   <properties>
+    <property name="ID" value="14"/>
+    <property name="classType" value="LandEntity"/>
+    <property name="npcId" value="2026"/>
+   </properties>
+  </tile>
+  <tile id="19">
+   <properties>
+    <property name="ID" value="13"/>
+    <property name="classType" value="LandEntity"/>
+    <property name="npcId" value="2026"/>
+   </properties>
+  </tile>
+ </tileset>
+ <imagelayer name="small" visible="0">
+  <image source="xumishan/bg10.png" width="3000" height="1200"/>
+ </imagelayer>
+ <imagelayer name="bg10">
+  <image source="yaoyuan/15扩充.png" width="1379" height="600"/>
+ </imagelayer>
+ <objectgroup name="对象层 1">
+  <object id="1" name="monsterBirthPoint" type="models.vo.MonsterBirthVO" gid="4" x="509" y="767" width="32" height="32">
+   <properties>
+    <property name="createAfterPoint" value="0"/>
+    <property name="createAfterPointDealAll" value="0"/>
+    <property name="id" value="1"/>
+    <property name="total" value="1"/>
+   </properties>
+  </object>
+  <object id="2" name="CreateMonsterTrigger" type="viewers.component.CreateMonsterTrigger" x="367" y="735" width="82" height="46">
+   <properties>
+    <property name="point" value="1"/>
+   </properties>
+  </object>
+  <object id="3" name="BattleExitGateway" type="viewers.entitys.others.BattleExitGateway" x="586" y="749" width="93" height="47">
+   <properties>
+    <property name="bId" value="0"/>
+    <property name="itemId" value="1001"/>
+    <property name="visible" value="0"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <layer name="npc" width="150" height="60">
+  <data encoding="base64" compression="zlib">
+   eJztzjkOg0AABEEuQ8Apw//fygNWE2yEkavCjrppAAAAAOAdtqcH+Ht96GPoS+h76N+6HYBCF/on9Dn0I/Szbgeg0IY+hD6FvoZ+1e0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8rBtPfQCn
+  </data>
+ </layer>
+</map>

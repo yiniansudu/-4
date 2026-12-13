@@ -1,0 +1,82 @@
+
+	2001�M<RECORD>
+  <id>2001</id>
+  <type>2</type>
+  <describe>BOSS血量提高</describe>
+  <buffId/>
+  <skillId/>
+  <magnification>0.3</magnification>
+  <param>{"myBuffIds":[8062501]}</param>
+  <order>1</order>
+  <open>1</open>
+</RECORD>	2002�O<RECORD>
+  <id>2002</id>
+  <type>2</type>
+  <describe>BOSS伤害提高</describe>
+  <buffId/>
+  <skillId/>
+  <magnification>0.3</magnification>
+  <param>{"myBuffIds":[23004001]}</param>
+  <order>2</order>
+  <open>1</open>
+</RECORD>	2003�O<RECORD>
+  <id>2003</id>
+  <type>2</type>
+  <describe>BOSS全程霸体</describe>
+  <buffId/>
+  <skillId/>
+  <magnification>0.25</magnification>
+  <param>{"myBuffIds":[6072001]}</param>
+  <order>3</order>
+  <open>1</open>
+</RECORD>	2004�]<RECORD>
+  <id>2004</id>
+  <type>2</type>
+  <describe>BOSS每秒恢复1%的血</describe>
+  <buffId/>
+  <skillId/>
+  <magnification>0.2</magnification>
+  <param>{"myBuffIds":[5058301]}</param>
+  <order>4</order>
+  <open>1</open>
+</RECORD>	1001�S<RECORD>
+  <id>1001</id>
+  <type>1</type>
+  <describe>禁止切心法</describe>
+  <buffId/>
+  <skillId/>
+  <magnification>0.1</magnification>
+  <param>{"isCanChangeProfession":0}</param>
+  <order>1</order>
+  <open>1</open>
+</RECORD>	1002�G<RECORD>
+  <id>1002</id>
+  <type>1</type>
+  <describe>禁止跳跃</describe>
+  <buffId/>
+  <skillId/>
+  <magnification>0.2</magnification>
+  <param>{"myBuffIds":[85000601]}</param>
+  <order>2</order>
+  <open>1</open>
+</RECORD>	1003�U<RECORD>
+  <id>1003</id>
+  <type>1</type>
+  <describe>禁止使用法宝</describe>
+  <buffId/>
+  <skillId/>
+  <magnification>0.2</magnification>
+  <param>{"isCanUseMagicWeapon":0}</param>
+  <order>3</order>
+  <open>1</open>
+</RECORD>	1004�S<RECORD>
+  <id>1004</id>
+  <type>1</type>
+  <describe>移动速度降低</describe>
+  <buffId/>
+  <skillId/>
+  <magnification>0.1</magnification>
+  <param>{"myBuffIds":[21011301]}</param>
+  <order>4</order>
+  <open>1</open>
+</RECORD>

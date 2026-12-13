@@ -1,0 +1,1011 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.0" orientation="orthogonal" renderorder="right-down" width="38" height="16" tilewidth="32" tileheight="32" nextobjectid="128">
+ <properties>
+  <property name="birthHeight" value="100"/>
+  <property name="birthWidth" value="100"/>
+  <property name="birthX" value="32"/>
+  <property name="birthY" value="448"/>
+ </properties>
+ <tileset firstgid="1" name="NPC头像" tilewidth="32" tileheight="32" tilecount="200" columns="10">
+  <image source="NPCtouxiang.jpg" width="320" height="640"/>
+  <tile id="0">
+   <properties>
+    <property name="birthInterval" value="0"/>
+    <property name="monsterId" value="3678"/>
+    <property name="view" value="1"/>
+   </properties>
+  </tile>
+  <tile id="1">
+   <properties>
+    <property name="birthInterval" value="0"/>
+    <property name="dropIds1P" value="1;2;3;4;5"/>
+    <property name="dropIds2P" value="1;2;3;4;5"/>
+    <property name="level" value="3"/>
+    <property name="monsterId" value="3677"/>
+    <property name="view" value="1"/>
+   </properties>
+  </tile>
+  <tile id="2">
+   <properties>
+    <property name="birthInterval" value="0"/>
+    <property name="dropIds1P" value="1;2;3;4;5"/>
+    <property name="dropIds2P" value="1;2;3;4;5"/>
+    <property name="level" value="3"/>
+    <property name="monsterId" value="3712"/>
+    <property name="view" value="2"/>
+   </properties>
+  </tile>
+  <tile id="3">
+   <properties>
+    <property name="birthInterval" value="0"/>
+    <property name="dropIds1P" value="1;2;3;4;5"/>
+    <property name="dropIds2P" value="1;2;3;4;5"/>
+    <property name="level" value="3"/>
+    <property name="monsterId" value="3710"/>
+    <property name="view" value="3"/>
+   </properties>
+  </tile>
+  <tile id="4">
+   <properties>
+    <property name="birthInterval" value="0"/>
+    <property name="dropIds1P" value="1;2;3;4;5"/>
+    <property name="dropIds2P" value="1;2;3;4;5"/>
+    <property name="level" value="3"/>
+    <property name="monsterId" value="3680"/>
+    <property name="view" value="3"/>
+   </properties>
+  </tile>
+  <tile id="5">
+   <properties>
+    <property name="birthInterval" value="0"/>
+    <property name="dropIds1P" value="1;2;3;4;5"/>
+    <property name="dropIds2P" value="1;2;3;4;5"/>
+    <property name="level" value="3"/>
+    <property name="monsterId" value="3681"/>
+    <property name="view" value=""/>
+   </properties>
+  </tile>
+  <tile id="6">
+   <properties>
+    <property name="birthInterval" value="1"/>
+    <property name="dropIds1P" value="1;2;3;4;5"/>
+    <property name="dropIds2P" value="1;2;3;4;5"/>
+    <property name="level" value="3"/>
+    <property name="monsterId" value="3682"/>
+    <property name="view" value="1"/>
+   </properties>
+  </tile>
+  <tile id="7">
+   <properties>
+    <property name="batch" value="2"/>
+    <property name="beginTime" value="0"/>
+    <property name="birthInterval" value="3"/>
+    <property name="dropIds" value="1"/>
+    <property name="dropIds1P" value="1;2;3;4;5"/>
+    <property name="dropIds2P" value="1;2;3;4;5"/>
+    <property name="group" value="2"/>
+    <property name="level" value="3"/>
+    <property name="mobId" value="3003"/>
+    <property name="monsterId" value="3678"/>
+    <property name="view" value="2"/>
+   </properties>
+  </tile>
+  <tile id="8">
+   <properties>
+    <property name="batch" value="2"/>
+    <property name="beginTime" value="0"/>
+    <property name="dropIds" value="1"/>
+    <property name="group" value="3"/>
+    <property name="level" value="3"/>
+    <property name="mobId" value="3003"/>
+    <property name="view" value="2"/>
+   </properties>
+  </tile>
+  <tile id="9">
+   <properties>
+    <property name="batch" value="2"/>
+    <property name="beginTime" value="0"/>
+    <property name="dropIds" value="0"/>
+    <property name="group" value="4"/>
+    <property name="level" value="4"/>
+    <property name="mobId" value="3013"/>
+    <property name="view" value="2"/>
+   </properties>
+  </tile>
+  <tile id="10">
+   <properties>
+    <property name="birthInterval" value="1"/>
+    <property name="dropIds1P" value="1;2;3;4;5"/>
+    <property name="dropIds2P" value="1;2;3;4;5"/>
+    <property name="level" value="3"/>
+    <property name="monsterId" value="3675"/>
+    <property name="view" value="1"/>
+   </properties>
+  </tile>
+ </tileset>
+ <imagelayer name="small" visible="0">
+  <image source="changanyincang/A.png" width="1200" height="600"/>
+ </imagelayer>
+ <imagelayer name="bg30">
+  <image source="镜域悬赏/海马王追杀/bg.jpg" width="1440" height="600"/>
+  <properties>
+   <property name="x" value="0"/>
+   <property name="y" value="0"/>
+  </properties>
+ </imagelayer>
+ <imagelayer name="bg2" offsetx="0" offsety="158">
+  <image source="镜域悬赏/海马王追杀/mid.png" width="1440" height="442"/>
+  <properties>
+   <property name="x" value="0"/>
+   <property name="y" value="158"/>
+  </properties>
+ </imagelayer>
+ <imagelayer name="bg1" offsetx="0" offsety="499">
+  <image source="镜域悬赏/海马王追杀/01.png" width="1200" height="101"/>
+  <properties>
+   <property name="x" value="0"/>
+   <property name="y" value="499"/>
+  </properties>
+ </imagelayer>
+ <objectgroup name="total" offsetx="-1" offsety="0">
+  <object id="1" name="CreateMonsterTrigger" type="viewers.component.CreateMonsterTrigger" x="2" y="-81" width="200" height="708">
+   <properties>
+    <property name="point" value="1,3,4"/>
+   </properties>
+  </object>
+  <object id="2" name="ground" type="viewers.component.Trigger" x="-1" y="561" width="1324" height="55">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="kc"/>
+    <property name="campId" value="0"/>
+    <property name="fixedx" type="bool" value="true"/>
+    <property name="groupType" value="ground"/>
+    <property name="screen" value="1"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="3" name="monsterBirthPoint" type="models.vo.MonsterBirthVO" gid="4" x="-31" y="384" width="32" height="32">
+   <properties>
+    <property name="createAfterPoint" value="0"/>
+    <property name="createAfterPointDealAll" value="0"/>
+    <property name="id" value="1"/>
+    <property name="total" value="1"/>
+   </properties>
+  </object>
+  <object id="111" name="珊瑚墙5上" type="viewers.component.Trigger" x="733.5" y="0" width="187" height="380">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="ground"/>
+    <property name="itemId" value="1200"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="5"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="8" name="珊瑚墙3" type="viewers.component.Trigger" x="337" y="2" width="169" height="357">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="ground"/>
+    <property name="itemId" value="1200"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="3"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="13" name="珊瑚墙5" type="viewers.component.Trigger" x="281" y="297" width="187" height="300">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="ground"/>
+    <property name="itemId" value="1197"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="5"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="14" name="珊瑚墙2" type="viewers.component.Trigger" x="822.333" y="-1.66667" width="151" height="328.667">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="ground"/>
+    <property name="itemId" value="1199"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="2"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="15" name="珊瑚墙6" type="viewers.component.Trigger" x="518" y="300" width="187" height="300">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="ground"/>
+    <property name="itemId" value="1198"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="6"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="93" name="珊瑚墙4" type="viewers.component.Trigger" x="589.5" y="0.5" width="166" height="335">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="ground"/>
+    <property name="itemId" value="1201"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="4"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="16" name="BattleExitGateway" type="viewers.entitys.others.BattleExitGateway" x="935.667" y="414.33" width="93" height="47">
+   <properties>
+    <property name="bId" value="0"/>
+    <property name="itemId" value="1001"/>
+    <property name="visible" value="0"/>
+   </properties>
+  </object>
+  <object id="24" name="xp13" type="viewers.component.Trigger" x="954" y="174" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="3"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="26" name="xp13" type="viewers.component.Trigger" x="854" y="174" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="3"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="34" name="xp13" type="viewers.component.Trigger" x="754" y="174" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="3"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="37" name="xp12" type="viewers.component.Trigger" x="44" y="127" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="2"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="38" name="xp12" type="viewers.component.Trigger" x="143" y="127" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="2"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="39" name="xp12" type="viewers.component.Trigger" x="242" y="127" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="2"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="40" name="xp12" type="viewers.component.Trigger" x="440" y="127" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="2"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="41" name="xp12" type="viewers.component.Trigger" x="638" y="127" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="2"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="42" name="xp12" type="viewers.component.Trigger" x="539" y="127" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="2"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="43" name="xp12" type="viewers.component.Trigger" x="639" y="485" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="2"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="44" name="xp12" type="viewers.component.Trigger" x="739" y="485" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="2"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="45" name="xp12" type="viewers.component.Trigger" x="540.333" y="485" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="2"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="46" name="xp13" type="viewers.component.Trigger" x="355" y="448" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="3"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="48" name="xp13" type="viewers.component.Trigger" x="256" y="448" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="3"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="49" name="xp13" type="viewers.component.Trigger" x="454" y="448" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="3"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="50" name="xp13" type="viewers.component.Trigger" x="553" y="448" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="3"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="51" name="xp13" type="viewers.component.Trigger" x="654" y="174" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="3"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="52" name="xp13" type="viewers.component.Trigger" x="1054" y="174" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="3"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="53" name="xp13" type="viewers.component.Trigger" x="1154" y="174" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="3"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="60" name="xp14" type="viewers.component.Trigger" x="649" y="448" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="4"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="61" name="xp14" type="viewers.component.Trigger" x="748" y="448" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="4"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="63" name="xp14" type="viewers.component.Trigger" x="946" y="448" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="4"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="62" name="xp14" type="viewers.component.Trigger" x="847" y="448" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="4"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="68" name="xp15" type="viewers.component.Trigger" x="671" y="448" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="5"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="69" name="xp15" type="viewers.component.Trigger" x="571" y="448" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="5"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="70" name="xp15" type="viewers.component.Trigger" x="771" y="448" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="5"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="71" name="xp15" type="viewers.component.Trigger" x="871" y="448" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="5"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="73" name="xp16" type="viewers.component.Trigger" x="40" y="448" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="6"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="74" name="xp16" type="viewers.component.Trigger" x="139" y="448" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="6"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="75" name="xp16" type="viewers.component.Trigger" x="238" y="448" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="6"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="76" name="xp16" type="viewers.component.Trigger" x="338" y="448" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="6"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="77" name="xp16" type="viewers.component.Trigger" x="525" y="182" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="6"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="78" name="xp16" type="viewers.component.Trigger" x="645" y="181" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1014"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="6"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="79" name="xp16" type="viewers.component.Trigger" x="852" y="448" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="6"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="80" name="xp16" type="viewers.component.Trigger" x="942" y="448" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="6"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="81" name="xp16" type="viewers.component.Trigger" x="1041" y="448" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="6"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="87" name="xp16" type="viewers.component.Trigger" x="1140" y="449" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="6"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="82" name="xp11" type="viewers.component.Trigger" x="754" y="448" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="1"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="83" name="xp11" type="viewers.component.Trigger" x="853" y="448" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="1"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="84" name="xp11" type="viewers.component.Trigger" x="942" y="448" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="1"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="85" name="xp11" type="viewers.component.Trigger" x="1041" y="448" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="1"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="86" name="xp11" type="viewers.component.Trigger" x="1140" y="448" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="1"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="94" name="water" type="com.game.engine.nape.WaterBody" x="0" y="0.545" width="1500" height="600">
+   <properties>
+    <property name="density" value="0"/>
+    <property name="fixedx" type="bool" value="true"/>
+    <property name="viscosity" value="2"/>
+   </properties>
+  </object>
+  <object id="98" name="wall1" type="viewers.component.Trigger" x="-16" y="-90" width="1500" height="90">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="kc"/>
+    <property name="campId" value="0"/>
+    <property name="fixedx" type="bool" value="true"/>
+    <property name="groupType" value="ground"/>
+    <property name="screen" value="1"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="99" name="xp12" type="viewers.component.Trigger" x="341" y="127" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="2"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="100" name="海葵2" type="viewers.component.Trigger" x="83" y="426" width="100" height="148">
+   <properties>
+    <property name="atk" value="1774"/>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="2"/>
+    <property name="groupType" value="groupItem"/>
+    <property name="itemId" value="1194"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="2"/>
+    <property name="skillId" value="5004400"/>
+    <property name="type" value="viewers.entitys.others.HurtEntity"/>
+   </properties>
+  </object>
+  <object id="101" name="海葵2" type="viewers.component.Trigger" x="311" y="425" width="100" height="148">
+   <properties>
+    <property name="atk" value="1774"/>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="2"/>
+    <property name="groupType" value="groupItem"/>
+    <property name="itemId" value="1194"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="2"/>
+    <property name="skillId" value="5004400"/>
+    <property name="type" value="viewers.entitys.others.HurtEntity"/>
+   </properties>
+  </object>
+  <object id="103" name="喷水珊瑚-5  3屏" type="viewers.component.Trigger" x="110.5" y="471.5" width="89" height="97">
+   <properties>
+    <property name="aniLoop" value="0"/>
+    <property name="atk" value="1774"/>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="2"/>
+    <property name="deletedAtTriggerAfter" value="0"/>
+    <property name="groupType" value="groupItem"/>
+    <property name="itemId" value="1195"/>
+    <property name="screen" value="3"/>
+    <property name="skillId" value="5004300"/>
+    <property name="triggerID" value="5"/>
+    <property name="type" value="viewers.entitys.others.HurtEntity"/>
+   </properties>
+  </object>
+  <object id="104" name="ddddd-喷水珊瑚-5  3屏" type="viewers.entitys.others.JITrigger" x="12.5" y="298.5" width="257" height="273">
+   <properties>
+    <property name="deletedAtTriggerAfter" value="0"/>
+    <property name="screen" value="3"/>
+    <property name="trigger" value="5"/>
+   </properties>
+  </object>
+  <object id="105" name="鳗鱼2" type="models.vo.MonsterBirthVO" gid="1" x="59.6667" y="93.3333" width="32" height="32">
+   <properties>
+    <property name="createAfterPoint" value="0"/>
+    <property name="createAfterPointDealAll" value="0"/>
+    <property name="id" value="3"/>
+    <property name="isManualScreen" value="2"/>
+    <property name="total" value="1"/>
+   </properties>
+  </object>
+  <object id="106" name="鳗鱼3" type="models.vo.MonsterBirthVO" gid="1" x="630.667" y="206.333" width="32" height="32">
+   <properties>
+    <property name="createAfterPoint" value="0"/>
+    <property name="createAfterPointDealAll" value="0"/>
+    <property name="id" value="4"/>
+    <property name="isManualScreen" value="3"/>
+    <property name="total" value="1"/>
+   </properties>
+  </object>
+  <object id="107" name="dddd" type="viewers.entitys.others.JITrigger" x="286" y="266" width="15" height="341">
+   <properties>
+    <property name="screen" value="4"/>
+    <property name="trigger" value="11"/>
+   </properties>
+  </object>
+  <object id="108" name="铁栅 screen4" type="viewers.component.Trigger" x="355" y="382" width="42" height="184">
+   <properties>
+    <property name="atk" value="1774"/>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="2"/>
+    <property name="groupType" value="wall"/>
+    <property name="itemId" value="1208"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="4"/>
+    <property name="skillId" value="5004500"/>
+    <property name="triggerID" value="11"/>
+    <property name="type" value="viewers.entitys.others.HurtEntity"/>
+   </properties>
+  </object>
+  <object id="109" name="dddd" type="viewers.entitys.others.JITrigger" x="965.5" y="253.5" width="15" height="341">
+   <properties>
+    <property name="screen" value="4"/>
+    <property name="trigger" value="12"/>
+   </properties>
+  </object>
+  <object id="110" name="铁栅 screen4" type="viewers.component.Trigger" x="1034.5" y="382" width="42" height="184">
+   <properties>
+    <property name="atk" value="1774"/>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="2"/>
+    <property name="groupType" value="wall"/>
+    <property name="itemId" value="1208"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="4"/>
+    <property name="skillId" value="5004500"/>
+    <property name="triggerID" value="12"/>
+    <property name="type" value="viewers.entitys.others.HurtEntity"/>
+   </properties>
+  </object>
+  <object id="116" name="喷水珊瑚-5  6屏" type="viewers.component.Trigger" x="607.5" y="256.5" width="89" height="97">
+   <properties>
+    <property name="aniLoop" value="0"/>
+    <property name="atk" value="1774"/>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="2"/>
+    <property name="deletedAtTriggerAfter" value="0"/>
+    <property name="groupType" value="groupItem"/>
+    <property name="itemId" value="1195"/>
+    <property name="screen" value="6"/>
+    <property name="skillId" value="5004300"/>
+    <property name="triggerID" value="65"/>
+    <property name="type" value="viewers.entitys.others.HurtEntity"/>
+   </properties>
+  </object>
+  <object id="117" name="ddddd-喷水珊瑚-5  6屏" type="viewers.entitys.others.JITrigger" x="522.5" y="175.5" width="257" height="273">
+   <properties>
+    <property name="deletedAtTriggerAfter" value="0"/>
+    <property name="screen" value="6"/>
+    <property name="trigger" value="65"/>
+   </properties>
+  </object>
+  <object id="119" name="edge-当鳗鱼3" type="viewers.component.Trigger" x="492" y="-156" width="35" height="489">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="kc"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="edge"/>
+    <property name="screen" value="3"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="120" name="edge-当鳗鱼3" type="viewers.component.Trigger" x="1201.5" y="-153.5" width="17" height="489">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="kc"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="edge"/>
+    <property name="screen" value="3"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="121" name="edge-当鳗鱼2" type="viewers.component.Trigger" x="3.5" y="-124.5" width="35" height="489">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="kc"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="edge"/>
+    <property name="screen" value="2"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="122" name="edge-当鳗鱼2" type="viewers.component.Trigger" x="797.5" y="-151.5" width="35" height="489">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="kc"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="edge"/>
+    <property name="screen" value="2"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="123" name="xp14" type="viewers.component.Trigger" x="139.5" y="448" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="4"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="125" name="xp14" type="viewers.component.Trigger" x="40.5" y="448" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="4"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="126" name="xp14" type="viewers.component.Trigger" x="239" y="448" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="4"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="127" name="xp16" type="viewers.component.Trigger" x="765" y="181" width="35" height="34">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="static"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="dropItem"/>
+    <property name="itemId" value="1013"/>
+    <property name="scaleX" value="1"/>
+    <property name="screen" value="6"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+ </objectgroup>
+</map>

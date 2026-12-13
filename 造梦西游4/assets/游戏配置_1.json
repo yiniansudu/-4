@@ -1,0 +1,110 @@
+{
+  "createUser": "{\"rechargeCount\":1,\"oneRechargeOrder\":0,\"vipGiftList\":[],\"accountInfo\":{\"level\":1,\"atkPoint\":61655,\"rid\":\"QyvOB7XMx\",\"updateTime\":1696476623229,\"charID\":2004,\"apprenticeCnt\":0,\"_resetTime\":1696382155063,\"lastApprenticeTime\":0},\"zmsyCode\":\"\",\"leaguePost\":0,\"secondPassword\":\"258369\",\"loginCount\":392,\"rechargeOrder\":1,\"userGiftList\":[],\"usedGem\":5,\"dragonBoat\":{\"reward\":[],\"year\":123,\"times\":0,\"myDevote\":0},\"oneRechargeList\":[0,0,0,0],\"vipExp\":500000,\"lastLoginTime\":1696476257988,\"vipLevel\":8,\"gmCopyCount\":[],\"additionalGemOrder\":0,\"totalGem\":500000,\"integralActivity\":{\"totalgem\":0,\"daily\":0,\"wanted\":0,\"sign\":0,\"hell\":0,\"rank\":0,\"integral\":0,\"time\":1696382155063,\"gem\":0},\"createTime\":\"2015-03-28 08:03:50\",\"redPacketInfo\":[],\"rechargeAdd\":{\"year\":20231001,\"giftList\":{},\"count\":0},\"gem\":500000,\"isCanGetFirstGift\":3,\"from\":\"106.110.91.133\",\"lastLeaveLeagueTime\":0,\"gmLevel\":0,\"byInvitedInfo\":{},\"invitedInfo\":{},\"leagueId\":\"NONE\",\"name\":\"\",\"_id\":987654321,\"oldLeaguePost\":\"\",\"baoQuan\":0,\"cheatNum\":0,\"additionalGem\":0,\"joinLeagueTime\":0,\"activeList\":{\"7\":1,\"586\":1,\"102\":1,\"6\":1}}",
+  "createRecord": "{\"itemsBag\":{\"items\":[],\"itemCount\":25},\"composeSeed\":{\"id\":964,\"points\":0},\"yuanxiaoCoin\":0,\"horseLuckyReset\":0,\"fashionsBag\":{\"freeCount\":25,\"itemCount\":25,\"items\":[]},\"equipsBag\":{\"freeCount\":25,\"itemCount\":25,\"items\":[]},\"achievementList\":{},\"historyFindNumInfo\":{},\"millionSoul\":{\"curDay\":5,\"extraReward\":[],\"reward\":false,\"info\":[],\"time\":[]},\"survivalAttr\":{},\"secretStallNum\":5,\"survivalInfo\":{\"aresult\":1,\"rewardList\":{},\"question\":[],\"pointList\":[0,0,0,0,0,0,0,0],\"curPoint\":0,\"currDay\":-1,\"isAttk\":0,\"curQ\":0},\"autumnNum\":0,\"totalArenaNumInfo\":{},\"rank\":0,\"buffs\":[],\"p1\":{\"skillAmulet\":\"\",\"atkPoint\":1117,\"showFashion\":2,\"professionType\":1,\"level\":1,\"keyBoardTwo\":[],\"experience\":0,\"awakenPoint1\":0,\"hpMax\":173,\"awakenPoint2\":0,\"mpMax\":79,\"kindName\":\"孙悟空\",\"atk\":15,\"phyDef\":3,\"magRes\":0,\"body\":{},\"equipments\":{\"wardRobeArmor\":-1,\"soulArmour\":-1,\"wardRobeWeapon\":-1,\"wardRobeWeaponTwo\":-1,\"soulHelmet\":-1,\"wardRobeWing\":-1,\"wardRobeTitle\":-1,\"wardRobeArmorTwo\":-1,\"wardRobeTitleTwo\":-1,\"weaponTwo\":null,\"wardRobeWingTwo\":-1,\"soulOrnamen\":-1,\"fashionWeapon\":null,\"soulWeapon\":-1},\"fightSkills\":[],\"hit\":0,\"type\":\"player\",\"charID\":2001,\"dodge\":0,\"toughness\":0,\"fashions\":{},\"lucky\":0,\"guardian\":0,\"critical\":0,\"reHP\":0,\"keyBoard\":[],\"reMP\":0,\"atkpointIndex\":2},\"areaId\":1,\"status\":{\"endTime\":0},\"featherBag\":{\"freeCount\":15,\"itemCount\":15,\"items\":[]},\"collectPower\":600,\"titleList\":{\"items\":[]},\"type\":\"RECORD\",\"skillPoint\":1,\"copyHistory\":[{\"level\":1,\"num\":0,\"id\":2053},{\"level\":1,\"num\":0,\"id\":2089}],\"treasureInfo\":{\"itemId\":0,\"num\":0,\"nextTime\":0,\"num3\":0,\"nextTime3\":0,\"openNum\":[]},\"stallData\":{},\"extraConditions\":{},\"npcChangeInfo\":{},\"signInfo\":{},\"arenaCoin\":0,\"_id\":\"5mG5HQYSN\",\"teamId\":0,\"arenaChallengeNum\":10,\"soulBeadBag\":{\"items\":[],\"itemCount\":425},\"petArenaCoin\":0,\"petArenaChallengeNum\":10,\"signActiveInfo\":{},\"spirit\":0,\"arenaChallengeFindNum\":0,\"signRewardInfo\":{},\"petArenaChallengeFindNum\":0,\"horseList\":{\"freeCount\":15,\"itemCount\":\"15\",\"horses\":[]},\"petList\":{\"freeCount\":20,\"itemCount\":20,\"pets\":[]},\"petLuckyReset\":0,\"enterNum\":1,\"wingList\":{\"p2\":[],\"p1\":[]},\"giftList\":[],\"userId\":369312257,\"pMode\":1,\"resetFeatherNum\":0,\"vipInfo\":{\"magicEquipNum\":0,\"blackMarketFreeResetCnt\":0,\"secretStallNum\":0,\"blackMarketNum\":0},\"resurgenceNum\":0,\"weekBuyGoodsNum\":[],\"yiPanBag\":{\"freeCount\":50,\"itemCount\":50,\"items\":[]},\"timeGift\":{},\"specialItemBuyNum\":[],\"achievementPoint\":0,\"blackMarket\":{\"open\":0,\"choiceInfo\":{}},\"enterNumOne\":1,\"enterNumOneGift\":0,\"clientStore\":{\"soundBackground\":1,\"hasNew\":1,\"soundEffect\":1,\"saveData\":{},\"gameSound\":1,\"gameQuality\":1,\"toolTopVisible\":1},\"yuanxiaoInfo\":{\"version\":2020,\"cnt\":0,\"buyCnt\":0},\"achievementReward\":{},\"cheatInfo\":{},\"logoutTime\":1696476733,\"shopBuyNum\":{},\"sailingInfo\":{\"nextTime\":0,\"itemId\":0},\"oldTasks\":[],\"time\":1696477010961,\"dailyTasks\":[],\"newMagicweapon\":{},\"curTasks\":[{\"taskState\":0,\"taskData\":{\"collectedNum\":0,\"mobKilled\":0,\"dungeonCnt\":0},\"taskId\":1}],\"dailyTasksNum\":0}",
+  "createRecordTwo": "{\"horseList\":{\"horses\":[],\"itemCount\":\"15\",\"freeCount\":15},\"petList\":{\"itemCount\":20,\"pets\":[],\"freeCount\":20},\"composeSeed\":{\"points\":0,\"id\":964},\"stallData\":{},\"clientStore\":{},\"pMode\":2,\"cheatInfo\":{},\"shopBuyNum\":{},\"areaId\":1,\"achievementReward\":{},\"signInfo\":{},\"oldTasks\":[],\"signActiveInfo\":{},\"status\":{\"endTime\":0},\"featherBag\":{\"itemCount\":15,\"items\":[],\"freeCount\":15},\"giftList\":[],\"dailyTasks\":[],\"type\":\"RECORD\",\"curTasks\":[{\"taskData\":{\"collectedNum\":0,\"mobKilled\":0,\"dungeonCnt\":0},\"taskState\":0,\"taskId\":1}],\"teamId\":0,\"itemsBag\":{\"itemCount\":25,\"items\":[]},\"skillPoint\":1,\"fashionsBag\":{\"itemCount\":25,\"items\":[],\"freeCount\":25},\"petLuckyReset\":0,\"newMagicweapon\":{},\"equipsBag\":{\"itemCount\":25,\"items\":[],\"freeCount\":25},\"yuanxiaoCoin\":0,\"sailingInfo\":{\"nextTime\":0,\"itemId\":0},\"historyFindNumInfo\":{},\"logoutTime\":1702262578,\"totalArenaNumInfo\":{},\"dailyTasksNum\":0,\"buffs\":[],\"timeGift\":{},\"petArenaChallengeNum\":10,\"arenaChallengeNum\":10,\"p1\":{\"showFashion\":2,\"professionType\":1,\"keyBoardTwo\":[],\"hpMax\":173,\"experience\":0,\"charID\":2001,\"mpMax\":79,\"equipments\":{\"wardRobeTitleTwo\":-1,\"soulOrnamen\":-1,\"fashionWeapon\":null,\"wardRobeWeapon\":-1,\"soulHelmet\":-1,\"wardRobeWeaponTwo\":-1,\"wardRobeArmor\":-1,\"wardRobeArmorTwo\":-1,\"soulWeapon\":-1,\"wardRobeWing\":-1,\"weaponTwo\":null,\"wardRobeWingTwo\":-1,\"wardRobeTitle\":-1,\"soulArmour\":-1},\"atk\":15,\"awakenPoint1\":0,\"level\":1,\"phyDef\":3,\"awakenPoint2\":0,\"magRes\":0,\"kindName\":\"孙悟空\",\"hit\":0,\"dodge\":0,\"body\":{},\"type\":\"player\",\"fightSkills\":[],\"fashions\":{},\"toughness\":0,\"lucky\":0,\"guardian\":0,\"reHP\":0,\"reMP\":0,\"atkpointIndex\":2,\"skillAmulet\":\"\",\"atkPoint\":1116,\"keyBoard\":[],\"critical\":0},\"autumnNum\":0,\"arenaChallengeFindNum\":0,\"blackMarket\":{\"open\":0,\"choiceInfo\":{}},\"treasureInfo\":{\"nextTime3\":0,\"nextTime\":0,\"openNum\":[],\"itemId\":0,\"num3\":0,\"num\":0},\"signRewardInfo\":{},\"arenaCoin\":0,\"enterNum\":1,\"enterNumOne\":1,\"copyHistory\":[{\"level\":1,\"num\":0,\"id\":2053},{\"level\":1,\"num\":0,\"id\":2089}],\"yiPanBag\":{\"itemCount\":50,\"items\":[],\"freeCount\":50},\"rank\":0,\"spirit\":0,\"achievementList\":{},\"extraConditions\":{},\"specialItemBuyNum\":[],\"npcChangeInfo\":{},\"secretStallNum\":5,\"_id\":\"J6A8NGIb_\",\"weekBuyGoodsNum\":[],\"soulBeadBag\":{\"itemCount\":425,\"items\":[]},\"collectPower\":600,\"p2\":{\"showFashion\":2,\"professionType\":1,\"keyBoardTwo\":[],\"hpMax\":113,\"experience\":0,\"charID\":2004,\"mpMax\":121,\"equipments\":{\"wardRobeTitleTwo\":-1,\"soulOrnamen\":-1,\"fashionWeapon\":null,\"wardRobeWeapon\":-1,\"soulHelmet\":-1,\"wardRobeWeaponTwo\":-1,\"wardRobeArmor\":-1,\"wardRobeArmorTwo\":-1,\"soulWeapon\":-1,\"wardRobeWing\":-1,\"weaponTwo\":null,\"wardRobeWingTwo\":-1,\"wardRobeTitle\":-1,\"soulArmour\":-1},\"atk\":11,\"awakenPoint1\":0,\"level\":1,\"phyDef\":2,\"awakenPoint2\":0,\"magRes\":0,\"kindName\":\"沙悟净\",\"hit\":0,\"dodge\":0,\"body\":{},\"type\":\"player\",\"fightSkills\":[],\"fashions\":{},\"toughness\":0,\"lucky\":0,\"guardian\":0,\"reHP\":0,\"reMP\":0,\"atkpointIndex\":2,\"skillAmulet\":\"\",\"atkPoint\":1004,\"keyBoard\":[],\"critical\":0},\"achievementPoint\":0,\"horseLuckyReset\":0,\"enterNumOneGift\":0,\"userId\":369312257,\"petArenaChallengeFindNum\":0,\"petArenaCoin\":0,\"millionSoul\":{\"curDay\":11,\"reward\":false,\"extraReward\":[],\"info\":[],\"time\":[]},\"survivalInfo\":{\"pointList\":[0,0,0,0,0,0,0,0],\"question\":[],\"aresult\":1,\"currDay\":-1,\"rewardList\":{},\"curQ\":0,\"isAttk\":0,\"curPoint\":0},\"wingList\":{\"p2\":[],\"p1\":[]},\"yuanxiaoInfo\":{\"version\":2020,\"cnt\":0,\"buyCnt\":0},\"time\":1702262669491,\"resetFeatherNum\":0,\"titleList\":{\"items\":[]},\"vipInfo\":{\"magicEquipNum\":0,\"blackMarketFreeResetCnt\":0,\"secretStallNum\":0,\"blackMarketNum\":0},\"resurgenceNum\":0,\"survivalAttr\":{}}",
+  "RecordNewManager": "{\"activityRechargeGem\":{},\"sword\":{\"p1\":{}},\"clientStore\":{},\"shopBuyNum\":{},\"task\":{\"curTasks\":[],\"oldTasks\":[],\"dailyTasksNum\":0,\"dailyTasks\":[]},\"rid\":\"XkRlSCFel\",\"cloudLadder\":{\"cloudLadderCount\":0,\"activeId\":1021,\"time\":1697248743218},\"rechargeAdd\":{\"count\":0,\"giftList\":{},\"year\":20231001},\"achievementReward\":{},\"hasSocial\":1,\"soulBag\":{\"freeCount\":50,\"items\":[],\"itemCount\":50},\"wardRobe\":{},\"soulBeadBag\":{\"items\":[],\"itemCount\":425},\"dailyTask\":{\"expireTime\":1703728743218,\"task\":{\"9700001\":{\"taskId\":\"9700001\",\"progress\":0,\"status\":1},\"9700002\":{\"taskId\":\"9700002\",\"progress\":1800,\"status\":1},\"9700003\":{\"taskId\":9700003,\"progress\":0,\"status\":0}},\"progress\":0,\"lastRefreshTime\":1697248743218,\"createTime\":1697248743218},\"yiPanBag\":{\"freeCount\":50,\"items\":[],\"itemCount\":50},\"activeList\":{\"7\":1,\"586\":1,\"102\":1,\"6\":1},\"recordId\":\"XkRlSCFel\",\"yuanxiaoCoin\":0,\"itemWareHouseMigrate\":{},\"liveness\":{\"tasks\":{\"1\":{\"isCompleted\":1,\"progress\":1,\"id\":1},\"2\":{\"isCompleted\":false,\"progress\":0,\"id\":2},\"3\":{\"isCompleted\":false,\"progress\":0,\"id\":3},\"4\":{\"isCompleted\":false,\"progress\":0,\"id\":4},\"5\":{\"isCompleted\":false,\"progress\":0,\"id\":5},\"6\":{\"isCompleted\":false,\"progress\":0,\"id\":6},\"7\":{\"isCompleted\":false,\"progress\":0,\"id\":7},\"8\":{\"isCompleted\":false,\"progress\":0,\"id\":8},\"9\":{\"isCompleted\":false,\"progress\":0,\"id\":9},\"10\":{\"isCompleted\":false,\"progress\":0,\"id\":10},\"11\":{\"isCompleted\":false,\"progress\":0,\"id\":11},\"12\":{\"isCompleted\":false,\"progress\":0,\"id\":12},\"13\":{\"isCompleted\":false,\"progress\":0,\"id\":13},\"14\":{\"isCompleted\":false,\"progress\":0,\"id\":14},\"15\":{\"isCompleted\":false,\"progress\":0,\"id\":15}},\"dayRewardHistory\":{},\"activePoint\":0,\"weekRewardHistory\":{},\"initTime\":1697251164425,\"dayActivePoint\":0},\"dungeonActivityCnt\":0,\"horseList\":{\"horses\":[],\"freeCount\":15,\"itemCount\":\"15\"},\"safeLev\":0,\"resurgenceNum\":0,\"activityTask\":{},\"safeNPC\":\"2083\",\"rechargeActivity\":{},\"shenyuWantedTask\":{\"tasks\":{},\"freeCnt\":0},\"accountInfo\":{\"level\":70,\"updateTime\":1697251135854,\"charID\":2005,\"apprenticeCnt\":0,\"_resetTime\":1697243840766,\"lastApprenticeTime\":0,\"rid\":\"71Oatxms\",\"atkPoint\":56588},\"landingInfo\":{},\"criticiseTop1\":0,\"forumTask\":{\"task\":{\"9800008\":{\"taskId\":\"9800008\",\"progress\":0,\"status\":0},\"9800009\":{\"taskId\":\"9800009\",\"progress\":0,\"status\":0},\"9800010\":{\"taskId\":\"9800010\",\"progress\":0,\"status\":0},\"9800006\":{\"taskId\":\"9800006\",\"progress\":900,\"status\":1},\"9800007\":{\"taskId\":\"9800007\",\"progress\":0,\"status\":0}},\"progress\":0,\"lastRefreshTime\":1697248743218,\"createTime\":1697248743218},\"showWing\":2,\"likeUid\":{},\"vipInfo\":{\"magicEquipNum\":0,\"blackMarketFreeResetCnt\":0,\"secretStallNum\":0,\"blackMarketNum\":0},\"feedDog\":{\"reward\":{},\"unlock\":[1,0],\"id\":\"3\",\"like\":0},\"everyWeekSetting\":{\"attrlog_1696867200000_7JlUs7mgT\":1696930050310,\"attrlog_1696953600000_71Oatxms\":1697009681286,\"attrlog_1697040000000_71Oatxms\":1697069419481,\"attrlog_1696867200000_71Oatxms\":1696892992997,\"attrlog_1697212800000_71Oatxms\":1697243840771,\"attrlog_1696780800000_GmObH10Qb\":1696827779054,\"attrlog_1696780800000_ab8dOF7sJ\":1696823097555,\"attrlog_1697040000000_Q10HT2ue6\":1697099937716,\"attrlog_1697212800000_Q10HT2ue6\":1697245802961,\"attrlog_1696867200000_-t0kIYw96\":1696892667845,\"attrlog_1697126400000_71Oatxms\":1697153731783,\"attrlog_1696780800000_9i6A4X578\":1696822895777,\"attrlog_1697212800000_XkRlSCFel\":1697248743220,\"attrlog_1696780800000_CwmOgDaCu\":1696822841792,\"attrlog_1697040000000_7JlUs7mgT\":1697099942719,\"attrlog_1696780800000_T4FmNEMG-\":1696828010689,\"attrlog_1696780800000_71Oatxms\":1696821607497,\"attrlog_1696780800000_RN8WrpFNc\":1696823456853,\"attrlog_1696780800000_7JlUs7mgT\":1696822873128,\"attrlog_1697212800000_-t0kIYw96\":1697248497937,\"attrlog_1696780800000_-t0kIYw96\":1696843343313,\"_resetTime\":1696821607495},\"openYiPan\":false,\"hideList\":[],\"body\":{\"p1\":{}}}",
+  "gameConfig": {
+    "gem_spirit": {
+      "note": "点券灵魂转换比例,当前100灵魂转1点券",
+      "number": 100
+    },
+    "equProbability": {
+      "note": "综合爆率,1为游戏原版爆率,2为双倍爆率,以此类推",
+      "number": 1
+    },
+    "isEdit": {
+      "note": "是否初始化编辑器,0否,1是",
+      "number": 1
+    },
+    "isMax": {
+      "note": "是否属性必定满值,0否,1是",
+      "number": 1
+    },
+    "EquipEnhance": {
+      "note": "强化是否必定幸运强化,0否,1是",
+      "number": 1
+    },
+    "fiveElementNamesTune": {
+      "note": "法宝是否必定全五行,0否,1是",
+      "number": 1
+    },
+    "upgradeMagicTune": {
+      "note": "法宝升级是否直接升到10级并且不消耗灵魂？0否,1是",
+      "number": 0
+    },
+    "RidingFatigueTune": {
+      "note": "坐骑是否不消耗疲劳,0否,1是",
+      "number": 0
+    },
+    "ReFatigueTune": {
+      "note": "坐骑是否瞬间恢复疲劳,0否,1是",
+      "number": 0
+    },
+    "isChangeRole": {
+      "note": "能否连续切换角色,0否,1是",
+      "number": 1
+    },
+    "isHealthBarVisible": {
+      "note": "BOSS血量显示,0否,1是",
+      "number": 0
+    },
+    "isDoSaveVisible": {
+      "note": "保存按钮显示,0否,1是",
+      "number": 1
+    },
+    "isContinueSave": {
+      "note": "点击继续游戏保存,0否,1是",
+      "number": 1
+    },
+    "AutosaveDataTune": {
+      "note": "是否自动保存存档,0否,1是",
+      "number": 1
+    },
+    "atkpoint": {
+      "note": "角色平衡战力",
+      "number": 999998
+    },
+    "normalAtkpoint": {
+      "note": "角色标准战力",
+      "number": 888888
+    },
+    "AnimalAtkPoint": {
+      "note": "宠物坐骑战力",
+      "number": 666666
+    },
+    "isLog": {
+      "note": "islog open?",
+      "number": 0
+    }
+  },
+  "scene": {
+    "copyHandler": {
+      "createSinglePlayerCopy": "{\"drops\":{\"seeds\":{\"1000200\":9518252,\"3057\":9267664,\"1000300\":6009001},\"dropPetExpbability\":0,\"role1\":1,\"config\":{\"1000200\":{\"count\":1,\"dropIds\":[-1]},\"3057\":{\"count\":1,\"dropIds\":[1000,1042]},\"1000300\":{\"count\":1,\"dropIds\":[-1]}},\"id\":1002,\"type\":1,\"buffs\":[],\"spiritProbability\":0,\"copyId\":315081,\"mobCount\":3,\"dropHorseExpbability\":0,\"dropProbability\":0,\"dropExpbability\":0,\"rndMob\":{},\"mode\":1},\"code\":200,\"gem\":0}",
+      "syncDropInfo1": "{\"add\":{\"newEquips\":[],\"horseInfo\":[],\"petInfo\":[],\"totalSpirit\":0,\"buffs\":[],\"newFeatherInfo\":[],\"newSouls\":[]},\"code\":200}",
+      "bossDead": "{\"code\":200}"
+    },
+    "playerThirdHandler": {
+      "getAchievementInfo": "{\"extraConditions\":{\"arenaRank\":0},\"achievementList\":[],\"code\":200,\"achievementPoint\":0}"
+    },
+    "mailHandler": {
+      "getAllMail": "{\"mails\":[{\"title\":\"单机版公告\",\"expireTime\":1696933869965,\"createTime\":1696319069965,\"count\":\"\",\"id\":\"\",\"type\":\"item\",\"subType\":[196400050,196400050,196400050],\"sender\":\"\",\"status\":0,\"content\":\"\"}],\"code\":200}",
+      "changeMailStatus": "{\"code\":200}"
+    },
+    "holidayHandler": {
+      "getHolidayRedPacketData": "{\"error\":\"活动未开启或已结束\",\"code\":200}"
+    },
+    "playerHandler": {
+      "setPlayerkeyBoard": "{\"code\":200}"
+    },
+    "itemHandler": {
+      "enterSecretShop": "{\"stallData\":{\"1\":{\"stallId\":1,\"goodsId\":\"1030\"}},\"code\":200,\"blackMarket\":{\"choiceInfo\":{},\"open\":0},\"secretStallNum\":0}"
+    },
+    "equipHandler": {
+      "equip1": ""
+    },
+    "teamHandler": {
+      "createTeamHorse": "{\"type\":\"start\",\"roomId\":\"1234\",\"code\":200}",
+      "startTeamHorse": "{\"code\":200}"
+    }
+  }
+}

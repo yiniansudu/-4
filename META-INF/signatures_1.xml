@@ -1,0 +1,38 @@
+<signatures>
+  <Signature xmlns="http://www.w3.org/2000/09/xmldsig#" Id="PackageSignature">
+    <SignedInfo>
+      <CanonicalizationMethod Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315"/>
+      <SignatureMethod Algorithm="http://www.w3.org/TR/xmldsig-core#rsa-sha1"/>
+      <Reference URI="#PackageContents">
+        <Transforms>
+          <Transform Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315"/>
+        </Transforms>
+        <DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"/>
+        <DigestValue>iAhFGux9oqF/+h/4lYtiXKw6uBmYRRL1qxQVOy+feas=</DigestValue>
+      </Reference>
+    </SignedInfo>
+    <SignatureValue Id="PackageSignatureValue">bs0hBx1QmSh0VFnepylRgZMYglHL3bmaLLk5NO9JQ2r1K9Sf3/p1YqIIDpKR5XrZ2MrbtlsmjxvT
+30j9Lq3xvM0/5cNJEC3oFuZlhrwCARYEYM1RGXX06Rw0WT3n2K25MRoErFwm1IyX6KWJpNcK+HQ9
+J0IYa42ltpulcId8dvE=</SignatureValue>
+    <KeyInfo>
+      <X509Data>
+        <X509Certificate>MIICHDCCAYSgAwIBAgIbLTRjMzE0NDI4OjE4YTcwMDJmNmE1Oi04MDAwMA0GCSqGSIb3DQEBBQUA
+MDoxCzAJBgNVBAYTAlVTMQ0wCwYDVQQKEwRqbWVwMQ0wCwYDVQQLEwRqbWVwMQ0wCwYDVQQDEwRq
+bWVwMB4XDTIzMDkwNjE0MTkxN1oXDTI4MDkwNzE0MTkxN1owOjELMAkGA1UEBhMCVVMxDTALBgNV
+BAoTBGptZXAxDTALBgNVBAsTBGptZXAxDTALBgNVBAMTBGptZXAwgZ8wDQYJKoZIhvcNAQEBBQAD
+gY0AMIGJAoGBAI9Wi+NScomx08LiLhWK+tbS8Uw0QAb/W1Gs+Y5LjLpcw5ncuZTKPqtp+2OKbmC6
+oG7qL4TAF7OzFj57VDqt70Wna5yVK8WoY/VgGvOhBgNlPd45pyhpVWrzeQWPyf/et49xb10H6Cqu
+cdLmRaQpLo6G38EL+hBdJxxpDx8vefMtAgMBAAGjFzAVMBMGA1UdJQQMMAoGCCsGAQUFBwMDMA0G
+CSqGSIb3DQEBBQUAA4IAgQApEVR5Y/Tk6jeDYUlN9trQM6JTTF5I6JtiYFJaATjVjPK3OdYbS3h7
+OvC4k3rW6ziG8N98zyeFJcWUwOgPKcBAAIDz03KD/IzZ6RsCki16iSE1dZ7VFMqp/3neez0umqZe
+cc10JJwwBdHd4REY705ZXQCrhJYueQu7blTH4eFLfg==</X509Certificate>
+      </X509Data>
+    </KeyInfo>
+    <Object>
+      <Manifest Id="PackageContents">
+        <Reference URI="mimetype"><DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"></DigestMethod><DigestValue>0/oCb84THKMagtI0Dy0KogEu92TegdesqRr/clXct1c=</DigestValue></Reference><Reference URI="META-INF/AIR/application.xml"><DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"></DigestMethod><DigestValue>qxixRD93NEsx9oPJSZSN0KI0oQqjJXj1Gbyflg/6pTw=</DigestValue></Reference><Reference URI="图标.png"><DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"></DigestMethod><DigestValue>CCkp8ck8RE2EaVNR4vvU4dGfhMU7i+diVU5B9m/vJ6w=</DigestValue></Reference><Reference URI="游戏启动.swf"><DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"></DigestMethod><DigestValue>b3vWqBqFyURILeOOMC4YsYcYVRR+6GpKih3QtXWqnn0=</DigestValue></Reference>
+      </Manifest>
+    </Object>
+    
+  </Signature>
+</signatures>
