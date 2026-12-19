@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<application xmlns="http://ns.adobe.com/air/application/30.0">
+  <id>local.codex.ZaomengDev01</id>
+  <versionNumber>1.0.0</versionNumber>
+  <filename>造梦西游4独立开发版</filename>
+  <initialWindow>
+    <title>造梦西游4独立开发版</title>
+    <content>launcher.swf</content>
+    <width>940</width>
+    <height>590</height>
+    <visible>true</visible>
+    <renderMode>auto</renderMode>
+  </initialWindow>
+</application>

@@ -1,0 +1,15 @@
+# 游戏资源必须按原始字节保存，避免 Git 自动转换换行符。
+/造梦西游4/assets/** -text
+/造梦西游4/config/** -text
+*.swf binary
+*.swc binary
+*.png binary
+*.jpg binary
+*.dat binary
+*.test binary
+*.as -text
+
+# 项目文档和启动脚本使用稳定的文本换行。
+*.md text eol=lf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf

@@ -1,0 +1,575 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.0" orientation="orthogonal" renderorder="right-down" width="150" height="16" tilewidth="32" tileheight="32" nextobjectid="91">
+ <properties>
+  <property name="birthHeight" value="100"/>
+  <property name="birthWidth" value="100"/>
+  <property name="birthX" value="32"/>
+  <property name="birthY" value="448"/>
+ </properties>
+ <tileset firstgid="1" name="NPC头像" tilewidth="32" tileheight="32" tilecount="200" columns="10">
+  <image source="NPCtouxiang.jpg" width="320" height="640"/>
+  <tile id="0">
+   <properties>
+    <property name="birthInterval" value="2"/>
+    <property name="dropIds1P" value="1;2;3;4;5"/>
+    <property name="dropIds2P" value="1;2;3;4;5"/>
+    <property name="level" value="3"/>
+    <property name="monsterId" value="3668"/>
+    <property name="view" value="1"/>
+   </properties>
+  </tile>
+  <tile id="1">
+   <properties>
+    <property name="birthInterval" value="1"/>
+    <property name="dropIds1P" value="1;2;3;4;5"/>
+    <property name="dropIds2P" value="1;2;3;4;5"/>
+    <property name="level" value="3"/>
+    <property name="monsterId" value="3670"/>
+    <property name="view" value="1"/>
+   </properties>
+  </tile>
+  <tile id="2">
+   <properties>
+    <property name="birthInterval" value="2"/>
+    <property name="dropIds1P" value="1;2;3;4;5"/>
+    <property name="dropIds2P" value="1;2;3;4;5"/>
+    <property name="level" value="3"/>
+    <property name="monsterId" value="3668"/>
+    <property name="view" value="2"/>
+   </properties>
+  </tile>
+  <tile id="3">
+   <properties>
+    <property name="birthInterval" value="1"/>
+    <property name="dropIds1P" value="1;2;3;4;5"/>
+    <property name="dropIds2P" value="1;2;3;4;5"/>
+    <property name="level" value="3"/>
+    <property name="monsterId" value="3671"/>
+    <property name="view" value="3"/>
+   </properties>
+  </tile>
+  <tile id="4">
+   <properties>
+    <property name="birthInterval" value="1"/>
+    <property name="dropIds1P" value="1;2;3;4;5"/>
+    <property name="dropIds2P" value="1;2;3;4;5"/>
+    <property name="level" value="3"/>
+    <property name="monsterId" value="3042"/>
+    <property name="monsterIdLevel" value="20-31=3195;32-50=3197"/>
+    <property name="view" value="3"/>
+   </properties>
+  </tile>
+  <tile id="5">
+   <properties>
+    <property name="batch" value="3"/>
+    <property name="beginTime" value="0"/>
+    <property name="birthInterval" value="2"/>
+    <property name="dropIds" value="1"/>
+    <property name="dropIds1P" value="1;2;3;4;5"/>
+    <property name="dropIds2P" value="1;2;3;4;5"/>
+    <property name="group" value="5"/>
+    <property name="level" value="3"/>
+    <property name="mobId" value="3022"/>
+    <property name="monsterId" value="3005"/>
+    <property name="status" value="NPC"/>
+    <property name="type" value="PET"/>
+    <property name="view" value="3"/>
+   </properties>
+  </tile>
+  <tile id="6">
+   <properties>
+    <property name="batch" value="1"/>
+    <property name="beginTime" value="0"/>
+    <property name="birthInterval" value="2"/>
+    <property name="dropIds" value="1"/>
+    <property name="dropIds1P" value="1;2;3;4;5"/>
+    <property name="dropIds2P" value="1;2;3;4;5"/>
+    <property name="group" value="1"/>
+    <property name="level" value="3"/>
+    <property name="mobId" value="3003"/>
+    <property name="monsterId" value="3001"/>
+    <property name="view" value="1"/>
+   </properties>
+  </tile>
+  <tile id="7">
+   <properties>
+    <property name="batch" value="2"/>
+    <property name="beginTime" value="0"/>
+    <property name="dropIds" value="1"/>
+    <property name="group" value="2"/>
+    <property name="level" value="3"/>
+    <property name="mobId" value="3003"/>
+    <property name="view" value="2"/>
+   </properties>
+  </tile>
+  <tile id="8">
+   <properties>
+    <property name="batch" value="2"/>
+    <property name="beginTime" value="0"/>
+    <property name="dropIds" value="1"/>
+    <property name="group" value="3"/>
+    <property name="level" value="3"/>
+    <property name="mobId" value="3003"/>
+    <property name="view" value="2"/>
+   </properties>
+  </tile>
+  <tile id="9">
+   <properties>
+    <property name="batch" value="2"/>
+    <property name="beginTime" value="0"/>
+    <property name="dropIds" value="0"/>
+    <property name="group" value="4"/>
+    <property name="level" value="4"/>
+    <property name="mobId" value="3013"/>
+    <property name="view" value="2"/>
+   </properties>
+  </tile>
+  <tile id="10">
+   <properties>
+    <property name="birthInterval" value="1.5"/>
+    <property name="dropIds1P" value="1;2;3;4;5"/>
+    <property name="dropIds2P" value="1;2;3;4;5"/>
+    <property name="level" value="3"/>
+    <property name="monsterId" value="3003"/>
+    <property name="view" value="1"/>
+   </properties>
+  </tile>
+ </tileset>
+ <imagelayer name="small" visible="0">
+  <image source="huaguoshan/花果山.png" width="4985" height="600"/>
+ </imagelayer>
+ <imagelayer name="bg31">
+  <image source="乱星台/bg02.jpg" width="997" height="600"/>
+  <properties>
+   <property name="repeat" value="4"/>
+   <property name="speedX" value="0"/>
+   <property name="x" value="0"/>
+   <property name="y" value="0"/>
+  </properties>
+ </imagelayer>
+ <imagelayer name="bg32" offsetx="0" offsety="3988">
+  <image source="乱星台/boss屏blue02.jpg" width="1200" height="600"/>
+  <properties>
+   <property name="x" value="3988"/>
+   <property name="y" value="0"/>
+  </properties>
+ </imagelayer>
+ <imagelayer name="bg33" offsetx="3988" offsety="0">
+  <image source="乱星台/boss屏red02.jpg" width="1200" height="600"/>
+  <properties>
+   <property name="initVisible" value="0"/>
+   <property name="x" value="3988"/>
+   <property name="y" value="0"/>
+  </properties>
+ </imagelayer>
+ <imagelayer name="bg11" offsetx="0" offsety="413">
+  <image source="乱星台/bg01.png" width="997" height="187"/>
+  <properties>
+   <property name="repeat" value="4"/>
+   <property name="x" value="0"/>
+   <property name="y" value="413"/>
+  </properties>
+ </imagelayer>
+ <imagelayer name="bg12" offsetx="3988" offsety="413">
+  <image source="乱星台/boss屏blue01.png" width="1200" height="280"/>
+  <properties>
+   <property name="x" value="3988"/>
+   <property name="y" value="320"/>
+  </properties>
+ </imagelayer>
+ <imagelayer name="bg13" offsetx="3988" offsety="0">
+  <image source="乱星台/boss屏blue.jpg" width="1200" height="600"/>
+  <properties>
+   <property name="initVisible" value="0"/>
+   <property name="x" value="3988"/>
+   <property name="y" value="320"/>
+  </properties>
+ </imagelayer>
+ <imagelayer name="bg22" offsetx="512.95" offsety="21">
+  <image source="乱星台/boss屏blue.jpg" width="1200" height="600"/>
+  <properties>
+   <property name="initVisible" value="0"/>
+   <property name="speedX" value="0"/>
+   <property name="x" value="600"/>
+   <property name="y" value="21.00"/>
+  </properties>
+ </imagelayer>
+ <imagelayer name="bg21" offsetx="512.95" offsety="21">
+  <image source="乱星台/boss屏blue.jpg" width="1200" height="600"/>
+  <properties>
+   <property name="speedX" value="0"/>
+   <property name="x" value="600"/>
+   <property name="y" value="21.00"/>
+  </properties>
+ </imagelayer>
+ <objectgroup name="对象层 1" offsetx="0" offsety="1">
+  <object id="1" name="CreateMonsterTrigger" type="viewers.component.CreateMonsterTrigger" x="358" y="-59" width="24" height="686">
+   <properties>
+    <property name="point" value="1,2,3,11,12,13"/>
+   </properties>
+  </object>
+  <object id="2" name="CreateMonsterTrigger" type="viewers.component.CreateMonsterTrigger" x="1647" y="8" width="17" height="628">
+   <properties>
+    <property name="point" value="21,22,23,24,25,26,27,28"/>
+   </properties>
+  </object>
+  <object id="3" name="CreateMonsterTrigger" type="viewers.component.CreateMonsterTrigger" x="2498" y="-26" width="21" height="578">
+   <properties>
+    <property name="point" value="31,32,33,34,35,36,37,38"/>
+   </properties>
+  </object>
+  <object id="4" name="CreateMonsterTrigger" type="viewers.component.CreateMonsterTrigger" x="4424" y="-9" width="21" height="632">
+   <properties>
+    <property name="point" value="50"/>
+   </properties>
+  </object>
+  <object id="6" name="BattleExitGateway" type="viewers.entitys.others.BattleExitGateway" x="4793" y="475" width="118" height="30">
+   <properties>
+    <property name="bId" value="0"/>
+    <property name="itemId" value="1001"/>
+    <property name="visible" value="0"/>
+   </properties>
+  </object>
+  <object id="10" name="50" type="models.vo.MonsterBirthVO" gid="4" x="4610" y="448" width="32" height="32">
+   <properties>
+    <property name="createAfterPoint" value="0"/>
+    <property name="createAfterPointDealAll" value="0"/>
+    <property name="id" value="50"/>
+    <property name="total" value="1"/>
+   </properties>
+  </object>
+  <object id="12" name="2" type="models.vo.MonsterBirthVO" gid="1" x="114" y="436" width="32" height="32">
+   <properties>
+    <property name="createAfterPoint" value="0"/>
+    <property name="createAfterPointDealAll" value="0"/>
+    <property name="id" value="2"/>
+    <property name="total" value="2"/>
+   </properties>
+  </object>
+  <object id="33" name="3" type="models.vo.MonsterBirthVO" gid="2" x="211" y="436" width="32" height="32">
+   <properties>
+    <property name="createAfterPoint" value="0"/>
+    <property name="createAfterPointDealAll" value="0"/>
+    <property name="id" value="3"/>
+    <property name="total" value="1"/>
+   </properties>
+  </object>
+  <object id="35" name="12" type="models.vo.MonsterBirthVO" gid="1" x="165.5" y="436" width="32" height="32">
+   <properties>
+    <property name="createAfterAllPointDead" value="1,2,3"/>
+    <property name="createAfterPoint" value="-1"/>
+    <property name="createAfterPointDealAll" value="-1"/>
+    <property name="id" value="12"/>
+    <property name="total" value="2"/>
+   </properties>
+  </object>
+  <object id="36" name="1" type="models.vo.MonsterBirthVO" gid="1" x="766.5" y="436" width="32" height="32">
+   <properties>
+    <property name="createAfterPoint" value="0"/>
+    <property name="createAfterPointDealAll" value="0"/>
+    <property name="id" value="1"/>
+    <property name="total" value="2"/>
+   </properties>
+  </object>
+  <object id="37" name="13" type="models.vo.MonsterBirthVO" gid="2" x="897.5" y="435" width="32" height="32">
+   <properties>
+    <property name="createAfterAllPointDead" value="1,2,3"/>
+    <property name="createAfterPoint" value="-1"/>
+    <property name="createAfterPointDealAll" value="-1"/>
+    <property name="id" value="13"/>
+    <property name="total" value="1"/>
+   </properties>
+  </object>
+  <object id="38" name="11" type="models.vo.MonsterBirthVO" gid="1" x="835" y="436" width="32" height="32">
+   <properties>
+    <property name="createAfterAllPointDead" value="1,2,3"/>
+    <property name="createAfterPoint" value="-1"/>
+    <property name="createAfterPointDealAll" value="-1"/>
+    <property name="id" value="11"/>
+    <property name="total" value="2"/>
+   </properties>
+  </object>
+  <object id="39" name="22" type="models.vo.MonsterBirthVO" gid="1" x="1312.5" y="429" width="32" height="32">
+   <properties>
+    <property name="createAfterPoint" value="0"/>
+    <property name="createAfterPointDealAll" value="0"/>
+    <property name="id" value="22"/>
+    <property name="total" value="2"/>
+   </properties>
+  </object>
+  <object id="40" name="27" type="models.vo.MonsterBirthVO" gid="2" x="1975" y="436" width="32" height="32">
+   <properties>
+    <property name="createAfterAllPointDead" value="21,22,23,24"/>
+    <property name="createAfterPoint" value="-1"/>
+    <property name="createAfterPointDealAll" value="-1"/>
+    <property name="id" value="27"/>
+    <property name="total" value="1"/>
+   </properties>
+  </object>
+  <object id="41" name="25" type="models.vo.MonsterBirthVO" gid="1" x="1373" y="427" width="32" height="32">
+   <properties>
+    <property name="createAfterAllPointDead" value="21,22,23,24"/>
+    <property name="createAfterPoint" value="-1"/>
+    <property name="createAfterPointDealAll" value="-1"/>
+    <property name="id" value="25"/>
+    <property name="total" value="2"/>
+   </properties>
+  </object>
+  <object id="44" name="23" type="models.vo.MonsterBirthVO" gid="2" x="1289.5" y="428" width="32" height="32">
+   <properties>
+    <property name="createAfterPoint" value="0"/>
+    <property name="createAfterPointDealAll" value="0"/>
+    <property name="id" value="23"/>
+    <property name="total" value="1"/>
+   </properties>
+  </object>
+  <object id="45" name="21" type="models.vo.MonsterBirthVO" gid="1" x="2037" y="435" width="32" height="32">
+   <properties>
+    <property name="createAfterPoint" value="0"/>
+    <property name="createAfterPointDealAll" value="0"/>
+    <property name="id" value="21"/>
+    <property name="total" value="2"/>
+   </properties>
+  </object>
+  <object id="47" name="24" type="models.vo.MonsterBirthVO" gid="2" x="2007" y="434" width="32" height="32">
+   <properties>
+    <property name="createAfterPoint" value="0"/>
+    <property name="createAfterPointDealAll" value="0"/>
+    <property name="id" value="24"/>
+    <property name="total" value="1"/>
+   </properties>
+  </object>
+  <object id="48" name="26" type="models.vo.MonsterBirthVO" gid="1" x="1951" y="435" width="32" height="32">
+   <properties>
+    <property name="createAfterAllPointDead" value="21,22,23,24"/>
+    <property name="createAfterPoint" value="-1"/>
+    <property name="createAfterPointDealAll" value="-1"/>
+    <property name="id" value="26"/>
+    <property name="total" value="2"/>
+   </properties>
+  </object>
+  <object id="49" name="28" type="models.vo.MonsterBirthVO" gid="2" x="1262" y="430" width="32" height="32">
+   <properties>
+    <property name="createAfterAllPointDead" value="21,22,23,24"/>
+    <property name="createAfterPoint" value="-1"/>
+    <property name="createAfterPointDealAll" value="-1"/>
+    <property name="id" value="28"/>
+    <property name="total" value="1"/>
+   </properties>
+  </object>
+  <object id="50" name="33" type="models.vo.MonsterBirthVO" gid="2" x="2282" y="431" width="32" height="32">
+   <properties>
+    <property name="createAfterPoint" value="0"/>
+    <property name="createAfterPointDealAll" value="0"/>
+    <property name="id" value="33"/>
+    <property name="total" value="1"/>
+   </properties>
+  </object>
+  <object id="51" name="31" type="models.vo.MonsterBirthVO" gid="1" x="2876.5" y="434" width="32" height="32">
+   <properties>
+    <property name="createAfterPoint" value="0"/>
+    <property name="createAfterPointDealAll" value="0"/>
+    <property name="id" value="31"/>
+    <property name="total" value="2"/>
+   </properties>
+  </object>
+  <object id="52" name="38" type="models.vo.MonsterBirthVO" gid="2" x="2325.5" y="433" width="32" height="32">
+   <properties>
+    <property name="createAfterAllPointDead" value="31,32,33,34"/>
+    <property name="createAfterPoint" value="-1"/>
+    <property name="createAfterPointDealAll" value="-1"/>
+    <property name="id" value="38"/>
+    <property name="total" value="1"/>
+   </properties>
+  </object>
+  <object id="53" name="32" type="models.vo.MonsterBirthVO" gid="1" x="2367" y="429" width="32" height="32">
+   <properties>
+    <property name="createAfterPoint" value="0"/>
+    <property name="createAfterPointDealAll" value="0"/>
+    <property name="id" value="32"/>
+    <property name="total" value="2"/>
+   </properties>
+  </object>
+  <object id="54" name="37" type="models.vo.MonsterBirthVO" gid="2" x="2836.5" y="438" width="32" height="32">
+   <properties>
+    <property name="createAfterAllPointDead" value="31,32,33,34"/>
+    <property name="createAfterPoint" value="-1"/>
+    <property name="createAfterPointDealAll" value="-1"/>
+    <property name="id" value="37"/>
+    <property name="total" value="1"/>
+   </properties>
+  </object>
+  <object id="55" name="36" type="models.vo.MonsterBirthVO" gid="1" x="2914.5" y="435" width="32" height="32">
+   <properties>
+    <property name="createAfterAllPointDead" value="31,32,33,34"/>
+    <property name="createAfterPoint" value="-1"/>
+    <property name="createAfterPointDealAll" value="-1"/>
+    <property name="id" value="36"/>
+    <property name="total" value="2"/>
+   </properties>
+  </object>
+  <object id="56" name="35" type="models.vo.MonsterBirthVO" gid="1" x="2243.5" y="430" width="32" height="32">
+   <properties>
+    <property name="createAfterAllPointDead" value="31,32,33,34"/>
+    <property name="createAfterPoint" value="-1"/>
+    <property name="createAfterPointDealAll" value="-1"/>
+    <property name="id" value="35"/>
+    <property name="total" value="2"/>
+   </properties>
+  </object>
+  <object id="58" name="34" type="models.vo.MonsterBirthVO" gid="2" x="2961" y="435" width="32" height="32">
+   <properties>
+    <property name="createAfterPoint" value="0"/>
+    <property name="createAfterPointDealAll" value="0"/>
+    <property name="id" value="34"/>
+    <property name="total" value="1"/>
+   </properties>
+  </object>
+  <object id="59" name="46" type="models.vo.MonsterBirthVO" gid="1" x="3838.75" y="436" width="32" height="32">
+   <properties>
+    <property name="createAfterAllPointDead" value="41,42,43,44"/>
+    <property name="createAfterPoint" value="-1"/>
+    <property name="createAfterPointDealAll" value="-1"/>
+    <property name="id" value="46"/>
+    <property name="total" value="2"/>
+   </properties>
+  </object>
+  <object id="60" name="47" type="models.vo.MonsterBirthVO" gid="2" x="3763.75" y="435" width="32" height="32">
+   <properties>
+    <property name="createAfterAllPointDead" value="41,42,43,44"/>
+    <property name="createAfterPoint" value="-1"/>
+    <property name="createAfterPointDealAll" value="-1"/>
+    <property name="id" value="47"/>
+    <property name="total" value="1"/>
+   </properties>
+  </object>
+  <object id="61" name="44" type="models.vo.MonsterBirthVO" gid="2" x="3876.25" y="433" width="32" height="32">
+   <properties>
+    <property name="createAfterPoint" value="0"/>
+    <property name="createAfterPointDealAll" value="0"/>
+    <property name="id" value="44"/>
+    <property name="total" value="1"/>
+   </properties>
+  </object>
+  <object id="62" name="CreateMonsterTrigger" type="viewers.component.CreateMonsterTrigger" x="3427.25" y="-29" width="21" height="578">
+   <properties>
+    <property name="point" value="41,42,43,44,45,46,47,48"/>
+   </properties>
+  </object>
+  <object id="63" name="42" type="models.vo.MonsterBirthVO" gid="1" x="3135.25" y="431" width="32" height="32">
+   <properties>
+    <property name="createAfterPoint" value="0"/>
+    <property name="createAfterPointDealAll" value="0"/>
+    <property name="id" value="42"/>
+    <property name="total" value="2"/>
+   </properties>
+  </object>
+  <object id="64" name="45" type="models.vo.MonsterBirthVO" gid="1" x="3175.75" y="431" width="32" height="32">
+   <properties>
+    <property name="createAfterAllPointDead" value="41,42,43,44"/>
+    <property name="createAfterPoint" value="-1"/>
+    <property name="createAfterPointDealAll" value="-1"/>
+    <property name="id" value="45"/>
+    <property name="total" value="2"/>
+   </properties>
+  </object>
+  <object id="65" name="43" type="models.vo.MonsterBirthVO" gid="2" x="3217.25" y="431" width="32" height="32">
+   <properties>
+    <property name="createAfterPoint" value="0"/>
+    <property name="createAfterPointDealAll" value="0"/>
+    <property name="id" value="43"/>
+    <property name="total" value="1"/>
+   </properties>
+  </object>
+  <object id="66" name="41" type="models.vo.MonsterBirthVO" gid="1" x="3809.75" y="437" width="32" height="32">
+   <properties>
+    <property name="createAfterPoint" value="0"/>
+    <property name="createAfterPointDealAll" value="0"/>
+    <property name="id" value="41"/>
+    <property name="total" value="2"/>
+   </properties>
+  </object>
+  <object id="67" name="48" type="models.vo.MonsterBirthVO" gid="2" x="3095.75" y="429" width="32" height="32">
+   <properties>
+    <property name="createAfterAllPointDead" value="41,42,43,44"/>
+    <property name="createAfterPoint" value="-1"/>
+    <property name="createAfterPointDealAll" value="-1"/>
+    <property name="id" value="48"/>
+    <property name="total" value="1"/>
+   </properties>
+  </object>
+  <object id="68" name="怪死触发bg" type="viewers.component.Trigger" x="4556" y="254" width="118" height="30">
+   <properties>
+    <property name="mids" value="3671"/>
+    <property name="showDuration" value="1000"/>
+    <property name="type" value="viewers.entitys.others.CheckMonsterDead"/>
+    <property name="visibleLayers" value="bg22;bg13;bg33"/>
+   </properties>
+  </object>
+  <object id="81" name="CreateMonsterTrigger" type="viewers.component.CreateMonsterTrigger" x="157" y="646" width="24" height="175">
+   <properties>
+    <property name="point" value="100"/>
+   </properties>
+  </object>
+  <object id="82" name="100" type="models.vo.MonsterBirthVO" gid="1" x="297" y="730" width="32" height="32">
+   <properties>
+    <property name="createAfterPoint" value="0"/>
+    <property name="createAfterPointDealAll" value="0"/>
+    <property name="id" value="100"/>
+    <property name="total" value="8"/>
+   </properties>
+  </object>
+  <object id="83" name="101" type="models.vo.MonsterBirthVO" gid="1" x="1718" y="744.5" width="32" height="32">
+   <properties>
+    <property name="createAfterPoint" value="0"/>
+    <property name="createAfterPointDealAll" value="0"/>
+    <property name="id" value="101"/>
+    <property name="total" value="8"/>
+   </properties>
+  </object>
+  <object id="84" name="CreateMonsterTrigger" type="viewers.component.CreateMonsterTrigger" x="1578" y="660.5" width="24" height="175">
+   <properties>
+    <property name="point" value="101"/>
+   </properties>
+  </object>
+  <object id="85" name="CreateMonsterTrigger" type="viewers.component.CreateMonsterTrigger" x="2428" y="658.5" width="24" height="175">
+   <properties>
+    <property name="point" value="102"/>
+   </properties>
+  </object>
+  <object id="86" name="101" type="models.vo.MonsterBirthVO" gid="1" x="2568" y="742.5" width="32" height="32">
+   <properties>
+    <property name="createAfterPoint" value="0"/>
+    <property name="createAfterPointDealAll" value="0"/>
+    <property name="id" value="102"/>
+    <property name="total" value="8"/>
+   </properties>
+  </object>
+  <object id="87" name="101" type="models.vo.MonsterBirthVO" gid="1" x="3518" y="718.5" width="32" height="32">
+   <properties>
+    <property name="createAfterPoint" value="0"/>
+    <property name="createAfterPointDealAll" value="0"/>
+    <property name="id" value="103"/>
+    <property name="total" value="8"/>
+   </properties>
+  </object>
+  <object id="88" name="CreateMonsterTrigger" type="viewers.component.CreateMonsterTrigger" x="3378" y="634.5" width="24" height="175">
+   <properties>
+    <property name="point" value="103"/>
+   </properties>
+  </object>
+  <object id="89" name="104" type="models.vo.MonsterBirthVO" gid="1" x="4485" y="742.5" width="32" height="32">
+   <properties>
+    <property name="createAfterPoint" value="0"/>
+    <property name="createAfterPointDealAll" value="0"/>
+    <property name="id" value="104"/>
+    <property name="total" value="1"/>
+   </properties>
+  </object>
+  <object id="90" name="CreateMonsterTrigger" type="viewers.component.CreateMonsterTrigger" x="4351" y="753.5" width="24" height="175">
+   <properties>
+    <property name="point" value="104"/>
+   </properties>
+  </object>
+ </objectgroup>
+</map>

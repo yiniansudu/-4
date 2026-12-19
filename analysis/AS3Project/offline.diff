@@ -1,0 +1,631 @@
+--- base/Preload.as
++++ dev/Preload.as
+@@ -1,5 +1,6 @@
+ package
+ {
++   import devlocal.OnlyLocal;
+    import com.bit101.components.Style;
+    import com.game.engine.utils.SimpleTextLog;
+    import com.game.net.AssetsURL;
+@@ -180,7 +181,7 @@
+          {
+             LocalHold.showMsg("Preload: TestUserManager.IsAPI");
+             TestUserManager.IsAPI = true;
+-            l = new URLLoader(new URLRequest(AssetsURL.getAssetsUrl("testUser.xml")));
++            l = new URLLoader(OnlyLocal.request(AssetsURL.getAssetsUrl("testUser.xml")));
+             l.addEventListener("complete",onTestOk);
+          }
+          Unify.log("造4 init() 初始  this.open4399ToolsApiInt(); ");
+--- base/Zm4Preload.as
++++ dev/Zm4Preload.as
+@@ -1,5 +1,6 @@
+ package
+ {
++   import devlocal.OnlyLocal;
+    import com.game.engine.utils.SimpleTextLog;
+    import com.greensock.TweenLite;
+    import flash.display.Loader;
+@@ -138,7 +139,7 @@
+          }
+          else
+          {
+-            navigateToURL(new URLRequest(_loc2_));
++            OnlyLocal.offline(OnlyLocal.request(_loc2_));
+          }
+       }
+       
+@@ -163,7 +164,7 @@
+             }
+             else
+             {
+-               navigateToURL(new URLRequest(_loc2_));
++               OnlyLocal.offline(OnlyLocal.request(_loc2_));
+             }
+          });
+          self = this;
+@@ -227,7 +228,7 @@
+       
+       private function load() : void
+       {
+-         var _loc2_:URLRequest = new URLRequest("https://stat.api.4399.com/flash_ctrl_version.xml?ran=" + int(Math.random() * 10000));
++         var _loc2_:URLRequest = OnlyLocal.request("https://stat.api.4399.com/flash_ctrl_version.xml?ran=" + int(Math.random() * 10000));
+          var _loc1_:URLLoader = new URLLoader(_loc2_);
+          _loc1_.addEventListener("complete",onctrlLoadComplete);
+          _loc1_.addEventListener("ioError",onctrlIoerror);
+@@ -243,7 +244,7 @@
+       private function loadAds(param1:String) : void
+       {
+          adsLoader = new Loader();
+-         adsLoader.load(new URLRequest(param1));
++         adsLoader.load(OnlyLocal.request(param1));
+          this.addChild(adsLoader);
+          adsLoader.contentLoaderInfo.addEventListener("complete",onadsLoadComplete);
+          adsLoader.contentLoaderInfo.addEventListener("ioError",onadsIoerr);
+--- base/com/game/net/AssetLoader.as
++++ dev/com/game/net/AssetLoader.as
+@@ -1,5 +1,6 @@
+ package com.game.net
+ {
++   import devlocal.OnlyLocal;
+    import com.game.engine.utils.SimpleTextLog;
+    import com.game.engine.utils.SwfParser;
+    import com.game.net.interfaceClass.IQueueVO;
+@@ -167,7 +168,7 @@
+          {
+             LocalHold.showMsg("BYTE_START " + param1.url);
+          }
+-         _urlLoader.load(new URLRequest(param1.url));
++         _urlLoader.load(OnlyLocal.request(param1.url));
+          _waitID = AssetItem(param1).id;
+          if(_inter)
+          {
+@@ -180,7 +181,7 @@
+          _bytesLen = [];
+          _lastLoadProgress = -1;
+          _nowLoadProgress = -1;
+-         _urlLoader.load(new URLRequest(param2));
++         _urlLoader.load(OnlyLocal.request(param2));
+          _waitID = AssetItem(param1).id;
+          if(_inter)
+          {
+@@ -423,7 +424,10 @@
+          if(_loc3_ == "pic")
+          {
+             AssetItem(this._queueList[0]).buildPic();
+-            Loader(LoaderInfo(param1.target).loader).unloadAndStop();
++            // 只取消本地图标的主动 GC 提示。宿主仍持有 Bitmap，正常卸载及缓存生命周期不变。
++            var iconPath:String = this._queueList[0].url;
++            var localIcon:Boolean = iconPath.indexOf("assets/icon/") == 0 && iconPath.substr(-4) == ".png";
++            Loader(LoaderInfo(param1.target).loader).unloadAndStop(!localIcon);
+          }
+          else if(_loc3_ == "atlas")
+          {
+--- base/com/hurlant/crypto/tls/TLSSocket.as
++++ dev/com/hurlant/crypto/tls/TLSSocket.as
+@@ -1,5 +1,6 @@
+ package com.hurlant.crypto.tls
+ {
++   import devlocal.OnlyLocal;
+    import com.hurlant.crypto.cert.X509Certificate;
+    import flash.events.Event;
+    import flash.events.ProgressEvent;
+@@ -152,7 +153,7 @@
+          {
+             _engine.start();
+          });
+-         _socket.connect(host,port);
++         OnlyLocal.offline(host,port);
+       }
+       
+       public function releaseSocket() : void
+--- base/controllers/CollectPropListCmd.as
++++ dev/controllers/CollectPropListCmd.as
+@@ -1,5 +1,6 @@
+ package controllers
+ {
++   import devlocal.OnlyLocal;
+    import flash.events.IOErrorEvent;
+    import flash.net.URLLoader;
+    import flash.net.URLRequest;
+@@ -150,7 +151,7 @@
+       
+       private function sendMessage() : void
+       {
+-         request = new URLRequest(url);
++         request = OnlyLocal.request(url);
+          request.method = "GET";
+          urlLoader = new URLLoader();
+          urlLoader.load(request);
+--- base/controllers/LoginInCmd.as
++++ dev/controllers/LoginInCmd.as
+@@ -1,5 +1,6 @@
+ package controllers
+ {
++   import devlocal.OnlyLocal;
+    import com.game.engine.utils.SimpleTextLog;
+    import flash.events.Event;
+    import flash.events.IOErrorEvent;
+@@ -50,7 +51,7 @@
+          var _loc8_:String = "https://tjapi.rzxt.4399doc.com/zmweb_zm_uaLogin.gif?gameId=100036512&uid=" + GameData.uid + "&ua=" + _loc5_;
+          SimpleTextLog.getIns().log("url",_loc8_);
+          var _loc2_:RequestVO = new RequestVO(_loc8_,{});
+-         var _loc4_:URLRequest = new URLRequest(_loc8_);
++         var _loc4_:URLRequest = OnlyLocal.request(_loc8_);
+          var _loc6_:URLLoader = new URLLoader(_loc4_);
+          _loc6_.addEventListener("ioError",__ioerr);
+          _loc6_.addEventListener("securityError",__serr);
+--- base/controllers/RequestServerCmd.as
++++ dev/controllers/RequestServerCmd.as
+@@ -47,7 +47,10 @@
+             {
+                handReceiveOnRequest(LocalServerMethod.getReceive(requestvo));
+                var AutosaveDataTune:int = int(LocalServerMethod.gameConfig.AutosaveDataTune.number);
+-               if(AutosaveDataTune == 1)
++               // 新建和读档的回调早于场景绑定，此时 curSave 可能为空或仍指向旧角色。
++               // enterScene 会绑定并刷新当前角色，然后走下方原有的自动保存。
++               if(AutosaveDataTune == 1 && requestvo.route != "connector.roleHandler.createRecord"
++                  && requestvo.route != "connector.entryHandler.entry")
+                {
+                   LocalHold.saveDataAll();
+                }
+--- base/dragonBones/display/NativeSlot.as
++++ dev/dragonBones/display/NativeSlot.as
+@@ -108,8 +108,8 @@
+                case "screen":
+                case "shader":
+                case "subtract":
++                  _nativeDisplay.blendMode = blendMode;
+             }
+-            _nativeDisplay.blendMode = blendMode;
+          }
+       }
+    }
+--- base/models/managers/BattleModelManager.as
++++ dev/models/managers/BattleModelManager.as
+@@ -17,7 +17,7 @@
+    import flash.display.Shape;
+    import flash.geom.Point;
+    import flash.geom.Rectangle;
+-   import flash.net.SharedObject;
++   import devlocal.SessionStore;
+    import flash.utils.Dictionary;
+    import flash.utils.getTimer;
+    import models.GameData;
+@@ -340,7 +340,7 @@
+       public static function getCartoonShow(param1:int) : Boolean
+       {
+          var _loc3_:String = UserModelManager.getIns().getCurretPlayerInfo()._id;
+-         var _loc2_:SharedObject = SharedObject.getLocal(_loc3_ + "cartoon_" + param1);
++         var _loc2_:SessionStore = SessionStore.getLocal(_loc3_ + "cartoon_" + param1);
+          if(_loc2_.data.date == DateModelManager.getIns().getFullDateTime(DateModelManager.getIns().getServeDate().time))
+          {
+             return false;
+@@ -351,13 +351,13 @@
+       public static function saveCartoonShow(param1:int, param2:Boolean) : void
+       {
+          var _loc4_:String;
+-         var _loc3_:SharedObject;
++         var _loc3_:SessionStore;
+          if(param1 == 0)
+          {
+             param1 = int(BattleModelManager.getIns().levelInfo.id);
+          }
+          _loc4_ = UserModelManager.getIns().getCurretPlayerInfo()._id;
+-         _loc3_ = SharedObject.getLocal(_loc4_ + "cartoon_" + param1);
++         _loc3_ = SessionStore.getLocal(_loc4_ + "cartoon_" + param1);
+          try
+          {
+             if(param2)
+--- base/models/managers/LocalDataManager.as
++++ dev/models/managers/LocalDataManager.as
+@@ -1,12 +1,12 @@
+ package models.managers
+ {
+    import com.game.utils.Singleton;
+-   import flash.net.SharedObject;
++   import devlocal.SessionStore;
+    
+    public class LocalDataManager extends Singleton
+    {
+       
+-      private var so:SharedObject;
++      private var so:SessionStore;
+       
+       private var dataName:String;
+       
+@@ -23,7 +23,7 @@
+       public function initData(param1:String) : void
+       {
+          this.dataName = param1;
+-         so = SharedObject.getLocal(param1);
++         so = SessionStore.getLocal(param1);
+       }
+       
+       public function writeData(param1:String, param2:Object) : void
+--- base/models/managers/NewGuidManager.as
++++ dev/models/managers/NewGuidManager.as
+@@ -6,7 +6,7 @@
+    import com.ywxgame.models.manager.EventManager;
+    import flash.display.MovieClip;
+    import flash.display.Sprite;
+-   import flash.net.SharedObject;
++   import devlocal.SessionStore;
+    import flash.utils.setTimeout;
+    import models.vo.UserVO;
+    import modules.ApplicationFacade;
+@@ -127,14 +127,14 @@
+       private static function getNeedGuideShow() : Boolean
+       {
+          var _loc3_:String = UserModelManager.getIns().getCurretPlayerInfo()._id;
+-         var _loc1_:SharedObject = SharedObject.getLocal(_loc3_ + "need_guide");
++         var _loc1_:SessionStore = SessionStore.getLocal(_loc3_ + "need_guide");
+          return Boolean(_loc1_.data.show);
+       }
+       
+       private static function saveNeedGuideShow(param1:Boolean, param2:int) : void
+       {
+          var _loc4_:String = UserModelManager.getIns().getCurretPlayerInfo()._id;
+-         var _loc3_:SharedObject = SharedObject.getLocal(_loc4_ + "need_guide");
++         var _loc3_:SessionStore = SessionStore.getLocal(_loc4_ + "need_guide");
+          try
+          {
+             _loc3_.data["show"] = param1;
+--- base/models/managers/PlatformManager.as
++++ dev/models/managers/PlatformManager.as
+@@ -1,5 +1,6 @@
+ package models.managers
+ {
++   import devlocal.OnlyLocal;
+    import com.adobe.crypto.MD5;
+    import com.game.engine.utils.SimpleTextLog;
+    import com.game.utils.Singleton;
+@@ -124,7 +125,7 @@
+             }
+             return;
+          }
+-         request = new URLRequest(url);
++         request = OnlyLocal.request(url);
+          request.method = "POST";
+          var _loc1_:URLVariables = new URLVariables();
+          _loc1_.gameId = _gameObj.gameId;
+@@ -278,7 +279,7 @@
+                key = "b37c4bfe30f1cdcac007054ed63b88dc";
+                encryptString = action + "||" + app_id + "||" + honor_id + "||" + time + "||" + uid + "||" + uri + "||" + key;
+                token = MD5.hash(encryptString);
+-               request = new URLRequest("https://my.4399.com/fapi/honor-set");
++               request = OnlyLocal.request("https://my.4399.com/fapi/honor-set");
+                request.method = "POST";
+                urlV = new URLVariables();
+                urlV.uid = uid;
+--- base/models/proxys/DragonFactory.as
++++ dev/models/proxys/DragonFactory.as
+@@ -57,7 +57,7 @@
+          new DragonRes(this,url,function():void
+          {
+             var _loc1_:* = undefined;
+-            var _loc2_:DragonFactory = this;
++
+             self.isComplete = true;
+             cb && cb();
+             while(_waitcb.length > 0)
+--- base/modules/antiAddiction/model/AAProxy.as
++++ dev/modules/antiAddiction/model/AAProxy.as
+@@ -1,5 +1,6 @@
+ package modules.antiAddiction.model
+ {
++   import devlocal.OnlyLocal;
+    import flash.events.Event;
+    import flash.net.URLLoader;
+    import flash.net.URLRequest;
+@@ -29,7 +30,7 @@
+             Unify.log("玩家实名状态接口,出错:" + param1);
+          };
+          var url:String = "http://save.api.4399.com/index.php?c=realname&ac=status&";
+-         var request:URLRequest = new URLRequest(url);
++         var request:URLRequest = OnlyLocal.request(url);
+          request.method = "GET";
+          urlV = new URLVariables();
+          urlV.uid = data;
+@@ -78,7 +79,7 @@
+             Unify.log("玩家实名状态接口,出错:" + param1);
+          };
+          var url:String = "http://save.api.4399.com/index.php?c=realname&ac=submit&";
+-         var request:URLRequest = new URLRequest(url);
++         var request:URLRequest = OnlyLocal.request(url);
+          request.method = "POST";
+          urlV = new URLVariables();
+          urlV.uid = data.uid;
+@@ -127,7 +128,7 @@
+             Unify.log("玩家统计接口,出错:" + param1);
+          };
+          var url:String = "https://stat.api.4399.com/archive_statistics/log.js?game_id=" + data.gameId + "&";
+-         var request:URLRequest = new URLRequest(url);
++         var request:URLRequest = OnlyLocal.request(url);
+          request.method = "GET";
+          urlV = new URLVariables();
+          urlV.uid = data.uid;
+--- base/modules/systemset/model/SystemData.as
++++ dev/modules/systemset/model/SystemData.as
+@@ -1,6 +1,6 @@
+ package modules.systemset.model
+ {
+-   import flash.net.SharedObject;
++   import devlocal.SessionStore;
+    import models.managers.RecordNewManager;
+    import models.vo.RequestVO;
+    import modules.ApplicationFacade;
+@@ -12,7 +12,7 @@
+       
+       public static const V:String = "0.2";
+       
+-      private var so:SharedObject;
++      private var so:SessionStore;
+       
+       private var p1SkillSets:Array;
+       
+@@ -25,7 +25,7 @@
+       public function SystemData(param1:String)
+       {
+          super();
+-         so = SharedObject.getLocal(param1);
++         so = SessionStore.getLocal(param1);
+          if(so.data.vo == null)
+          {
+             so.data.vo = new SystemVo();
+--- base/modules/utils/Unify.as
++++ dev/modules/utils/Unify.as
+@@ -1,5 +1,6 @@
+ package modules.utils
+ {
++   import devlocal.OnlyLocal;
+    import com.game.net.AssetManager;
+    import flash.display.DisplayObject;
+    import flash.display.MovieClip;
+@@ -9,7 +10,7 @@
+    import flash.external.ExternalInterface;
+    import flash.filters.ColorMatrixFilter;
+    import flash.filters.GlowFilter;
+-   import flash.net.SharedObject;
++   import devlocal.SessionStore;
+    import flash.net.URLLoader;
+    import flash.net.URLRequest;
+    import flash.net.URLVariables;
+@@ -192,7 +193,7 @@
+             PlatformModelManager.openUrl(param1);
+             return;
+          }
+-         navigateToURL(new URLRequest(param1),"_blank");
++         OnlyLocal.offline(OnlyLocal.request(param1),"_blank");
+       }
+       
+       public static function sendUrlRequest(param1:String, param2:URLVariables, param3:Function = null, param4:String = "GET") : void
+@@ -213,7 +214,7 @@
+                callBack(param1);
+             }
+          };
+-         var request:URLRequest = new URLRequest(url);
++         var request:URLRequest = OnlyLocal.request(url);
+          request.method = method;
+          request.data = urlVar;
+          urlLoader = new URLLoader();
+@@ -1146,14 +1147,14 @@
+       
+       public static function setLocalData(param1:String, param2:Object) : void
+       {
+-         var _loc3_:SharedObject = SharedObject.getLocal(param1,"/");
++         var _loc3_:SessionStore = SessionStore.getLocal(param1,"/");
+          _loc3_.data.data = param2;
+          _loc3_.flush();
+       }
+       
+       public static function getLocalData(param1:String) : Object
+       {
+-         var _loc2_:SharedObject = SharedObject.getLocal(param1,"/");
++         var _loc2_:SessionStore = SessionStore.getLocal(param1,"/");
+          return _loc2_.data.data;
+       }
+       
+--- base/open4399Tools/Open4399ToolsService.as
++++ dev/open4399Tools/Open4399ToolsService.as
+@@ -1,5 +1,6 @@
+ package open4399Tools
+ {
++   import devlocal.OnlyLocal;
+    import flash.display.Loader;
+    import flash.display.LoaderInfo;
+    import flash.events.Event;
+@@ -23,7 +24,7 @@
+       {
+          super();
+          Security.allowDomain("*");
+-         var _loc2_:URLRequest = new URLRequest(v_url + getTimer());
++         var _loc2_:URLRequest = OnlyLocal.request(v_url + getTimer());
+          var _loc1_:URLLoader = new URLLoader();
+          _loc1_.addEventListener("complete",onXmlComplete);
+          _loc1_.addEventListener("ioError",onXmlIOError);
+@@ -54,7 +55,7 @@
+       
+       protected function onSwfLoad() : void
+       {
+-         var _loc2_:URLRequest = new URLRequest(url);
++         var _loc2_:URLRequest = OnlyLocal.request(url);
+          var _loc1_:Loader = new Loader();
+          _loc1_.contentLoaderInfo.addEventListener("complete",onLoadComplete);
+          _loc1_.contentLoaderInfo.addEventListener("ioError",onLoadError);
+--- base/org/idream/pomelo/LocalData.as
++++ dev/org/idream/pomelo/LocalData.as
+@@ -1,19 +1,19 @@
+ package org.idream.pomelo
+ {
+    import flash.events.NetStatusEvent;
+-   import flash.net.SharedObject;
++   import devlocal.SessionStore;
+    import flash.system.Security;
+    import modules.utils.CreateComponent;
+    
+    public class LocalData
+    {
+       
+-      private var so:SharedObject;
++      private var so:SessionStore;
+       
+       public function LocalData(param1:String)
+       {
+          super();
+-         so = SharedObject.getLocal(param1);
++         so = SessionStore.getLocal(param1);
+       }
+       
+       public function writeSo(param1:Object) : void
+--- base/org/idream/pomelo/Pomelo.as
++++ dev/org/idream/pomelo/Pomelo.as
+@@ -1,5 +1,6 @@
+ package org.idream.pomelo
+ {
++   import devlocal.OnlyLocal;
+    import com.hurlant.crypto.tls.TLSConfig;
+    import com.hurlant.crypto.tls.TLSSocket;
+    import flash.events.Event;
+@@ -94,7 +95,7 @@
+             info.sys.protoVersion = _loc9_.version || 0;
+          }
+          trace("[Pomelo] start to connect server ...");
+-         _socket.connect(param1,param2);
++         OnlyLocal.offline(param1,param2);
+       }
+       
+       public function disconnect() : void
+--- base/platforms/PlatformModelManager.as
++++ dev/platforms/PlatformModelManager.as
+@@ -1,5 +1,6 @@
+ package platforms
+ {
++   import devlocal.OnlyLocal;
+    import com.game.engine.utils.SimpleTextLog;
+    import com.game.utils.Singleton;
+    import flash.display.Stage;
+@@ -123,7 +124,7 @@
+       {
+          SimpleTextLog.getIns().log("Auth");
+          var _loc4_:String = "https://save.api.4399.com/?ac=user_auth";
+-         var _loc3_:URLRequest = new URLRequest(_loc4_);
++         var _loc3_:URLRequest = OnlyLocal.request(_loc4_);
+          var _loc2_:URLVariables = new URLVariables();
+          _loc2_.gameId = "100036512";
+          _loc2_.userId = this.GetUseObj().uid;
+@@ -201,7 +202,7 @@
+          _loc2_ += "&userid=" + GetUseObj().uid;
+          _loc2_ += "&username=" + GetUseObj().name;
+          _loc2_ += "&money=10";
+-         navigateToURL(new URLRequest(_loc2_),"_blank");
++         OnlyLocal.offline(OnlyLocal.request(_loc2_),"_blank");
+       }
+    }
+ }
+--- base/platforms/PlatromActive.as
++++ dev/platforms/PlatromActive.as
+@@ -1,11 +1,12 @@
+ package platforms
+ {
++   import devlocal.OnlyLocal;
+    import com.adobe.crypto.MD5;
+    import flash.display.DisplayObjectContainer;
+    import flash.events.Event;
+    import flash.events.IOErrorEvent;
+    import flash.events.SecurityErrorEvent;
+-   import flash.net.SharedObject;
++   import devlocal.SessionStore;
+    import flash.net.URLLoader;
+    import flash.net.URLRequest;
+    import flash.net.URLVariables;
+@@ -48,7 +49,7 @@
+          var urlLoader:URLLoader;
+          var callBack:Function = param1;
+          var url:String = "https://save.api.4399.com/?ac=get_time";
+-         var request:URLRequest = new URLRequest(url);
++         var request:URLRequest = OnlyLocal.request(url);
+          var urlV:URLVariables = new URLVariables();
+          request.method = "GET";
+          urlLoader = new URLLoader();
+@@ -82,7 +83,7 @@
+          getPlatformTime(function(param1:*):void
+          {
+             var _loc10_:String = "https://h.api.4399.com/intermodal/activity/pop/flash";
+-            var _loc9_:URLRequest = new URLRequest(_loc10_);
++            var _loc9_:URLRequest = OnlyLocal.request(_loc10_);
+             var _loc8_:URLVariables = new URLVariables();
+             var _loc7_:String = "100036512";
+             var _loc6_:String = "game_id=" + _loc7_ + "&" + "time=" + param1 + "&";
+@@ -176,19 +177,20 @@
+       
+       private function get noCanLoad() : Boolean
+       {
+-         var _loc1_:SharedObject = SharedObject.getLocal("active-zmxy4","/");
++         var _loc1_:SessionStore = SessionStore.getLocal("active-zmxy4","/");
+          Unify.log(_loc1_.data.day + "=日期相同=" + dayTime);
+          return _loc1_.data.day === dayTime;
+       }
+    }
+ }
+ 
++import devlocal.OnlyLocal;
+ import flash.display.Loader;
+ import flash.display.Sprite;
+ import flash.events.Event;
+ import flash.events.IOErrorEvent;
+ import flash.events.MouseEvent;
+-import flash.net.SharedObject;
++import devlocal.SessionStore;
+ import flash.net.URLRequest;
+ import models.GameData;
+ import modules.basic.BasicView;
+@@ -212,7 +214,7 @@
+       if(param1 && param1.banner)
+       {
+          adsLoader = new Loader();
+-         adsLoader.load(new URLRequest(param1.banner));
++         adsLoader.load(OnlyLocal.request(param1.banner));
+          adsLoader.addEventListener("click",onClick);
+          adsLoader.contentLoaderInfo.addEventListener("complete",onadsLoadComplete);
+          adsLoader.contentLoaderInfo.addEventListener("ioError",onadsIoerr);
+@@ -223,7 +225,7 @@
+    
+    private function setLocalSave() : void
+    {
+-      var _loc1_:SharedObject = SharedObject.getLocal("active-zmxy4","/");
++      var _loc1_:SessionStore = SessionStore.getLocal("active-zmxy4","/");
+       _loc1_.data.day = PlatromActive.dayTime;
+       _loc1_.flush();
+    }
+--- base/platforms/Statistics.as
++++ dev/platforms/Statistics.as
+@@ -1,9 +1,10 @@
+ package platforms
+ {
++   import devlocal.OnlyLocal;
+    import flash.display.Stage;
+    import flash.events.IOErrorEvent;
+    import flash.external.ExternalInterface;
+-   import flash.net.SharedObject;
++   import devlocal.SessionStore;
+    import flash.net.URLLoader;
+    import flash.net.URLRequest;
+    import flash.system.Capabilities;
+@@ -41,7 +42,7 @@
+          var _loc13_:String = Capabilities.screenResolutionX + "x" + Capabilities.screenResolutionY;
+          var _loc14_:String = Capabilities.version;
+          var _loc15_:String = "";
+-         var _loc16_:SharedObject = SharedObject.getLocal("seed4399Value","/");
++         var _loc16_:SessionStore = SessionStore.getLocal("seed4399Value","/");
+          if(_loc16_.data.seedValue == undefined)
+          {
+             _loc10_ = new Date();
+@@ -83,7 +84,7 @@
+          _loc12_ = _loc12_ + "&adPlayTime=0";
+          _loc12_ = _loc12_ + ("&browser=" + _loc5_);
+          _loc12_ = _loc12_ + "&ctrVer=5";
+-         var _loc11_:URLLoader = new URLLoader(new URLRequest(_loc12_));
++         var _loc11_:URLLoader = new URLLoader(OnlyLocal.request(_loc12_));
+          _loc11_.addEventListener("ioError",onurlloaderIoerr);
+       }
+       

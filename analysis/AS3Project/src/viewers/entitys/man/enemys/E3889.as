@@ -1,0 +1,58 @@
+package viewers.entitys.man.enemys
+{
+   import com.game.engine.animation.DelayedCall;
+   import com.game.engine.core.GameFrame;
+   import dragonBones.Bone;
+   import viewers.entitys.man.MonsterEntity;
+   
+   public class E3889 extends MonsterEntity
+   {
+      
+      private var ef_hurtStandBone:Bone;
+      
+      private var _delay:DelayedCall;
+      
+      public function E3889()
+      {
+         super();
+      }
+      
+      override protected function onNormalTextureReady() : void
+      {
+         var _loc1_:Bone = null;
+         super.onNormalTextureReady();
+         if(this._armature)
+         {
+            _loc1_ = this._armature.getBone("ef_hurtStand");
+            if(_loc1_)
+            {
+               _loc1_.visible = false;
+               ef_hurtStandBone = _loc1_;
+            }
+         }
+      }
+      
+      override protected function addHurtEffect(param1:int = -60) : void
+      {
+         super.addHurtEffect(param1);
+         if(ef_hurtStandBone)
+         {
+            ef_hurtStandBone.visible = true;
+            if(_delay)
+            {
+               GameFrame.juggler.remove(_delay);
+            }
+            this._delay = GameFrame.juggler.delayCall(hideef_hurtStandBone,99);
+         }
+      }
+      
+      private function hideef_hurtStandBone() : void
+      {
+         if(ef_hurtStandBone)
+         {
+            ef_hurtStandBone.visible = false;
+         }
+      }
+   }
+}
+

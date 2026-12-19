@@ -1,0 +1,20 @@
+# 本机运行数据和用户游戏存档
+**/sessions/
+**/test-data/
+**/sandbox/
+**/gameData/
+**/performance-captures/
+**/*.log
+**/*.tmp
+**/*.bak
+
+# 本地工具缓存、临时构建和个人 Skill
+**/__pycache__/
+**/tmp/
+**/cache/
+/analysis/AS3Project/builds/
+/造梦西游4/存档编辑.json
+/造梦西游4/造梦西游4.swf
+/META-INF/
+.agents/skills/
+.agents/

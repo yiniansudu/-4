@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.0" orientation="orthogonal" renderorder="right-down" width="50" height="30" tilewidth="32" tileheight="32" nextobjectid="71">
+ <properties>
+  <property name="birthHeight" value="100"/>
+  <property name="birthWidth" value="100"/>
+  <property name="birthX" value="32"/>
+  <property name="birthY" value="448"/>
+ </properties>
+ <tileset firstgid="1" name="NPC头像" tilewidth="32" tileheight="32" tilecount="200" columns="10">
+  <image source="NPCtouxiang.jpg" width="320" height="640"/>
+  <tile id="0">
+   <properties>
+    <property name="birthInterval" value="1"/>
+    <property name="dropIds1P" value="1;2;3;4;5"/>
+    <property name="dropIds2P" value="1;2;3;4;5"/>
+    <property name="monsterId" value="3868"/>
+    <property name="view" value="1"/>
+   </properties>
+  </tile>
+  <tile id="1">
+   <properties>
+    <property name="birthInterval" value="1"/>
+    <property name="dropIds1P" value="1;2;3;4;5"/>
+    <property name="dropIds2P" value="1;2;3;4;5"/>
+    <property name="level" value="3"/>
+    <property name="monsterId" value="3794"/>
+    <property name="view" value="1"/>
+   </properties>
+  </tile>
+  <tile id="2">
+   <properties>
+    <property name="birthInterval" value="1"/>
+    <property name="dropIds1P" value="1;2;3;4;5"/>
+    <property name="dropIds2P" value="1;2;3;4;5"/>
+    <property name="level" value="3"/>
+    <property name="monsterId" value="3275"/>
+    <property name="view" value="2"/>
+   </properties>
+  </tile>
+  <tile id="3">
+   <properties>
+    <property name="birthInterval" value="1"/>
+    <property name="dropIds1P" value="1;2;3;4;5"/>
+    <property name="dropIds2P" value="1;2;3;4;5"/>
+    <property name="level" value="3"/>
+    <property name="monsterId" value="3277"/>
+    <property name="view" value="3"/>
+   </properties>
+  </tile>
+  <tile id="4">
+   <properties>
+    <property name="birthInterval" value="1"/>
+    <property name="dropIds1P" value="1;2;3;4;5"/>
+    <property name="dropIds2P" value="1;2;3;4;5"/>
+    <property name="level" value="3"/>
+    <property name="monsterId" value="3042"/>
+    <property name="monsterIdLevel" value="20-31=3195;32-50=3197"/>
+    <property name="view" value="3"/>
+   </properties>
+  </tile>
+  <tile id="5">
+   <properties>
+    <property name="batch" value="3"/>
+    <property name="beginTime" value="0"/>
+    <property name="birthInterval" value="2"/>
+    <property name="dropIds" value="1"/>
+    <property name="dropIds1P" value="1;2;3;4;5"/>
+    <property name="dropIds2P" value="1;2;3;4;5"/>
+    <property name="group" value="5"/>
+    <property name="level" value="3"/>
+    <property name="mobId" value="3022"/>
+    <property name="monsterId" value="3005"/>
+    <property name="status" value="NPC"/>
+    <property name="type" value="PET"/>
+    <property name="view" value="3"/>
+   </properties>
+  </tile>
+  <tile id="6">
+   <properties>
+    <property name="batch" value="1"/>
+    <property name="beginTime" value="0"/>
+    <property name="birthInterval" value="2"/>
+    <property name="dropIds" value="1"/>
+    <property name="dropIds1P" value="1;2;3;4;5"/>
+    <property name="dropIds2P" value="1;2;3;4;5"/>
+    <property name="group" value="1"/>
+    <property name="level" value="3"/>
+    <property name="mobId" value="3003"/>
+    <property name="monsterId" value="3001"/>
+    <property name="view" value="1"/>
+   </properties>
+  </tile>
+  <tile id="7">
+   <properties>
+    <property name="batch" value="2"/>
+    <property name="beginTime" value="0"/>
+    <property name="dropIds" value="1"/>
+    <property name="group" value="2"/>
+    <property name="level" value="3"/>
+    <property name="mobId" value="3003"/>
+    <property name="view" value="2"/>
+   </properties>
+  </tile>
+  <tile id="8">
+   <properties>
+    <property name="batch" value="2"/>
+    <property name="beginTime" value="0"/>
+    <property name="dropIds" value="1"/>
+    <property name="group" value="3"/>
+    <property name="level" value="3"/>
+    <property name="mobId" value="3003"/>
+    <property name="view" value="2"/>
+   </properties>
+  </tile>
+  <tile id="9">
+   <properties>
+    <property name="batch" value="2"/>
+    <property name="beginTime" value="0"/>
+    <property name="dropIds" value="0"/>
+    <property name="group" value="4"/>
+    <property name="level" value="4"/>
+    <property name="mobId" value="3013"/>
+    <property name="view" value="2"/>
+   </properties>
+  </tile>
+  <tile id="10">
+   <properties>
+    <property name="birthInterval" value="1.5"/>
+    <property name="dropIds1P" value="1;2;3;4;5"/>
+    <property name="dropIds2P" value="1;2;3;4;5"/>
+    <property name="level" value="3"/>
+    <property name="monsterId" value="3003"/>
+    <property name="view" value="1"/>
+   </properties>
+  </tile>
+ </tileset>
+ <imagelayer name="small" x="-1" visible="0">
+  <image source="qixi/七夕鹊桥.png" width="1200" height="700"/>
+ </imagelayer>
+ <imagelayer name="bg10">
+  <image source="迷雾沮泽/鬼火层/BOSS屏/背景.png" width="1200" height="1000"/>
+ </imagelayer>
+ <imagelayer name="bg11" offsetx="0" offsety="315">
+  <image source="迷雾沮泽/鬼火层/BOSS屏/地板总.png" width="1200" height="685"/>
+  <properties>
+   <property name="x" type="float" value="0"/>
+   <property name="y" type="float" value="315"/>
+  </properties>
+ </imagelayer>
+ <imagelayer name="front11">
+  <image source="迷雾沮泽/鬼火层/BOSS屏/种子亮.png" width="1200" height="1000"/>
+ </imagelayer>
+ <objectgroup name="对象层 1">
+  <object id="2" name="CreateMonsterTrigger" type="viewers.component.CreateMonsterTrigger" x="0" y="456" width="1224" height="598">
+   <properties>
+    <property name="point" value="1,2"/>
+   </properties>
+  </object>
+  <object id="3" name="monsterBirthPoint" type="models.vo.MonsterBirthVO" gid="1" x="704" y="768" width="32" height="32">
+   <properties>
+    <property name="createAfterPoint" value="0"/>
+    <property name="createAfterPointDealAll" value="0"/>
+    <property name="id" value="1"/>
+    <property name="total" value="1"/>
+   </properties>
+  </object>
+  <object id="12" name="BattleExitGateway" type="viewers.entitys.others.BattleExitGateway" x="544" y="312" width="118" height="30">
+   <properties>
+    <property name="bId" value="0"/>
+    <property name="itemId" value="1001"/>
+    <property name="visible" value="0"/>
+   </properties>
+  </object>
+  <object id="27" name="右侧墙" type="viewers.component.Trigger" x="1200" y="-100" width="100" height="1138">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="kc"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="wall"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="28" name="左侧墙" type="viewers.component.Trigger" x="-100" y="-100" width="100" height="1130">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="kc"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="wall"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="30" name="天花板" type="viewers.component.Trigger" x="-96" y="-130" width="1400" height="100">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="kc"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="wall"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="53" name="cs1" type="Trigger" x="-392" y="-40" width="376" height="1064">
+   <properties>
+    <property name="active" type="bool" value="true"/>
+    <property name="body" type="bool" value="true"/>
+    <property name="pos" value="200,450"/>
+    <property name="script" value="viewers.entitys.prefabs.WTransfer"/>
+    <property name="whoTriggerTag" value="role;monster"/>
+   </properties>
+  </object>
+  <object id="54" name="cs1" type="Trigger" x="1216" y="-64" width="376" height="1176">
+   <properties>
+    <property name="active" type="bool" value="true"/>
+    <property name="body" type="bool" value="true"/>
+    <property name="pos" value="1000,450"/>
+    <property name="script" value="viewers.entitys.prefabs.WTransfer"/>
+    <property name="whoTriggerTag" value="role;monster"/>
+   </properties>
+  </object>
+  <object id="55" name="cs1" type="Trigger" x="-56" y="1016" width="1344" height="318">
+   <properties>
+    <property name="active" type="bool" value="true"/>
+    <property name="body" type="bool" value="true"/>
+    <property name="pos" value="600,450"/>
+    <property name="script" value="viewers.entitys.prefabs.WTransfer"/>
+    <property name="whoTriggerTag" value="role;monster"/>
+   </properties>
+  </object>
+  <object id="56" name="cs1" type="Trigger" x="-120" y="-384" width="1456" height="344">
+   <properties>
+    <property name="active" type="bool" value="true"/>
+    <property name="body" type="bool" value="true"/>
+    <property name="pos" value="600,450"/>
+    <property name="script" value="viewers.entitys.prefabs.WTransfer"/>
+    <property name="whoTriggerTag" value="role;monster"/>
+   </properties>
+  </object>
+  <object id="67" name="左侧墙" type="viewers.component.Trigger" x="-96" y="976" width="1395" height="94">
+   <properties>
+    <property name="body" value="1"/>
+    <property name="bodyType" value="kc"/>
+    <property name="campId" value="0"/>
+    <property name="groupType" value="wall"/>
+    <property name="type" value="viewers.entitys.others.BattleItemEntity"/>
+   </properties>
+  </object>
+  <object id="69" name="种子" type="Prefab" x="0" y="0" width="2" height="2">
+   <properties>
+    <property name="active" type="bool" value="true"/>
+    <property name="body" type="bool" value="false"/>
+    <property name="campId" type="int" value="2"/>
+    <property name="canHit" type="bool" value="false"/>
+    <property name="itemId" type="int" value="1281"/>
+    <property name="scale" value="1"/>
+    <property name="script" value="viewers.entitys.prefabs.Item"/>
+   </properties>
+  </object>
+  <object id="70" name="核心" type="viewers.component.Trigger" x="535.5" y="167.5" width="113" height="113">
+   <properties>
+    <property name="active" type="bool" value="true"/>
+    <property name="activeObjs" value=""/>
+    <property name="body" type="bool" value="false"/>
+    <property name="campId" type="int" value="2"/>
+    <property name="canDestroy" type="bool" value="false"/>
+    <property name="canHit" type="bool" value="true"/>
+    <property name="hitNum" type="int" value="9999"/>
+    <property name="idle2CD" value="15000,15000"/>
+    <property name="isInfiniteHitNum" type="bool" value="true"/>
+    <property name="itemId" type="int" value="1280"/>
+    <property name="onHitHitPlayObjNames" value="种子,front11"/>
+    <property name="playIdleNum" type="bool" value="true"/>
+    <property name="scale" value="1"/>
+    <property name="type" value="viewers.entitys.prefabs.others.GuiHuoHeXin"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup name="grounds">
+  <object id="57" name="ground34" type="ground" x="120" y="544">
+   <properties>
+    <property name="dynamicFriction" type="float" value="1"/>
+    <property name="staticFriction" type="float" value="2"/>
+    <property name="tag" value="ground"/>
+   </properties>
+   <polygon points="0,0 296,0 264,48 216,72 152,80 80,72 24,48"/>
+  </object>
+  <object id="58" name="ground34" type="ground" x="584" y="632">
+   <properties>
+    <property name="dynamicFriction" type="float" value="1"/>
+    <property name="staticFriction" type="float" value="2"/>
+    <property name="tag" value="ground"/>
+   </properties>
+   <polygon points="0,0 296,0 264,48 216,72 152,80 80,72 24,48"/>
+  </object>
+  <object id="59" name="ground34" type="ground" x="448" y="360">
+   <properties>
+    <property name="dynamicFriction" type="float" value="1"/>
+    <property name="staticFriction" type="float" value="2"/>
+    <property name="tag" value="ground"/>
+   </properties>
+   <polygon points="0,0 296,0 264,48 216,72 152,80 80,72 24,48"/>
+  </object>
+  <object id="61" name="ground31" type="ground" x="120" y="544">
+   <properties>
+    <property name="dynamicFriction" type="float" value="0"/>
+    <property name="staticFriction" type="float" value="0"/>
+    <property name="tag" value="ground"/>
+   </properties>
+   <polygon points="0,0 24,48 23,48 -1,0"/>
+  </object>
+  <object id="62" name="ground31" type="ground" x="584" y="632">
+   <properties>
+    <property name="dynamicFriction" type="float" value="0"/>
+    <property name="staticFriction" type="float" value="0"/>
+    <property name="tag" value="ground"/>
+   </properties>
+   <polygon points="0,0 24,48 23,48 -1,0"/>
+  </object>
+  <object id="63" name="ground31" type="ground" x="448" y="360">
+   <properties>
+    <property name="dynamicFriction" type="float" value="0"/>
+    <property name="staticFriction" type="float" value="0"/>
+    <property name="tag" value="ground"/>
+   </properties>
+   <polygon points="0,0 24,48 23,48 -1,0"/>
+  </object>
+  <object id="64" name="ground31" type="ground" x="744" y="360">
+   <properties>
+    <property name="dynamicFriction" type="float" value="0"/>
+    <property name="staticFriction" type="float" value="0"/>
+    <property name="tag" value="ground"/>
+   </properties>
+   <polygon points="0,0 -32,48 -31.0625,48 0.875,0"/>
+  </object>
+  <object id="65" name="ground31" type="ground" x="880" y="632">
+   <properties>
+    <property name="dynamicFriction" type="float" value="0"/>
+    <property name="staticFriction" type="float" value="0"/>
+    <property name="tag" value="ground"/>
+   </properties>
+   <polygon points="0,0 -32,48 -31.0625,48 0.875,0"/>
+  </object>
+  <object id="66" name="ground31" type="ground" x="416" y="544">
+   <properties>
+    <property name="dynamicFriction" type="float" value="0"/>
+    <property name="staticFriction" type="float" value="0"/>
+    <property name="tag" value="ground"/>
+   </properties>
+   <polygon points="0,0 -32,48 -31.0625,48 0.875,0"/>
+  </object>
+ </objectgroup>
+</map>
