@@ -5,6 +5,7 @@
 - 本项目是《造梦西游4单机版》v57.3，基于 ActionScript 3 和 Adobe AIR 30，使用 Flash 显示列表、自有 `com.game.engine`、Nape 物理、DragonBones 动画及 GreenSock 补间。
 - `analysis/AS3Project/src` 是从 SWF 恢复并用于离线构建的 ActionScript 3 源码，不是作者提供的原始工程。可以修改和编译该恢复工程，但必须考虑反编译造成的行为差异。
 - 项目正在进行性能监测和优化。本规范不要求重做基础诊断。
+- 长期状态记录在项目根目录的 `项目进展报告.md`。新会话开始时先阅读，并在有实质进展后根据证据更新。
 
 ## 通用要求
 

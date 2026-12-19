@@ -23,6 +23,6 @@
 
 ## 本机验证记录
 
-- 2026-12-19 使用 `Build-Swf.ps1` 编译，Java/Flex 编译退出码为 0，509 条编译警告，0 条编译错误。
+- 使用 `Build-Swf.ps1` 编译时，Java/Flex 编译退出码为 0，509 条编译警告，0 条编译错误。
 - 产物 `game-1abc9a0d1d63ab1f.swf` 经 `Start-Game.ps1 -GameFile game-1abc9a0d1d63ab1f.swf -Smoke` 启动检查，入口为 `Preload`，225 项配置读取，运行错误 0，拦截和拒绝访问计数均为 0，存档写入数为 0。
 - 默认试玩文件 `game-0d44074efedebbcb.swf` 也通过同一启动检查。该隐藏检查只进入初始化流程并自动退出，没有覆盖真实关卡、战斗、装备、长期游玩或性能表现。
