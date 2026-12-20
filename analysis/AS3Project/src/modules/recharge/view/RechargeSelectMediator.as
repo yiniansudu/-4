@@ -61,8 +61,6 @@ package modules.recharge.view
          }
          facade.sendNotification("CMD_GET_REWARD",param1);
          LocalHold.saveDataAll();
-         facade.sendNotification("NF_UPDATE_SHOUCHONG_BTN");
-         facade.sendNotification("NF_UPDATE_POINT_TICKET");
       }
 
       override public function onRemove() : void

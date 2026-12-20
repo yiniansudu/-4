@@ -44,6 +44,7 @@ package modules.backPack
    import org.moon.event.MoonEvent;
    import org.moon.sun.McButton;
    import org.moon.sun.McCheckBox;
+   import org.moon.sun.McNextPrevNumBar;
    import org.moon.sun.McProgressBar;
    import org.moon.sun.McTabBar;
    import viewers.entitys.man.RoleDisplay;
@@ -53,7 +54,9 @@ package modules.backPack
       
       protected var tabMcBarProp:McTabBar;
       
-      protected var numPagebar:McTabBar;
+      protected var numPagebar:McNextPrevNumBar;
+
+      private static const BAG_PAGES:int = 20;
       
       protected var listBar:ListBar;
       
@@ -489,9 +492,13 @@ package modules.backPack
             numPagebar.removeFromParent(true);
             numPagebar = null;
          }
-         numPagebar = getNumMcTabBar(665,453,20);
-         numPagebar.x = 155;
-         numPagebar.tabbarIndex = 0;
+         numPagebar = new McNextPrevNumBar();
+         numPagebar.setPageNum(5);
+         numPagebar.setData(BAG_PAGES);
+         numPagebar.createPageBar(671,465);
+         numPagebar.newAddEventListener("change",onNumTabBarHandler);
+         this.addChild(numPagebar);
+         onNumTabBarHandler(null);
       }
       
       override protected function onNumTabBarHandler(param1:MoonEvent) : void
@@ -499,8 +506,8 @@ package modules.backPack
          var _loc5_:int = 0;
          var _loc3_:Object = null;
          var _loc2_:Point = null;
-         numTabIndex = numPagebar.tabbarIndex;
-         var _loc4_:Vector.<ItemVo> = BackpackModelManager.getIns().getCurrentPageVector(itemVos,onePageNum,numPagebar.tabbarIndex);
+         numTabIndex = numPagebar ? numPagebar.getCurrentPaget() - 1 : 0;
+         var _loc4_:Vector.<ItemVo> = BackpackModelManager.getIns().getCurrentPageVector(itemVos,onePageNum,numTabIndex);
          removePropAll();
          _loc5_ = 0;
          while(_loc5_ < _loc4_.length)
@@ -693,24 +700,7 @@ package modules.backPack
       
       protected function changeProp() : void
       {
-         var _loc1_:int = 0;
-         removePropAll();
-         _loc1_ = 0;
-         while(_loc1_ < onePageNum)
-         {
-            if(_loc1_ < itemVos.length)
-            {
-               propMessage.propBodys[_loc1_].addPropByItemVo(itemVos[_loc1_]);
-               propMessage.propBodys[_loc1_].addEvent();
-               propMessage.propBodys[_loc1_].newAddEventListener("click",onMouseHandler);
-               propMessage.propBodys[_loc1_].newAddEventListener("mouseOver",onMouseHandler);
-            }
-            _loc1_++;
-         }
-         if(numPagebar)
-         {
-            numPagebar.tabbarIndex = numTabIndex;
-         }
+         onNumTabBarHandler(null);
       }
       
       protected function onMouseHandler(param1:MoonEvent) : void
@@ -1161,7 +1151,7 @@ package modules.backPack
          if(numPagebar)
          {
             numPagebar.newRemoveEventListener("change",onNumTabBarHandler);
-            numPagebar.dispose();
+            numPagebar.removeFromParent(true);
             numPagebar = null;
          }
          if(checkboxSz)
@@ -1241,17 +1231,18 @@ package modules.backPack
          {
             return;
          }
-         if(param1.keyCode == Keyboard.A && numPagebar.tabbarIndex > 0)
+         var page:int = numPagebar.getCurrentPaget();
+         if(param1.keyCode == Keyboard.A && page > 1)
          {
             param1.preventDefault();
             param1.stopImmediatePropagation();
-            numPagebar.tabbarIndex--;
+            numPagebar.setCurrentPaget(page - 1);
          }
-         else if(param1.keyCode == Keyboard.D && numPagebar.tabbarIndex < 19)
+         else if(param1.keyCode == Keyboard.D && page < BAG_PAGES)
          {
             param1.preventDefault();
             param1.stopImmediatePropagation();
-            numPagebar.tabbarIndex++;
+            numPagebar.setCurrentPaget(page + 1);
          }
       }
 
@@ -1285,7 +1276,7 @@ package modules.backPack
             if(targetPos >= 0)
             {
                var oldIndex:int = itemVos.indexOf(movingItem);
-               var newIndex:int = Math.min(numPagebar.tabbarIndex * onePageNum + targetPos,itemVos.length - 1);
+               var newIndex:int = Math.min(numTabIndex * onePageNum + targetPos,itemVos.length - 1);
                if(oldIndex >= 0)
                {
                   itemVos.splice(oldIndex,1);

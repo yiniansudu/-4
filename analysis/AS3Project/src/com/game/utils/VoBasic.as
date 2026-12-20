@@ -95,55 +95,46 @@ package com.game.utils
       
       public function buildFormXML(param1:XML) : void
       {
-         var _loc3_:String = null;
-         var _loc4_:Array = null;
-         var _loc5_:int = 0;
          if(param1 == null)
          {
             return;
          }
          for(var _loc2_:String in thisOb)
          {
-            _loc3_ = param1[_loc2_].text();
-            if(_loc3_)
+            var xmlText:XMLList = param1[_loc2_].text();
+            var value:String = xmlText;
+            if(value)
             {
-               _loc4_ = _loc3_.split(",");
-               if(thisOb[_loc2_] == "Array")
+               var fieldType:String = thisOb[_loc2_];
+               if(fieldType == "Array")
                {
-                  this[_loc2_] = _loc4_;
+                  this[_loc2_] = value.split(",");
                }
-               else if(thisOb[_loc2_] == "int")
+               else if(fieldType == "int")
                {
-                  this[_loc2_] = int(_loc3_);
+                  this[_loc2_] = int(value);
                }
-               else if(thisOb[_loc2_] == "flash.geom::Point")
+               else if(fieldType == "flash.geom::Point")
                {
-                  this[_loc2_] = new Point(_loc4_[0],_loc4_[1]);
+                  var coordinates:Array = value.split(",");
+                  this[_loc2_] = new Point(coordinates[0],coordinates[1]);
                }
-               else if(thisOb[_loc2_] == "__AS3__.vec::Vector.<int>")
+               else if(fieldType == "__AS3__.vec::Vector.<int>")
                {
-                  this[_loc2_] = new Vector.<int>();
-                  _loc5_ = 0;
-                  while(_loc5_ < _loc4_.length)
+                  var values:Vector.<int> = new Vector.<int>();
+                  for each(var element:String in value.split(","))
                   {
-                     this[_loc2_].push(_loc4_[_loc5_]);
-                     _loc5_++;
+                     values.push(int(element));
                   }
+                  this[_loc2_] = values;
                }
                else
                {
-                  this[_loc2_] = param1[_loc2_].text();
+                  this[_loc2_] = xmlText;
                }
                if(typeof this[_loc2_] == "boolean")
                {
-                  if(param1[_loc2_].text() == "true" || Number(param1[_loc2_].text()) > 0)
-                  {
-                     this[_loc2_] = true;
-                  }
-                  else
-                  {
-                     this[_loc2_] = false;
-                  }
+                  this[_loc2_] = value == "true" || Number(xmlText) > 0;
                }
             }
          }

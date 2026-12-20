@@ -154,9 +154,12 @@ package viewers
       
       private var _lastDate:Date;
       
-      public function MainMediator(param1:Object = null)
+      private var onReady:Function;
+
+      public function MainMediator(param1:Object = null, onReady:Function = null)
       {
          super("MainMediator",param1);
+         this.onReady = onReady;
       }
       
       override public function listNotificationInterests() : Array
@@ -168,13 +171,23 @@ package viewers
       {
          super.onRegister();
          facade.registerCommand("cmdInitGame",InitGameCmd);
-         facade.sendNotification("cmdInitGame");
+         facade.sendNotification("cmdInitGame",openAfterInitialization);
+      }
+
+      private function openAfterInitialization() : void
+      {
          open();
          _lastTime = 0;
          var _loc1_:Timer = new Timer(100);
          _loc1_.start();
          _loc1_.addEventListener("timer",onTimer);
          facade.registerMediator(new ChatMessageMediator());
+         var callback:Function = onReady;
+         onReady = null;
+         if(callback != null)
+         {
+            callback();
+         }
       }
       
       override public function handleNotification(param1:INotification) : void

@@ -1,8 +1,8 @@
 package modules.vip
 {
+   import controllers.OfflineRechargeRewards;
    import flash.display.SimpleButton;
    import flash.events.Event;
-   import models.managers.VipModelManager;
    import models.vo.RequestVO;
    import modules.MediatorBasic;
    import org.puremvc.as3.interfaces.INotification;
@@ -49,7 +49,7 @@ package modules.vip
                removeMySelf();
                break;
             case "btn_cz":
-               facade.sendNotification("CMD_CREATE_RECHARGE",1);
+               OfflineRechargeRewards.grantTickets();
          }
       }
       
@@ -64,17 +64,8 @@ package modules.vip
       
       private function backGetReward(param1:Object) : void
       {
-         var _loc2_:Object = null;
          facade.sendNotification("CMD_GET_REWARD",param1);
-         if(param1.type == 2)
-         {
-            _loc2_ = {
-               "rewardId":param1.rewardId,
-               "vipLevel":param1.vip
-            };
-            VipModelManager.getIns().vipGiftList.push(_loc2_);
-         }
-         _viewer.updateRewardBtn();
+         LocalHold.saveDataAll();
       }
       
       override public function onRemove() : void

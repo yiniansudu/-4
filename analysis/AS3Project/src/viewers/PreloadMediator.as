@@ -64,13 +64,17 @@ package viewers
             GameData.protos.client = _loc2_.toString();
             _loc6_ = new Main();
             Preload(viewComponent).addChild(_loc6_);
-            facade.registerMediator(new MainMediator(_loc6_));
-            Preload(viewComponent).addChild(viewComponent.loadingBar);
-            MusicManager.getIns().initVom(0,0);
-            BrowserInfo.getBrowserInfo();
-            Unify.log("BrowserInfo.info=" + BrowserInfo.info);
-            LocalHold.showMsg("活动new PlatromActive(Preload(viewComponent));");
+            facade.registerMediator(new MainMediator(_loc6_,onMainReady));
          }
+      }
+
+      private function onMainReady() : void
+      {
+         Preload(viewComponent).addChild(viewComponent.loadingBar);
+         MusicManager.getIns().initVom(0,0);
+         BrowserInfo.getBrowserInfo();
+         Unify.log("BrowserInfo.info=" + BrowserInfo.info);
+         LocalHold.showMsg("活动new PlatromActive(Preload(viewComponent));");
       }
       
       private function loadPreloadAssets(param1:*) : void

@@ -1,12 +1,33 @@
 package controllers
 {
+   import models.constants.Const;
+   import models.managers.UserModelManager;
    import models.vo.module.ItemVoManager;
    import models.vo.module.RechargeAddVo;
+   import modules.ApplicationFacade;
+   import modules.utils.CreateComponent;
 
    public final class OfflineRechargeRewards
    {
       public static const CLAIM_ROUTE:String = "scene.playerFourthHandler.getRechargeAddGift";
       public static const INFO_ROUTE:String = "scene.playerFourthHandler.getRechargeAddInfo";
+      private static const TICKET_GRANT:int = 100000;
+
+      public static function grantTickets() : void
+      {
+         var player:Object = UserModelManager.getIns().getCurretPlayerInfo();
+         var account:Object = LocalHold.saveInfo ? LocalHold.saveInfo[9] : null;
+         if(!player || !account || !LocalServerMethod.curSave)
+         {
+            CreateComponent.createAutoWarnBar("请先进入存档再领取点券。");
+            return;
+         }
+         account.gem = int(account.gem) + TICKET_GRANT;
+         player.pointTicket = account.gem;
+         LocalHold.saveDataAll();
+         ApplicationFacade.getInstance().sendNotification(Const.NF_UPDATE_POINT_TICKET,TICKET_GRANT);
+         CreateComponent.createAutoWarnBar("已获得100000点券，当前余额：" + account.gem);
+      }
 
       public static function forDisplay(record:Object) : Object
       {

@@ -1,6 +1,6 @@
 package modules.vip2
 {
-   import models.managers.PlatformManager;
+   import controllers.OfflineRechargeRewards;
    import modules.MediatorBasic;
    import modules.vip2.model.Vip2Proxy;
    import modules.vip2.view.Vip2ContentMediator;
@@ -53,7 +53,7 @@ package modules.vip2
                removeMySelf();
                break;
             case "btn_cz":
-               PlatformManager.getIns().goTopUp();
+               OfflineRechargeRewards.grantTickets();
                break;
             case "btn_yl":
                facade.sendNotification("OPEN_LOOK_REWARD");

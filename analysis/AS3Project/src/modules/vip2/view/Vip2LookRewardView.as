@@ -37,8 +37,8 @@ package modules.vip2.view
          super.render();
          txtTip = this.createTextField(0,508,940,20,"center",16);
          this.onePageNum = 4;
-         tabbar = this.getMcTabBar(["btn_1","btn_2"],mainPanel);
-         tabbar.tabbarIndex = 0;
+         this.hide("btn_2");
+         txtTip.text = "VIP等级礼包可重复领取。";
          this.createItem();
          this.createData();
       }
@@ -66,13 +66,6 @@ package modules.vip2.view
                   "itemIds":_loc1_,
                   "nums":_loc2_
                });
-               _loc1_ = _loc5_.vipDayItem.split(";");
-               _loc2_ = _loc5_.vipDayItemNum.split(";");
-               datas[1].push({
-                  "frame":_loc5_.id + 10,
-                  "itemIds":_loc1_,
-                  "nums":_loc2_
-               });
                this.total++;
             }
             _loc6_++;
@@ -94,16 +87,6 @@ package modules.vip2.view
             _loc2_++;
          }
          Unify.displayRank(items,1,3,3,247,184);
-      }
-      
-      override protected function onTabbarChange(param1:MoonEvent) : void
-      {
-         if(items.length > 0)
-         {
-            currData = datas[tabbar.tabbarIndex];
-            numPagebar.tabbarIndex = 0;
-         }
-         txtTip.text = Unify.tip(481 + tabbar.tabbarIndex);
       }
       
       override protected function updateViewer(param1:int) : void

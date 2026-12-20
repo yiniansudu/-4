@@ -1,9 +1,7 @@
 package modules.vip2.view
 {
    import flash.display.Sprite;
-   import models.managers.VipModelManager;
    import modules.EventMediator;
-   import modules.utils.Unify;
    import modules.vip2.model.Vip2Proxy;
    import org.puremvc.as3.interfaces.INotification;
    
@@ -20,36 +18,10 @@ package modules.vip2.view
       
       override protected function buttonHandler(param1:String) : void
       {
-         var proxy:Vip2Proxy;
-         var tipId:int;
-         var btnName:String = param1;
-         if(btnName == "btn_get")
+         if(param1 == "btn_get")
          {
-            proxy = facade.retrieveProxy("Vip2Proxy") as Vip2Proxy;
-            tipId = viewer.isDaily ? 381 : 462;
-            proxy.againSure(tipId).backFunction = function():void
-            {
-               var power:int;
-               if(viewer.isDaily)
-               {
-                  power = Unify.currPlayer.collectPower + VipModelManager.getIns().vipVo.dayPower;
-                  if(power > 3000)
-                  {
-                     proxy.againSure(380).backFunction = function():void
-                     {
-                        proxy.getDailyReward({});
-                     };
-                  }
-                  else
-                  {
-                     proxy.getDailyReward({});
-                  }
-               }
-               else
-               {
-                  proxy.getReward(viewer.param);
-               }
-            };
+            var proxy:Vip2Proxy = facade.retrieveProxy("Vip2Proxy") as Vip2Proxy;
+            proxy.getReward(viewer.param);
          }
       }
       

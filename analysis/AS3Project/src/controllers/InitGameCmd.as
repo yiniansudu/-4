@@ -130,6 +130,7 @@ package controllers
    import controllers.xms.MutilPlayerMapInvitePkCmd;
    import controllers.xms.MutilPlayerMapOperationCmd;
    import flash.utils.getTimer;
+   import flash.utils.setTimeout;
    import models.GameData;
    import models.constants.Const;
    import models.proxys.BuffProxy;
@@ -158,6 +159,8 @@ package controllers
    {
       
       public static var isInit:Boolean;
+
+      private static const STARTUP_PAUSE_MS:int = 120;
       
       public function InitGameCmd()
       {
@@ -348,27 +351,54 @@ package controllers
          facade.registerCommand("CMD_CLEAR_DATA",ClearDataCmd);
          facade.registerCommand("CMD_CREATE_GM",CreateGmCmd);
          facade.registerCommand("CMD_TEAM_HORSE",TeamHorseCmd);
-         var _loc2_:Number = getTimer();
+         // Give AIR time to process window messages between synchronous groups.
+         var onReady:Function = param1.getBody() as Function;
+         setTimeout(registerSkillConfig,STARTUP_PAUSE_MS,onReady,getTimer());
+      }
+
+      private function registerSkillConfig(onReady:Function, started:int) : void
+      {
          facade.registerProxy(new SkillProxy());
-         trace("initgame  SkillProxy=",getTimer() - _loc2_);
+         trace("initgame  SkillProxy=",getTimer() - started);
          facade.registerProxy(new FightAttributeProxy());
-         trace("initgame  FightAttributeProxy=",getTimer() - _loc2_);
+         trace("initgame  FightAttributeProxy=",getTimer() - started);
+         setTimeout(registerWorldConfig,STARTUP_PAUSE_MS,onReady,started);
+      }
+
+      private function registerWorldConfig(onReady:Function, started:int) : void
+      {
          facade.registerProxy(new ResourceProxy());
-         trace("initgame  ResourceProxy=",getTimer() - _loc2_);
+         trace("initgame  ResourceProxy=",getTimer() - started);
          facade.registerProxy(new LevelConfigProxy());
-         trace("initgame  LevelConfigProxy=",getTimer() - _loc2_);
+         trace("initgame  LevelConfigProxy=",getTimer() - started);
          facade.registerProxy(new RoleProxy());
-         trace("initgame  RoleProxy=",getTimer() - _loc2_);
+         trace("initgame  RoleProxy=",getTimer() - started);
          facade.registerProxy(new MonsterProxy());
-         trace("initgame  MonsterProxy=",getTimer() - _loc2_);
+         trace("initgame  MonsterProxy=",getTimer() - started);
+         setTimeout(registerBattleConfig,STARTUP_PAUSE_MS,onReady,started);
+      }
+
+      private function registerBattleConfig(onReady:Function, started:int) : void
+      {
          facade.registerProxy(new DungeonItemProxy());
-         trace("initgame  DungeonItemProxy=",getTimer() - _loc2_);
+         trace("initgame  DungeonItemProxy=",getTimer() - started);
          facade.registerProxy(new BuffProxy());
-         trace("initgame  BuffProxy=",getTimer() - _loc2_);
+         trace("initgame  BuffProxy=",getTimer() - started);
          facade.registerProxy(new CommonProxy());
-         trace("initgame  CommonProxy=",getTimer() - _loc2_);
+         trace("initgame  CommonProxy=",getTimer() - started);
+         setTimeout(registerItemConfig,STARTUP_PAUSE_MS,onReady,started);
+      }
+
+      private function registerItemConfig(onReady:Function, started:int) : void
+      {
          facade.registerProxy(new ItemProxy());
-         trace("initgame  ItemProxy",getTimer() - _loc2_);
+         trace("initgame  ItemProxy",getTimer() - started);
+         setTimeout(completeInitialization,STARTUP_PAUSE_MS,onReady,started);
+      }
+
+      private function completeInitialization(onReady:Function, started:int) : void
+      {
+
          facade.registerProxy(new MAIProxy());
          facade.registerProxy(new DungeonRoleProxy());
          facade.registerProxy(new UnionListProxy());
@@ -377,10 +407,14 @@ package controllers
          facade.registerMediator(new EffectMediator("CMD_CREATE_EFFECT"));
          facade.registerProxy(new FashionEffectsProxy());
          facade.registerProxy(new SummerSurfingProxy());
-         trace("initgame end=",getTimer() - _loc2_);
+         trace("initgame end=",getTimer() - started);
          if(false && GameData.uid == 100)
          {
             new CheckAsset();
+         }
+         if(onReady != null)
+         {
+            onReady();
          }
       }
    }

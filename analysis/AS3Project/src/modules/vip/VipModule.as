@@ -110,27 +110,7 @@ package modules.vip
       
       public function updateRewardBtn() : void
       {
-         var _loc4_:int = 0;
-         var _loc3_:Object = null;
-         var _loc2_:McButton = null;
-         var _loc1_:Bitmap = null;
-         _loc4_ = 0;
-         while(_loc4_ < VipModelManager.getIns().vipGiftList.length)
-         {
-            _loc3_ = VipModelManager.getIns().vipGiftList[_loc4_];
-            _loc2_ = mcBtns[_loc3_.vipLevel - 1];
-            _loc2_.isButtonModel = false;
-            _loc2_.removeEvent();
-            _loc2_.newRemoveEventListener("event-down",onClick);
-            _loc2_.visible = false;
-            imageIsGray(_loc2_.buttonmc,true);
-            _loc1_ = getBitmap("iconMin");
-            _loc1_.x = _loc2_.buttonmc.x;
-            _loc1_.y = _loc2_.buttonmc.y;
-            mainContent.addChild(_loc1_);
-            _loc4_++;
-         }
-         vipShowProp.setIcon();
+         vipShowProp.setIcon(false);
       }
       
       public function getBtn(param1:String) : SimpleButton

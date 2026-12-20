@@ -5,7 +5,6 @@ package modules.vip2.view
    import flash.display.SimpleButton;
    import flash.display.Sprite;
    import flash.text.TextField;
-   import models.managers.EveryWeekManager;
    import models.managers.VipModelManager;
    import models.vo.module.ItemVoManager;
    import models.vo.module.RewardVo;
@@ -39,7 +38,6 @@ package modules.vip2.view
       
       private var ylqIcon:MovieClip;
       
-      public var isDaily:Boolean = false;
       
       public function Vip2ContentView()
       {
@@ -107,17 +105,6 @@ package modules.vip2.view
          var _loc4_:RewardVo = ItemVoManager.getIns().getRewardById(param1.rewardId);
          var _loc2_:Array = _loc4_.itemIds;
          var _loc3_:Array = _loc4_.nums;
-         _loc7_ = 0;
-         while(_loc7_ < VipModelManager.getIns().vipGiftList.length)
-         {
-            _loc6_ = VipModelManager.getIns().vipGiftList[_loc7_];
-            if(_loc6_.vipLevel == param1.id)
-            {
-               _loc2_ = param1.vipDayItem.split(";");
-               _loc3_ = param1.vipDayItemNum.split(";");
-            }
-            _loc7_++;
-         }
          _loc8_ = 0;
          while(_loc8_ < _loc2_.length)
          {
@@ -165,39 +152,8 @@ package modules.vip2.view
          txtNext.text = "";
          this.hide("ylqIcon");
          this.show("btn_get");
-         this.isDaily = false;
          ylqIcon.gotoAndStop(1);
          vipIcon.gotoAndStop(1);
-         _loc5_ = 0;
-         while(_loc5_ < VipModelManager.getIns().vipGiftList.length)
-         {
-            _loc1_ = VipModelManager.getIns().vipGiftList[_loc5_];
-            if(_loc1_.vipLevel == vipVo.id)
-            {
-               this.show("ylqIcon");
-               this.hide("btn_get");
-               vipIcon.gotoAndStop(2);
-               if(vipVo.id == VipModelManager.getIns().vipVo.id)
-               {
-                  if(EveryWeekManager.getIns().vipDailyReward)
-                  {
-                     ylqIcon.gotoAndStop(1);
-                  }
-                  else
-                  {
-                     this.show("btn_get");
-                     this.hide("ylqIcon");
-                     this.isDaily = true;
-                  }
-               }
-               else
-               {
-                  ylqIcon.gotoAndStop(2);
-               }
-               break;
-            }
-            _loc5_++;
-         }
          var _loc4_:Boolean = false;
          if(VipModelManager.getIns().nextRemain > 0)
          {
@@ -221,7 +177,7 @@ package modules.vip2.view
          }
          var _loc3_:SimpleButton = mainPanel["btn_get"];
          this.buttonIsGray(_loc3_,_loc4_);
-         basHelp.tip.updateTip(vipIcon.name,"",480 + vipIcon.currentFrame);
+         basHelp.tip.updateTip(vipIcon.name,"VIP等级礼包可在当前存档重复领取。");
       }
       
       public function get param() : Object
