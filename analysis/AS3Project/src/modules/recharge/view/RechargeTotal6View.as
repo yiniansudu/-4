@@ -94,7 +94,7 @@ package modules.recharge.view
          _loc1_.text = "任选一个礼包，奖励直接进入背包，可重复领取。";
          mainPanel.addChild(_loc1_);
          var _loc2_:TextField = CreateComponent.createTextField(564,550,295,28,"center",20);
-         _loc2_.text = ItemVoManager.getIns().getTipsContentById(133);
+         _loc2_.text = "无需充值，所有档位均可领取。";
          mainPanel.addChild(_loc2_);
          this.txtGem = CreateComponent.createTextField(433,147,81,28,"center",18,16777062);
          mainPanel.addChild(this.txtGem);
@@ -153,7 +153,7 @@ package modules.recharge.view
             _loc4_ = _loc1_.count / 40000 * 100;
             this.txtPre.text = "40000";
          }
-         this.preload.gotoAndStop(_loc4_);
+         this.preload.gotoAndStop(Math.max(1, Math.min(100, _loc4_)));
          this.txtGem.text = _loc1_.count;
       }
 

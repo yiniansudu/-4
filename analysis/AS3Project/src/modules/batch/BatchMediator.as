@@ -1,6 +1,5 @@
 package modules.batch
 {
-   import models.constants.Const;
    import models.vo.module.PropVo;
    import modules.MediatorBasic;
    import modules.batch.model.BatchProxy;
@@ -14,7 +13,7 @@ package modules.batch
       
       private var proxy:BatchProxy;
       
-      private var param:Object;
+      private var usePending:Boolean;
       
       public function BatchMediator(param1:String = null, param2:Object = null)
       {
@@ -36,13 +35,21 @@ package modules.batch
       {
          var _loc3_:Object = null;
          var _loc2_:PropVo = param1.data.propVo as PropVo;
-         if(_loc2_.batch == 2)
+         if(devLocal_viewer.useOne != null)
          {
-            _loc3_ = {
-               "itemId":_loc2_.id,
-               "pNum":1
-            };
-            proxy.doUse(_loc3_);
+            if(usePending || !devLocal_viewer.stage)
+            {
+               return;
+            }
+            usePending = true;
+            devLocal_viewer.useOne(_loc2_,param1.data.pNum,function(result:String):void
+            {
+               usePending = false;
+               if(devLocal_viewer.stage && devLocal_viewer.useOne != null)
+               {
+                  devLocal_viewer.batchShow({"success":result != null,"reward":result});
+               }
+            });
          }
          else
          {
@@ -59,7 +66,7 @@ package modules.batch
       {
          if(param1.dataType == "btn_close")
          {
-            facade.sendNotification(Const.CLOSE_MODULE);
+            removeMySelf();
          }
       }
       

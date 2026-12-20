@@ -30,7 +30,7 @@ package modules.recharge.view
          this.moduleName = "recharge";
          mainPanel = getMovieClip("selectPanel");
          this.addChild(mainPanel);
-         this.createTitleText(244,419,468,"",243);
+         this.createTitleText(244,419,468,"可重复领取，奖励即时进入背包。");
          this.propMessage = this.createPropBodyMessage(300,231,4,4,43);
          var _loc2_:Array = [];
          _loc3_ = 0;

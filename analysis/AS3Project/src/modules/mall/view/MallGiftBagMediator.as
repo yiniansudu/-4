@@ -7,6 +7,7 @@ package modules.mall.view
    import models.vo.RequestVO;
    import models.vo.module.ItemVoManager;
    import modules.utils.CreateComponent;
+   import modules.mall.model.MallModelManager;
    import modules.utils.Unify;
    import org.moon.WarnBar;
    import org.moon.event.MoonEvent;
@@ -99,7 +100,18 @@ package modules.mall.view
       override protected function backFunction(param1:Object) : void
       {
          super.backFunction(param1);
-         Unify.updateLimit(param1);
+         var gift:Object = param ? MallModelManager.getIns().getMallVoById(param.id) : null;
+         if(gift && gift.offlineGiftSale)
+         {
+            if(param1.hasOwnProperty("spirit"))
+            {
+               UserModelManager.getIns().getCurretPlayerInfo().spirit = param1.spirit;
+            }
+         }
+         else
+         {
+            Unify.updateLimit(param1);
+         }
          _viewer.update();
       }
       

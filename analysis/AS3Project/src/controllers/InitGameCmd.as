@@ -205,7 +205,8 @@ package controllers
          facade.registerCommand("cmdUseProp",UsePorpCmd);
          facade.registerCommand("cmdSellProp",SellPorpCmd);
          facade.registerCommand("cmdEquipProp",EquipPropCmd);
-         facade.registerCommand("CMD_PROPLIST_COLLECT",CollectPropListCmd);
+         // The original command sends online telemetry and has no local side effects.
+         // Keep it unregistered so a rejected request cannot interrupt item updates.
          facade.registerCommand("cmdLoginServer",LoginServerCmd);
          facade.registerCommand("cmdCloseServer",CloseServerCmd);
          facade.registerCommand("cmdLoginInServer",LoginInCmd);

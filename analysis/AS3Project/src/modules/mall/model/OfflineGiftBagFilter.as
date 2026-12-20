@@ -47,11 +47,29 @@ package modules.mall.model
          return allowedGoods == null || allowedGoods.hasOwnProperty(id);
       }
 
-      private static function readSettings() : Object
+      internal static function explorerOrder() : Array
+      {
+         var settings:Object = readSettings("config/OfflineGiftBagExplorer.json");
+         var ids:Array = settings ? settings.visibleGoodsIds as Array : null;
+         if(!ids || !ids.length)
+         {
+            return null;
+         }
+         for each(var value:Object in ids)
+         {
+            if(!(value is Number) || int(value) <= 0 || Number(value) != int(value))
+            {
+               return null;
+            }
+         }
+         return ids;
+      }
+
+      private static function readSettings(path:String = CONFIG_PATH) : Object
       {
          try
          {
-            var config:File = File.applicationDirectory.resolvePath(CONFIG_PATH);
+            var config:File = File.applicationDirectory.resolvePath(path);
             if(!config.exists || config.isDirectory || config.size > 4096)
             {
                return null;

@@ -93,10 +93,10 @@ package modules.recharge.view
       private function createText() : void
       {
          var _loc2_:TextField = CreateComponent.createTextField(48,550,440,28,"center",20);
-         _loc2_.text = "活动时间内累充达到一定数额可领取豪华礼包。";
+         _loc2_.text = "任选一个礼包，奖励直接进入背包，可重复领取。";
          mainPanel.addChild(_loc2_);
          var _loc1_:TextField = CreateComponent.createTextField(564,550,295,28,"center",20);
-         _loc1_.text = ItemVoManager.getIns().getTipsContentById(133);
+         _loc1_.text = "无需充值，所有档位均可领取。";
          mainPanel.addChild(_loc1_);
          txtGem = CreateComponent.createTextField(433,147,81,28,"center",18,16777062);
          mainPanel.addChild(txtGem);
@@ -150,8 +150,8 @@ package modules.recharge.view
             _loc1_ = _loc3_.count / 20000 * 100;
             txtPre.text = "20000";
          }
-         preload.gotoAndStop(_loc1_);
-         txtGem.text = _loc3_.count;
+         preload.gotoAndStop(Math.max(1, Math.min(100, _loc1_)));
+         txtGem.text = String(Math.min(int(txtPre.text), _loc3_.count));
       }
       
       override public function dispose() : void

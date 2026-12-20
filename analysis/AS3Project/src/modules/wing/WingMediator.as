@@ -91,7 +91,6 @@ package modules.wing
          {
             case "btn_close":
                removeMySelf();
-               LocalServerMethod.refreshAllData();
                break;
             case "btn_ghwg":
                facade.sendNotification("OPEN_WING_CHANGE",_viewer.wingVo);

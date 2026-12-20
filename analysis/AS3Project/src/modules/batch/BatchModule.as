@@ -11,6 +11,7 @@ package modules.batch
    {
       
       protected var batchView:ABasicBatchView;
+      public var useOne:Function;
       
       public function BatchModule()
       {
@@ -31,14 +32,17 @@ package modules.batch
       
       override public function setInitData(param1:Object) : void
       {
-         var _loc2_:PropVo = param1.paramData;
-         if(_loc2_.batch == 1)
+         var _loc2_:PropVo = param1.paramData as PropVo;
+         if(_loc2_)
          {
             batchView = new BMakeView();
          }
-         else if(_loc2_.batch == 2)
+         else
          {
+            _loc2_ = param1.paramData.prop as PropVo;
+            useOne = param1.paramData.useOne;
             batchView = new BUseView();
+            batchView.directUse = true;
          }
          batchView.setData(_loc2_);
          this.addChild(batchView);
@@ -63,6 +67,11 @@ package modules.batch
       
       override public function destroy() : void
       {
+         if(batchView)
+         {
+            batchView.dispose();
+         }
+         useOne = null;
          super.destroy();
       }
    }

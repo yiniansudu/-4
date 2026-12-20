@@ -11,6 +11,7 @@ import time
 import uuid
 from contextlib import suppress
 
+
 PROJECT = Path(__file__).resolve().parents[1]
 AIR = Path('D:/Codex/Tools/AIR-Runtime-30.0.0.107')
 TOOLS = Path('D:/Codex/Tools/Zaomeng4-Explorer-HD')
@@ -122,6 +123,9 @@ def configure_magpie(run):
     for profile in config['profiles']:
         profile['screenshotsDir'] = str(run)
     config['profiles'][1]['pathRule'] = str(AIR_ENTRY)
+    for profile in config['profiles']:
+        profile['windowedInitialToolbarState'] = 0  # The launcher supplies its own title bar.
+        profile['fullscreenInitialToolbarState'] = 2  # AutoHide to keep the game visible.
     write_json(MAGPIE / 'config/config.json', config)
 
 
@@ -160,7 +164,8 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
         state = dict(mode=mode, version=version, game=game_file, app=str(app), profile=profile, capture=False)
         report = session / 'explorer-display.json'
         write_json(report, state)
-        say(f'正在启动{"正式版" if version == "stable" else "探索版"} {game_file}')
+        label = '正式版' if version == 'stable' else '探索版'
+        say(f'正在启动{label} {game_file}')
         say(f'本次会话 {session}')
         env = dict(os.environ, __COMPAT_LAYER='HIGHDPIAWARE')
         args = [str(adl), '-runtime', str(AIR / 'runtime'), '-nodebug', str(app / descriptor),
@@ -184,7 +189,7 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
                     raise RuntimeError('没有找到本次启动的探索版窗口。')
                 center_source(hwnd)
                 state['source'] = describe(hwnd)
-                say('探索版源画面 {width}×{height}'.format(**state['source']))
+                say(label + '源画面 {width}×{height}'.format(**state['source']))
                 write_json(report, state)
 
                 if mode == 'hd':
@@ -216,10 +221,15 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
                             magpie = subprocess.Popen([str(MAGPIE / 'Magpie.exe'), '-t'], cwd=MAGPIE,
                                                       creationflags=subprocess.CREATE_NO_WINDOW)
 
-                            def scaled_window():
+                            def capture_window():
                                 target = find_window(MAGPIE_CLASS, None)
                                 if (target and window_pid(target) == magpie.pid
-                                        and window_pid(get_window(target, 4)) == game.pid and visible(target)):
+                                        and get_window(target, 4) == hwnd):
+                                    return target
+
+                            def scaled_window():
+                                target = capture_window()
+                                if target and visible(target):
                                     return target
 
                             scaled = await_value(scaled_window, 12, game)
@@ -244,7 +254,18 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
                             magpie.terminate()
                             magpie.wait(timeout=8)
                 write_json(report, state)
-                state['game_exit'] = game.wait()
+                if state['capture']:
+                    try:
+                        from window_bar import WindowBar
+                        controls = WindowBar(api, hwnd, game, magpie, scaled_window, capture_window)
+                        state['controls'] = True
+                        write_json(report, state)
+                        state['game_exit'] = controls.wait()
+                    except (ImportError, OSError, RuntimeError) as error:
+                        state['controls_warning'] = str(error)
+                        say(f'窗口栏未接入，可按 Alt+F4 退出。{error}')
+                if 'game_exit' not in state:
+                    state['game_exit'] = game.wait()
             if (session / 'result.json').is_file():
                 state['result'] = read_json(session / 'result.json')
             if state['game_exit']:

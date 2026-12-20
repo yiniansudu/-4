@@ -7,6 +7,7 @@ package modules.backPack
    import flash.display.Stage;
    import flash.events.Event;
    import flash.events.MouseEvent;
+   import flash.events.NativeWindowDisplayStateEvent;
    import flash.events.KeyboardEvent;
    import flash.ui.Keyboard;
    import flash.utils.clearTimeout;
@@ -918,7 +919,10 @@ package modules.backPack
             }
             if(Number(str) == 13)
             {
-               Unify.sendNotification("CMD_CREATE_MODULE",prop.propVo,"batch");
+               if(DirectItemUse.supports(prop.propVo))
+               {
+                  backFunction({"type":"batchUse","vo":prop.propVo});
+               }
                return;
             }
          }
@@ -1209,6 +1213,11 @@ package modules.backPack
          dragStage.addEventListener(MouseEvent.MOUSE_UP,onBagMouseUp,true);
          dragStage.addEventListener(MouseEvent.MOUSE_UP,onBagMouseUp);
          dragStage.addEventListener(Event.DEACTIVATE,onBagDeactivate);
+         if(dragStage.nativeWindow)
+         {
+            dragStage.nativeWindow.addEventListener(Event.DEACTIVATE,onBagDeactivate);
+            dragStage.nativeWindow.addEventListener(NativeWindowDisplayStateEvent.DISPLAY_STATE_CHANGE,onBagDisplayChange);
+         }
          holdTimer = setTimeout(enableCrossPageDrag,3000);
       }
 
@@ -1278,6 +1287,11 @@ package modules.backPack
          {
             return;
          }
+         if(!event.buttonDown)
+         {
+            onBagDeactivate(event);
+            return;
+         }
          dragPoint = new Point(event.stageX,event.stageY);
          if(!isRearranging && Point.distance(dragPoint,pressPoint) >= 6)
          {
@@ -1308,6 +1322,15 @@ package modules.backPack
       private function onBagDeactivate(event:Event) : void
       {
          endBagDrag();
+         suppressNextClick = false;
+      }
+
+      private function onBagDisplayChange(event:NativeWindowDisplayStateEvent) : void
+      {
+         if(event.afterDisplayState == "minimized")
+         {
+            onBagDeactivate(event);
+         }
       }
 
       private function onBagMouseUp(event:MouseEvent) : void
@@ -1393,6 +1416,11 @@ package modules.backPack
             dragStage.removeEventListener(MouseEvent.MOUSE_UP,onBagMouseUp,true);
             dragStage.removeEventListener(MouseEvent.MOUSE_UP,onBagMouseUp);
             dragStage.removeEventListener(Event.DEACTIVATE,onBagDeactivate);
+            if(dragStage.nativeWindow)
+            {
+               dragStage.nativeWindow.removeEventListener(Event.DEACTIVATE,onBagDeactivate);
+               dragStage.nativeWindow.removeEventListener(NativeWindowDisplayStateEvent.DISPLAY_STATE_CHANGE,onBagDisplayChange);
+            }
          }
          if(dragGhost)
          {

@@ -1,5 +1,6 @@
 package modules.recharge.view
 {
+   import controllers.OfflineRechargeRewards;
    import flash.display.SimpleButton;
    import flash.display.Sprite;
    import flash.events.MouseEvent;
@@ -43,7 +44,7 @@ package modules.recharge.view
                Unify.openModule(_loc2_.name);
                break;
             case "btn_ljcz":
-               CreateComponent.createAutoWarnBar("~单机版无需充值，直接点击下方领取即可\n请保存重进存档可见..");
+               CreateComponent.createAutoWarnBar(OfflineRechargeRewards.CLAIM_HELP);
          }
       }
       

@@ -260,6 +260,7 @@ import models.managers.NewGuidManager;
 import modules.utils.MaterialManager;
 import modules.utils.Unify;
 import modules.utils.prop.Prop;
+import modules.backPack.DirectItemUse;
 import org.moon.TextManager;
 import org.moon.basic.BasicButton;
 import org.moon.basic.BasicContent;
@@ -373,13 +374,13 @@ class BackpackMenu extends BasicMenu
             {
                _loc6_.push(12);
             }
-            else if(prop.propVo.batch == 2)
-            {
-               _loc6_.push(13);
-            }
-            else if(prop.propVo.resolveId > 0)
+            else if(prop.propVo.batch != 2 && prop.propVo.resolveId > 0)
             {
                _loc6_.push(6);
+            }
+            if(DirectItemUse.supports(prop.propVo))
+            {
+               _loc6_.push(13);
             }
             if(prop.propVo.isResolve)
             {

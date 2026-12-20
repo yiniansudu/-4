@@ -52,13 +52,21 @@ package modules.mall.view
          mainPanel.sign_mc.gotoAndStop(mainPanel.sign_mc.totalFrames);
       }
       
+      override protected function addTime() : void
+      {
+         if(!_mallVo.offlineGiftSale)
+         {
+            super.addTime();
+         }
+      }
+
       override public function set mallVo(param1:MallVo) : void
       {
          var _loc3_:int = 0;
          super.mallVo = param1;
          maxNum = _mallVo.purchaseMaxNum;
          var _loc2_:Array = UserModelManager.getIns().getCurretPlayerInfo().specialItemBuyNum;
-         if(_loc2_)
+         if(!_mallVo.offlineGiftSale && _loc2_)
          {
             _loc3_ = 0;
             while(_loc3_ < _loc2_.length)
@@ -70,7 +78,15 @@ package modules.mall.view
                _loc3_++;
             }
          }
-         remainTxt.text = "还可购买" + maxNum + "次";
+         if(_mallVo.offlineGiftSale)
+         {
+            timeTxt.text = "";
+            remainTxt.text = "可重复购买";
+         }
+         else
+         {
+            remainTxt.text = "还可购买" + maxNum + "次";
+         }
          if(mainPanel.line.visible)
          {
             oldPriceTxt.text = "原价：" + _mallVo.originalPrice;
@@ -86,7 +102,7 @@ package modules.mall.view
             priceTxt.text = "现价：" + _mallVo.consumeYB + "点券";
             oldPriceTxt.appendText("点券");
          }
-         if(maxNum <= 0)
+         if(!_mallVo.offlineGiftSale && maxNum <= 0)
          {
             imageIsGray(mainPanel["btn_gm"],true);
             mainPanel["btn_gm"].mouseEnabled = false;
@@ -101,7 +117,7 @@ package modules.mall.view
       override protected function onClick(param1:MouseEvent) : void
       {
          var _loc2_:Object = null;
-         if(MallModelManager.getIns().canBuyCheck(_mallVo))
+         if(_mallVo.offlineGiftSale || MallModelManager.getIns().canBuyCheck(_mallVo))
          {
             _loc2_ = {
                "itemId":_mallVo.id,

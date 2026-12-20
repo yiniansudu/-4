@@ -64,7 +64,6 @@ package modules.bodyStrong
                break;
             case "close":
                removeMySelf();
-               LocalServerMethod.refreshAllData();
                break;
             default:
                facade.sendNotification("OPEN_BS_DO",param1);

@@ -12,6 +12,7 @@ package controllers
       public static const CLAIM_ROUTE:String = "scene.playerFourthHandler.getRechargeAddGift";
       public static const INFO_ROUTE:String = "scene.playerFourthHandler.getRechargeAddInfo";
       private static const TICKET_GRANT:int = 100000;
+      public static const CLAIM_HELP:String = "单机版无需充值。下方礼包可重复领取，奖励即时进入背包。";
 
       public static function grantTickets() : void
       {
@@ -38,7 +39,16 @@ package controllers
          {
             visibleRecord[key] = record[key];
          }
-         visibleRecord.count = record ? int(record.count) : 0;
+         // Fill the UI from the configured top tier without changing the account record.
+         var topTier:int = 0;
+         for each(var tier:RechargeAddVo in ItemVoManager.getIns().rechargeAddVos)
+         {
+            if(tier.id < 10 && tier.recharge > topTier)
+            {
+               topTier = tier.recharge;
+            }
+         }
+         visibleRecord.count = topTier;
          visibleRecord.giftList = {};
          visibleRecord.repeatableOffline = true;
          return visibleRecord;

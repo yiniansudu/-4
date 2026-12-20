@@ -102,7 +102,7 @@ package modules.mall.view
          trace(param1);
          if(buyItem && buyItem.mallVo)
          {
-            if(buyItem.mallVo.purchaseMaxNum > 0)
+            if(!buyItem.mallVo.offlineGiftSale && buyItem.mallVo.purchaseMaxNum > 0)
             {
                Unify.updateLimit(param1);
                buyItem.updateLimit();

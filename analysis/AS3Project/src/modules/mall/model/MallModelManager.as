@@ -252,8 +252,32 @@ package modules.mall.model
 
       public function getFilteredGiftBags() : Vector.<MallVo>
       {
-         var shopItems:Object = getRegularShopItemIds();
          var result:Vector.<MallVo> = new Vector.<MallVo>();
+         var order:Array = OfflineGiftBagFilter.explorerOrder();
+         if(order)
+         {
+            ensureMallCatalog();
+            var allGifts:Object = {};
+            for each(var candidate:MallVo in _mallVos)
+            {
+               if(candidate.mallType == 1)
+               {
+                  candidate.offlineGiftSale = false;
+                  allGifts[candidate.id] = candidate;
+               }
+            }
+            for each(var id:int in order)
+            {
+               var listed:MallVo = allGifts[id] as MallVo;
+               if(listed && !listed.offlineGiftSale)
+               {
+                  listed.offlineGiftSale = true;
+                  result.push(listed);
+               }
+            }
+            return result;
+         }
+         var shopItems:Object = getRegularShopItemIds();
          var filter:OfflineGiftBagFilter = new OfflineGiftBagFilter();
          for each(var gift:MallVo in _giftBagVos)
          {

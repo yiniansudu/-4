@@ -38,6 +38,8 @@ package models.vo.module
       public var mallType:int;
       
       public var purchaseMaxNum:int;
+
+      public var offlineGiftSale:Boolean;
       
       public var p2Show:int;
       

@@ -165,6 +165,14 @@ package modules.backPack
          }
          pNum = UserModelManager.getIns().getCurretPlayerInfo().pNum;
          proxy = new RequestProxy();
+         if(data.type == "batchUse")
+         {
+            if(DirectItemUse.supports(data.vo))
+            {
+               facade.sendNotification("CMD_CREATE_MODULE",{"prop":data.vo,"useOne":useOneForBatch},"batch");
+            }
+            return;
+         }
          if(data.type == "openModule")
          {
             facade.sendNotification("OPEN_MODULE",data.vo);
@@ -472,7 +480,30 @@ package modules.backPack
          return true;
       }
       
+      private function useOneForBatch(prop:PropVo, playerNum:int, done:Function) : void
+      {
+         var player:Object = UserModelManager.getIns().getCurretPlayerInfo();
+         if(facade.retrieveMediator(NAME) != this || !_viewer.stage || !DirectItemUse.supports(prop) ||
+            player.pNum != playerNum || player.itemsBag.getItemNumById(prop.id) < 1)
+         {
+            done(null);
+            return;
+         }
+         var request:RequestVO = new RequestVO("scene.playerHandler.useItem1",
+            {"itemId":prop.id,"pNum":playerNum},function(result:Object):void
+            {
+               done(applyItemUse(result,true));
+            });
+         request.allwayCallBack = function(error:Object):void { done(null); };
+         facade.sendNotification("cmdRequestServer",request);
+      }
+
       private function backFunUse(param1:Object) : void
+      {
+         applyItemUse(param1,false);
+      }
+
+      private function applyItemUse(param1:Object, batchUse:Boolean) : String
       {
          var _loc3_:Object = null;
          trace("使用成功",param1.itemId);
@@ -487,15 +518,19 @@ package modules.backPack
          }
          var _loc2_:int = int(param1.pNum);
          updateBackground(2,param1.itemId,1,_loc2_);
-         checkIsOpenBox(param1);
-         _viewer.updateBag();
+         var result:String = checkIsOpenBox(param1,batchUse);
+         if(_viewer.stage)
+         {
+            _viewer.updateBag();
+         }
          facade.sendNotification("onUseItem",{
             "itemId":param1.itemId,
             "data":param1
          });
+         return result;
       }
       
-      private function checkIsOpenBox(param1:Object) : void
+      private function checkIsOpenBox(param1:Object, batchUse:Boolean) : String
       {
          var _loc5_:UpdateVo = null;
          var _loc6_:int = 0;
@@ -608,7 +643,10 @@ package modules.backPack
             {
                _loc8_ += _loc2_ + _loc4_ + "灵魂";
                UserModelManager.getIns().totalSpirit = param1.totalSpirit;
-               _viewer.updateSprite();
+               if(_viewer.stage)
+               {
+                  _viewer.updateSprite();
+               }
             }
          }
          if(param1.hasOwnProperty("jjcMoney"))
@@ -645,8 +683,11 @@ package modules.backPack
             {
                _loc8_ += _loc2_ + param1.exp + "经验";
             }
-            _viewer.setAttribute();
-            _loc3_.progress = _viewer.progressExp;
+            if(_viewer.stage)
+            {
+               _viewer.setAttribute();
+               _loc3_.progress = _viewer.progressExp;
+            }
             _loc3_.exp = UserModelManager.getIns().getCurretPlayerInfo().currentUserVo.experience;
             _loc3_.level = UserModelManager.getIns().getCurretPlayerInfo().currentUserVo.level;
             if(_loc3_.level != CommonConfig.levelMax)
@@ -665,13 +706,15 @@ package modules.backPack
          {
             _loc8_ += _loc7_.attributV1 + "积分";
          }
-         CreateComponent.createAutoWarnBar(_loc8_);
-         if(_loc11_.length > 0)
+         if(!batchUse)
+         {
+            CreateComponent.createAutoWarnBar(_loc8_);
+         }
+         if(_loc11_.length > 0 && _viewer.stage)
          {
             _viewer.updateBag();
-            _loc11_.length = 0;
-            _loc11_ = null;
          }
+         return _loc8_.split("\n").slice(1).join("，");
       }
       
       private function backFunPuton(param1:Object) : void

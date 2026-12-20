@@ -14,22 +14,6 @@ package modules.batch.model
          super("BatchProxy",param2);
       }
       
-      public function doUse(param1:Object) : void
-      {
-         sendMessage("scene.playerHandler.useItem1",doUseBack,param1);
-      }
-      
-      protected function doUseBack(param1:Object) : void
-      {
-         param1.removeItems = [{
-            "id":param1.itemId,
-            "num":1
-         }];
-         param1.addItems = param1.items;
-         this.updateSaveData(param1);
-         facade.sendNotification("BATCH_SHOW",param1);
-      }
-      
       public function doMake(param1:Object) : void
       {
          removeIds = param1.itemIds;
