@@ -45,7 +45,20 @@ package controllers
          {
             setTimeout(function():*
             {
-               handReceiveOnRequest(LocalServerMethod.getReceive(requestvo));
+               var response:Object;
+               if(requestvo.route == OfflineRechargeRewards.CLAIM_ROUTE)
+               {
+                  response = OfflineRechargeRewards.claim(requestvo.param);
+               }
+               else
+               {
+                  response = LocalServerMethod.getReceive(requestvo);
+                  if(requestvo.route == OfflineRechargeRewards.INFO_ROUTE && response && response.code == 200)
+                  {
+                     response.rechargeAdd = OfflineRechargeRewards.forDisplay(response.rechargeAdd);
+                  }
+               }
+               handReceiveOnRequest(response);
                var AutosaveDataTune:int = int(LocalServerMethod.gameConfig.AutosaveDataTune.number);
                // 新建和读档的回调早于场景绑定，此时 curSave 可能为空或仍指向旧角色。
                // enterScene 会绑定并刷新当前角色，然后走下方原有的自动保存。

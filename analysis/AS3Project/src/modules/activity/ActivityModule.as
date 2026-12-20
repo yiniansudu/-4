@@ -7,16 +7,18 @@ package modules.activity
    import modules.ModuleBasic;
    import modules.activity.model.ActivityModelManager;
    import org.moon.event.MoonEvent;
-   import org.moon.sun.McTabBar;
+   import org.moon.sun.McNextPrevNumBar;
    
    public class ActivityModule extends ModuleBasic
    {
       
-      private var numPagebar:McTabBar;
+      private var numPagebar:McNextPrevNumBar;
       
       private var onePageNum:int = 6;
       
       private var iconBtns:Vector.<IconBtn>;
+
+      private var currentPage:int;
       
       public function ActivityModule()
       {
@@ -88,9 +90,17 @@ package modules.activity
             numPagebar = null;
          }
          var _loc1_:int = Math.ceil(ActivityModelManager.getIns().getActivityVos().length / onePageNum);
-         numPagebar = getNumMcTabBar(480,485,_loc1_);
-         numPagebar.tabbarIndex = 0;
-         mainContent.addChild(numPagebar);
+         currentPage = 0;
+         if(_loc1_ > 1)
+         {
+            numPagebar = new McNextPrevNumBar();
+            numPagebar.setPageNum(Math.min(9,_loc1_));
+            numPagebar.setData(_loc1_);
+            numPagebar.newAddEventListener("change",onNumTabBarHandler);
+            numPagebar.createPageBar(480,485);
+            mainContent.addChild(numPagebar);
+         }
+         onNumTabBarHandler(null);
       }
       
       override protected function onNumTabBarHandler(param1:MoonEvent) : void
@@ -98,9 +108,13 @@ package modules.activity
          var _loc6_:int = 0;
          var _loc2_:int = 0;
          var _loc3_:IconBtn = null;
+         if(param1)
+         {
+            currentPage = int(param1.data) - 1;
+         }
          removeIconBtn();
          var _loc7_:Array = [];
-         var _loc5_:int = numPagebar.tabbarIndex;
+         var _loc5_:int = currentPage;
          var _loc4_:Vector.<ActivityVo> = ActivityModelManager.getIns().getActivityVos();
          _loc6_ = 0;
          while(_loc6_ < onePageNum)

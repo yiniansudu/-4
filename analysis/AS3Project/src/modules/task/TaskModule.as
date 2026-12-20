@@ -61,7 +61,13 @@ package modules.task
       public function open() : void
       {
          var _loc4_:int = 0;
+         var _loc5_:int = 0;
          this.addChild(mainContent);
+         while(_loc5_ < 3)
+         {
+            MovieClip(mainContent["btn_" + _loc5_]).stop();
+            _loc5_++;
+         }
          mainContent["btn_xs"].visible = false;
          mainContent["btn_rc"].visible = false;
          mainContent["btn_zhixian"].visible = false;

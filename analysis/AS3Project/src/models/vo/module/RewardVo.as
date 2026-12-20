@@ -14,6 +14,8 @@ package models.vo.module
       public var exp:int;
       
       public var jjcMoney:int;
+
+      public var petjjcMoney:int;
       
       public var itemId:String;
       
@@ -38,6 +40,8 @@ package models.vo.module
       public var nums:Array;
       
       public var returnScore:int;
+
+      public var baoQuan:int;
       
       public function RewardVo()
       {

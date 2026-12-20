@@ -54,6 +54,8 @@ package models.vo.module
       public var timePos:int;
       
       public var rewardId:int;
+
+      public var buffSceneId:String = "-1";
       
       public var ticket:int;
       

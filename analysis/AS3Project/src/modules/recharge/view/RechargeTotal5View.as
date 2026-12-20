@@ -115,14 +115,12 @@ package modules.recharge.view
          var _loc4_:int = 0;
          var _loc2_:FBItem5 = null;
          var _loc1_:int = 0;
-         trace(_loc3_);
-         _loc2_.setBtn(true);
          _loc3_ = RecordNewManager.getIns().rechargeAdd;
          _loc4_ = 0;
          while(_loc4_ < items.length)
          {
             _loc2_ = items[_loc4_];
-            if(_loc3_.count >= _loc2_.vo.recharge)
+            if(_loc3_.repeatableOffline || _loc3_.count >= _loc2_.vo.recharge)
             {
                _loc2_.setBtn(true);
                if(_loc3_.giftList[_loc2_.index] && _loc3_.giftList[_loc2_.index].length == 4)

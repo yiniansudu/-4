@@ -110,6 +110,18 @@ package models.vo.players
             {
                var _loc3_:int = ItemVoManager.getIns().getPropQuality(param1.id);
                var _loc4_:int = ItemVoManager.getIns().getPropQuality(param2.id);
+               if(param1.bagOrder >= 0 && param2.bagOrder >= 0)
+               {
+                  return param1.bagOrder - param2.bagOrder;
+               }
+               if(param1.bagOrder >= 0)
+               {
+                  return -1;
+               }
+               if(param2.bagOrder >= 0)
+               {
+                  return 1;
+               }
                if(_loc3_ == _loc4_)
                {
                   return param1.id - param2.id;

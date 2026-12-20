@@ -23,10 +23,13 @@ package controllers
          {
             case 1:
                _loc2_ = GameData.systemData.readSo();
+               MusicManager.getIns().isCloseVom = false;
                MusicManager.getIns().initVom(_loc2_.soundBackground,_loc2_.soundEffect);
                break;
             case 0:
-               MusicManager.getIns().initVom(0,0);
+               _loc2_ = GameData.systemData.readSo();
+               MusicManager.getIns().initVom(_loc2_.soundBackground,_loc2_.soundEffect);
+               MusicManager.getIns().isCloseVom = true;
                break;
             case 2:
                MusicManager.getIns().setEffectVom(Number(param1.getType()));

@@ -1,10 +1,14 @@
 package modules.backPack
 {
-   import flash.display.Bitmap;
+   import flash.display.DisplayObject;
    import flash.display.MovieClip;
    import flash.display.SimpleButton;
    import flash.display.Sprite;
    import flash.events.MouseEvent;
+   import flash.events.KeyboardEvent;
+   import flash.ui.Keyboard;
+   import flash.utils.clearTimeout;
+   import flash.utils.setTimeout;
    import flash.geom.Point;
    import flash.geom.Rectangle;
    import flash.text.TextField;
@@ -15,7 +19,6 @@ package modules.backPack
    import models.managers.NewGuidManager;
    import models.managers.RecordNewManager;
    import models.managers.UserModelManager;
-   import models.managers.VipModelManager;
    import models.proxys.RequestProxy;
    import models.vo.PlayerInfoVO;
    import models.vo.UserVO;
@@ -27,7 +30,6 @@ package modules.backPack
    import modules.backPack.model.BackpackModelManager;
    import modules.soul.model.SoulModelManager;
    import modules.utils.CreateComponent;
-   import modules.utils.MaterialManager;
    import modules.utils.MenuManager;
    import modules.utils.NumberCom;
    import modules.utils.TipEvent;
@@ -104,6 +106,18 @@ package modules.backPack
       private var atkpointIndex:int;
       
       private var atkPoints:Array;
+
+      private var holdTimer:uint;
+
+      private var holdBody:PropBody;
+
+      private var movingItem:ItemVo;
+
+      private var isRearranging:Boolean;
+
+      private var suppressNextClick:Boolean;
+
+      private var dragGhost:Prop;
       
       public function BackPackModule()
       {
@@ -143,6 +157,7 @@ package modules.backPack
          fightBg = mainContent["fightBg"];
          fightBg.stop();
          this.getBtn("btnChange").addEventListener("click",onChangeAtkPoint);
+         this.addEventListener(MouseEvent.MOUSE_DOWN,onBagMouseDown);
       }
       
       protected function onChangeAtkPoint(param1:MouseEvent) : void
@@ -463,200 +478,20 @@ package modules.backPack
       
       protected function createNumPageBar() : void
       {
-         var _loc2_:McButton = null;
-         var _loc3_:Bitmap = null;
-         if(isSoulBag)
-         {
-            itemCount = playVo.soulBag.itemCount;
-         }
-         else
-         {
-            itemCount = playVo.itemsBag.itemCount;
-         }
+         playVo.equipsBag.itemCount = 500;
+         playVo.itemsBag.itemCount = 500;
+         playVo.fashionsBag.itemCount = 500;
+         playVo.soulBag.itemCount = 500;
+         itemCount = 500;
          if(numPagebar)
          {
             numPagebar.newRemoveEventListener("change",onNumTabBarHandler);
             numPagebar.removeFromParent(true);
             numPagebar = null;
          }
-         var _loc4_:int = Math.ceil(itemCount / onePageNum);
-         var _loc1_:int = 0;
-         if(_loc4_ == 1)
-         {
-            _loc1_ = _loc4_ = 2;
-         }
-         else if(_loc4_ == 2 && _loc1_ == 0)
-         {
-            _loc1_ = _loc4_ = 3;
-         }
-         else if(_loc4_ == 3 && _loc1_ == 0)
-         {
-            _loc1_ = _loc4_ = 4;
-         }
-         else if(_loc4_ == 4 && _loc1_ == 0)
-         {
-            _loc1_ = _loc4_ = 5;
-         }
-         else if(_loc4_ == 5 && _loc1_ == 0)
-         {
-            _loc1_ = _loc4_ = 6;
-         }
-         else if(_loc4_ == 6 && _loc1_ == 0)
-         {
-            _loc1_ = _loc4_ = 7;
-         }
-         numPagebar = getNumMcTabBar(665,453,_loc4_);
+         numPagebar = getNumMcTabBar(665,453,20);
+         numPagebar.x = 155;
          numPagebar.tabbarIndex = 0;
-         if(_loc1_ > 0)
-         {
-            _loc2_ = numPagebar.getMcButtonByIndex(_loc4_ - 1);
-            _loc3_ = MaterialManager.getIns().getBitmap("min_lock");
-            _loc3_.smoothing = true;
-            _loc3_.width = _loc2_.buttonmc.width;
-            _loc3_.height = _loc2_.buttonmc.height;
-            _loc2_.buttonmc.addChild(_loc3_);
-            _loc2_.data.index = _loc1_;
-            numPagebar.removeBtnEvent(_loc4_ - 1);
-            _loc2_.newAddEventListener("event-over",onLock);
-            _loc2_.newAddEventListener("event-up",onLock);
-         }
-      }
-      
-      protected function onLock(param1:MoonEvent) : void
-      {
-         var warnBar:WarnBar;
-         var e:MoonEvent = param1;
-         var btn:McButton = e.currentTarget as McButton;
-         var openPrice:int = 300;
-         var totalNum:int = int(numPagebar.getButtons().length);
-         if(e.type == "event-over")
-         {
-            if(totalNum == 2)
-            {
-               TipsManager.getIns().showSimple(TipsManager.white(ItemVoManager.getIns().getTipsContentById(58)),btn.buttonmc);
-            }
-            else if(totalNum == 3)
-            {
-               TipsManager.getIns().showSimple(TipsManager.white(ItemVoManager.getIns().getTipsContentById(59)),btn.buttonmc);
-            }
-            else if(totalNum == 4)
-            {
-               TipsManager.getIns().showSimple(TipsManager.white(ItemVoManager.getIns().getTipsContentById(125)),btn.buttonmc);
-            }
-            else if(totalNum == 5)
-            {
-               TipsManager.getIns().showSimple(TipsManager.white(ItemVoManager.getIns().getTipsContentById(154)),btn.buttonmc);
-            }
-            else if(totalNum == 6)
-            {
-               TipsManager.getIns().showSimple(TipsManager.white(ItemVoManager.getIns().getTipsContentById(195)),btn.buttonmc);
-            }
-            else if(totalNum == 7)
-            {
-               TipsManager.getIns().showSimple(TipsManager.white(ItemVoManager.getIns().getTipsContentById(933)),btn.buttonmc);
-            }
-         }
-         else if(btn.data.index == 2)
-         {
-            if(playVo.p1.level < CommonConfig.packageLevel)
-            {
-               CreateComponent.createAutoWarnBar("",3,23);
-               return;
-            }
-            if(UserModelManager.getIns().getCurretPlayerInfo().spirit < openPrice)
-            {
-               CreateComponent.createAutoWarnBar("",3,37);
-               return;
-            }
-            warnBar = CreateComponent.createWarnBar("你确定花费" + openPrice + "灵魂开启背包第二页吗？");
-            warnBar.newAddEventListener("sure",(function():*
-            {
-               var onWarnBar:Function;
-               return onWarnBar = function():void
-               {
-                  backFunction({
-                     "way":1,
-                     "type":"scene.playerHandler.openBagCount",
-                     "num":btn.data.index
-                  });
-               };
-            })());
-         }
-         else if(btn.data.index == 3)
-         {
-            if(VipModelManager.getIns().vipVo.isThirdPage == 1)
-            {
-               backFunction({
-                  "way":1,
-                  "type":"scene.playerHandler.openBagCount",
-                  "num":btn.data.index
-               });
-            }
-            else
-            {
-               CreateComponent.createAutoWarnBar("VIP等级不足无法开启",3,57);
-            }
-         }
-         else if(btn.data.index == 4)
-         {
-            if(VipModelManager.getIns().vipVo.isFourPage == 1)
-            {
-               backFunction({
-                  "way":1,
-                  "type":"scene.playerHandler.openBagCount",
-                  "num":btn.data.index
-               });
-            }
-            else
-            {
-               CreateComponent.createAutoWarnBar("VIP等级不足无法开启",3,57);
-            }
-         }
-         else if(btn.data.index == 5)
-         {
-            if(VipModelManager.getIns().vipVo.isFivePage == 1)
-            {
-               backFunction({
-                  "way":1,
-                  "type":"scene.playerHandler.openBagCount",
-                  "num":btn.data.index
-               });
-            }
-            else
-            {
-               CreateComponent.createAutoWarnBar("VIP等级不足无法开启",3,57);
-            }
-         }
-         else if(btn.data.index == 6)
-         {
-            if(VipModelManager.getIns().vipVo.isSixPage == 1)
-            {
-               backFunction({
-                  "way":1,
-                  "type":"scene.playerHandler.openBagCount",
-                  "num":btn.data.index
-               });
-            }
-            else
-            {
-               CreateComponent.createAutoWarnBar("VIP等级不足无法开启",3,57);
-            }
-         }
-         else if(btn.data.index == 7)
-         {
-            if(VipModelManager.getIns().vipVo.isSevenPage == 1)
-            {
-               backFunction({
-                  "way":1,
-                  "type":"scene.playerHandler.openBagCount",
-                  "num":btn.data.index
-               });
-            }
-            else
-            {
-               CreateComponent.createAutoWarnBar("VIP等级不足无法开启",3,57);
-            }
-         }
       }
       
       override protected function onNumTabBarHandler(param1:MoonEvent) : void
@@ -880,6 +715,11 @@ package modules.backPack
       
       protected function onMouseHandler(param1:MoonEvent) : void
       {
+         if(suppressNextClick)
+         {
+            suppressNextClick = false;
+            return;
+         }
          clickPropBody = param1.currentTarget as PropBody;
          if(param1.type == "click")
          {
@@ -982,26 +822,8 @@ package modules.backPack
             };
             if(prop.equipmentVo)
             {
-               if(prop.itemVo.level >= CommonConfig.noSellEquRefine)
-               {
-                  Unify.alert(402);
-                  return;
-               }
-               if(prop.equipmentVo.secondTip == 1)
-               {
-                  warnBar = CreateComponent.createWarnBar("你确定卖出有收藏价值的装备吗？",103);
-                  warnBar.newAddEventListener("sure",(function():*
-                  {
-                     var onWarn:Function;
-                     return onWarn = function(param1:MoonEvent):void
-                     {
-                        backFunction(data);
-                     };
-                  })());
-                  return;
-               }
             }
-            if(prop.itemVo.inlayInfo.length > 0)
+            if(prop.itemVo.inlayInfo && prop.itemVo.inlayInfo.length > 0)
             {
                CreateComponent.createAutoWarnBar("",3,89);
                return;
@@ -1307,6 +1129,17 @@ package modules.backPack
       
       override public function destroy() : void
       {
+         this.removeEventListener(MouseEvent.MOUSE_DOWN,onBagMouseDown);
+         if(stage)
+         {
+            stage.removeEventListener(MouseEvent.MOUSE_UP,onBagMouseUp);
+            stage.removeEventListener(KeyboardEvent.KEY_DOWN,onBagKeyDown,true);
+         }
+         clearTimeout(holdTimer);
+         if(propMessage)
+         {
+            propMessage.alpha = 1;
+         }
          super.destroy();
          if(propMessage)
          {
@@ -1356,6 +1189,140 @@ package modules.backPack
          }
          atkPoints = null;
          mainContent = null;
+      }
+
+      private function onBagMouseDown(param1:MouseEvent) : void
+      {
+         var target:DisplayObject = param1.target as DisplayObject;
+         var body:PropBody = target as PropBody;
+         while(!body && target && target != this)
+         {
+            target = target.parent;
+            body = target as PropBody;
+         }
+         if(!body || body.parent != propMessage || !body.prop)
+         {
+            return;
+         }
+         clearTimeout(holdTimer);
+         holdBody = body;
+         movingItem = body.prop.itemVo;
+         holdTimer = setTimeout(beginRearranging,3000);
+         if(stage)
+         {
+            stage.addEventListener(MouseEvent.MOUSE_UP,onBagMouseUp);
+         }
+      }
+
+      private function beginRearranging() : void
+      {
+         if(!holdBody || !movingItem || !holdBody.prop)
+         {
+            return;
+         }
+         isRearranging = true;
+         suppressNextClick = true;
+         propMessage.alpha = 0.38;
+         if(stage)
+         {
+            stage.addEventListener(KeyboardEvent.KEY_DOWN,onBagKeyDown,true);
+            stage.addEventListener(MouseEvent.MOUSE_MOVE,onBagMouseMove);
+         }
+         dragGhost = new Prop(movingItem.id);
+         dragGhost.itemVo = movingItem;
+         dragGhost.alpha = 0.85;
+         this.addChild(dragGhost);
+         onBagMouseMove(null);
+      }
+
+      private function onBagKeyDown(param1:KeyboardEvent) : void
+      {
+         if(!isRearranging || !numPagebar)
+         {
+            return;
+         }
+         if(param1.keyCode == Keyboard.A && numPagebar.tabbarIndex > 0)
+         {
+            param1.preventDefault();
+            param1.stopImmediatePropagation();
+            numPagebar.tabbarIndex--;
+         }
+         else if(param1.keyCode == Keyboard.D && numPagebar.tabbarIndex < 19)
+         {
+            param1.preventDefault();
+            param1.stopImmediatePropagation();
+            numPagebar.tabbarIndex++;
+         }
+      }
+
+      private function onBagMouseMove(param1:MouseEvent) : void
+      {
+         if(!isRearranging || !dragGhost || !stage)
+         {
+            return;
+         }
+         var point:Point = this.globalToLocal(new Point(stage.mouseX,stage.mouseY));
+         dragGhost.x = point.x - (dragGhost.width >> 1);
+         dragGhost.y = point.y - (dragGhost.height >> 1);
+      }
+
+      private function onBagMouseUp(param1:MouseEvent) : void
+      {
+         clearTimeout(holdTimer);
+         if(isRearranging && movingItem && itemVos)
+         {
+            var targetPos:int = -1;
+            var i:int = 0;
+            while(i < propMessage.propBodys.length)
+            {
+               if(propMessage.propBodys[i].hitTestPoint(param1.stageX,param1.stageY,true))
+               {
+                  targetPos = i;
+                  break;
+               }
+               i++;
+            }
+            if(targetPos >= 0)
+            {
+               var oldIndex:int = itemVos.indexOf(movingItem);
+               var newIndex:int = Math.min(numPagebar.tabbarIndex * onePageNum + targetPos,itemVos.length - 1);
+               if(oldIndex >= 0)
+               {
+                  itemVos.splice(oldIndex,1);
+                  newIndex = Math.max(0,Math.min(newIndex,itemVos.length));
+                  itemVos.splice(newIndex,0,movingItem);
+                  i = 0;
+                  while(i < itemVos.length)
+                  {
+                     itemVos[i].bagOrder = i;
+                     i++;
+                  }
+                  LocalHold.saveDataAll();
+               }
+            }
+         }
+         if(propMessage)
+         {
+            propMessage.alpha = 1;
+            if(isRearranging)
+            {
+               onNumTabBarHandler(null);
+            }
+         }
+         if(stage)
+         {
+            stage.removeEventListener(KeyboardEvent.KEY_DOWN,onBagKeyDown,true);
+            stage.removeEventListener(MouseEvent.MOUSE_MOVE,onBagMouseMove);
+            stage.removeEventListener(MouseEvent.MOUSE_UP,onBagMouseUp);
+         }
+         if(dragGhost)
+         {
+            dragGhost.removeFromParent(true);
+            dragGhost = null;
+         }
+         holdBody = null;
+         movingItem = null;
+         isRearranging = false;
       }
    }
 }

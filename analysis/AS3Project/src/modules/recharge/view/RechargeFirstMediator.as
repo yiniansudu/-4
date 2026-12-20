@@ -37,7 +37,10 @@ package modules.recharge.view
                facade.sendNotification(Const.CLOSE_MODULE);
                break;
             case "btn_cz":
-               CreateComponent.createAutoWarnBar("~此处单机版无需充值");
+               UserModelManager.getIns().getCurretPlayerInfo().pointTicket += 100000;
+               facade.sendNotification(Const.NF_UPDATE_POINT_TICKET,100000);
+               LocalHold.saveDataAll();
+               CreateComponent.createAutoWarnBar("已获得100000点券并保存");
                break;
             case "btn_lqjl":
                _loc3_ = new RequestVO("scene.vipHandler.getOneActivityReward",{"type":6},backFunction);

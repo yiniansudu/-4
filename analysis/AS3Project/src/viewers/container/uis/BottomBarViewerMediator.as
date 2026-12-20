@@ -124,6 +124,7 @@ package viewers.container.uis
             if(_loc2_.moduleName == "BackPackMediator" && _loc4_ == 67)
             {
                _loc2_.removeMySelf();
+               return;
             }
             else if(_loc2_.moduleName == "SkillMediator" && _loc4_ == 86)
             {

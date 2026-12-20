@@ -86,6 +86,8 @@ package models.vo.players
       public var featherInfo:Array = [];
       
       public var pos:int;
+
+      public var bagOrder:int = -1;
       
       public var soulBeads:Object;
       
@@ -138,6 +140,10 @@ package models.vo.players
       override public function buildFromObject(param1:Object) : void
       {
          super.buildFromObject(param1);
+         if(param1.hasOwnProperty("bagOrder"))
+         {
+            this.bagOrder = int(param1.bagOrder);
+         }
          this.orgData = param1;
          if(param1.hpMax)
          {

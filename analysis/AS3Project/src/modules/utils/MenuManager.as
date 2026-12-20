@@ -364,10 +364,7 @@ class BackpackMenu extends BasicMenu
             {
                _loc6_.push(1,5);
             }
-            if(prop.fashionVo && prop.fashionVo.isSell == 1 && prop.itemVo.time != -1)
-            {
-               _loc6_.push(2);
-            }
+            _loc6_.push(2);
          }
          else if(itemType == "item")
          {
@@ -399,11 +396,15 @@ class BackpackMenu extends BasicMenu
          }
          else if(itemType == "amulet")
          {
-            _loc6_.push(1,6);
+            _loc6_.push(1,6,2);
          }
          else if(itemType == "soul")
          {
-            _loc6_.push(1);
+            _loc6_.push(1,2);
+         }
+         if(_loc6_.indexOf(2) < 0)
+         {
+            _loc6_.push(2);
          }
       }
       else if(local == "horsefeed")
@@ -458,10 +459,6 @@ class BackpackMenu extends BasicMenu
             if(prop.propVo.isUse == 0)
             {
                buttons[0].buttonIsEnabled(false);
-            }
-            if(prop.propVo.isSell == 0 && buttons.length > 1)
-            {
-               buttons[1].buttonIsEnabled(false);
             }
          }
          if(itemType == "equipment" && type == 1)

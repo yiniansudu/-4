@@ -2,7 +2,6 @@ package modules.vip
 {
    import flash.display.SimpleButton;
    import flash.events.Event;
-   import models.managers.PlatformManager;
    import models.managers.VipModelManager;
    import models.vo.RequestVO;
    import modules.MediatorBasic;
@@ -50,7 +49,7 @@ package modules.vip
                removeMySelf();
                break;
             case "btn_cz":
-               PlatformManager.getIns().goTopUp();
+               facade.sendNotification("CMD_CREATE_RECHARGE",1);
          }
       }
       

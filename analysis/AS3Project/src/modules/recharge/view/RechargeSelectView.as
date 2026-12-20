@@ -1,6 +1,5 @@
 package modules.recharge.view
 {
-   import models.managers.RecordNewManager;
    import models.vo.module.ItemVoManager;
    import models.vo.module.RechargeAddVo;
    import models.vo.players.ItemVo;
@@ -18,7 +17,7 @@ package modules.recharge.view
       protected var btnmcs:Array = [];
       
       public var currId:int = -1;
-      
+
       public function RechargeSelectView()
       {
          super();
@@ -63,6 +62,7 @@ package modules.recharge.view
          var _loc3_:ItemVo = null;
          var _loc2_:McButton = null;
          currId = Number(param1.id);
+         this.hide("btn_qblq");
          this.getMc("title").gotoAndStop(currId);
          var _loc7_:Vector.<RechargeAddVo> = ItemVoManager.getIns().rechargeAddVos;
          var _loc4_:Vector.<RechargeAddVo> = new Vector.<RechargeAddVo>();
@@ -98,38 +98,6 @@ package modules.recharge.view
             }
          }
          addPropBodyEvent(propMessage);
-         this.show("btn_qblq");
-         this.setData();
-      }
-      
-      public function setData() : void
-      {
-         var _loc1_:int = 0;
-         var _loc5_:int = 0;
-         var _loc2_:McButton = null;
-         var _loc4_:Object = RecordNewManager.getIns().rechargeAdd.giftList || {};
-         var _loc3_:Array = _loc4_[currId] || [];
-         if(_loc3_.length > 0)
-         {
-            _loc1_ = 0;
-            _loc5_ = 0;
-            while(_loc5_ < btnmcs.length)
-            {
-               _loc2_ = btnmcs[_loc5_];
-               if(_loc3_.indexOf(_loc5_) >= 0)
-               {
-                  _loc2_.removeEvent();
-                  _loc2_.buttonIsEnabled(false);
-                  _loc2_.buttonmc.gotoAndStop(4);
-                  _loc1_++;
-               }
-               _loc5_++;
-            }
-            if(_loc1_ === btnmcs.length)
-            {
-               this.hide("btn_qblq");
-            }
-         }
       }
    }
 }
