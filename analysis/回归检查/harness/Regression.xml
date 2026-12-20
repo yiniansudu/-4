@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<application xmlns="http://ns.adobe.com/air/application/30.0">
+  <id>local.codex.ZaomengRegression</id>
+  <versionNumber>1.0.0</versionNumber>
+  <filename>造梦西游4独立开发版</filename>
+  <initialWindow>
+    <title>造梦西游4 · 探索版</title>
+    <content>test-data/Regression.swf</content>
+    <width>940</width>
+    <height>590</height>
+    <visible>false</visible>
+    <maximizable>false</maximizable>
+    <resizable>false</resizable>
+    <renderMode>auto</renderMode>
+  </initialWindow>
+</application>

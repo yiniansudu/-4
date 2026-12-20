@@ -1,0 +1,592 @@
+package
+{
+   import com.dusk.AUtils.fileHandler;
+   import flash.desktop.NativeApplication;
+   import flash.display.*;
+   import flash.events.*;
+   import flash.filesystem.*;
+   import flash.geom.*;
+   import flash.media.SoundMixer;
+   import flash.media.SoundTransform;
+   import flash.net.URLRequest;
+   import flash.system.*; import flash.text.TextField;
+   import flash.utils.*;
+   
+   [SWF(width="940",height="590",backgroundColor="#000000",frameRate="30")]
+   public class DevLauncher extends Sprite
+   {
+      
+      private var loader:Loader = new Loader();
+      
+      private var run:File;
+      
+      private var errors:int = 0;
+      
+      private var game:MovieClip;
+      
+      private var script:Array;
+      
+      private var test:Boolean;
+      
+      private var start:int;
+      
+      private var domain:ApplicationDomain = new ApplicationDomain(ApplicationDomain.currentDomain);
+      
+      private var ready:int = -1;
+      
+      private var earlySave:Boolean = false;
+      private var frames:Array = [];
+      private var lastFrame:int;
+      private function recordClick(e:MouseEvent):void {
+         fileHandler.note("physical-click " + e.stageX + " " + e.stageY);
+         var itemBag:Object = find(stage,"modules.backPack::BackPackModule");
+         if(itemBag) setTimeout(function():void { recordBag(itemBag); },45);
+      }
+
+      private function recordBag(bag:Object,label:String = null):void {
+         var positions:Object = {};
+         for each(var n:String in ["btn_dj","btn_zb","btn_close"]) {
+            var b:DisplayObject = find(bag as DisplayObject,n);
+            if(b) {
+               var r:Rectangle = b.getBounds(stage);
+               positions[n] = [r.x + r.width / 2,r.y + r.height / 2];
+            }
+         }
+         var slots:Array = [];
+         collectSlots(bag as DisplayObject,slots);
+         var bar:Object = find(bag as DisplayObject,"org.moon.sun::McNextPrevNumBar");
+         var grid:DisplayObject = find(bag as DisplayObject,"modules.utils.prop::PropMessage");
+         dump(label ? "obs-" + label + ".json" : "bag-live.json",
+             JSON.stringify({tab:bag.tabbarIndex,buttons:positions,slots:slots,
+             page:bar ? bar.getCurrentPaget() : 0,alpha:grid ? grid.alpha : null,
+             drag:find(stage,"bag_drag_ghost") != null,menu:find(stage,"::BackpackMenu") != null}));
+      }
+
+      private function collectSlots(node:DisplayObject,list:Array):void {
+         if(getQualifiedClassName(node)=="modules.utils.prop::PropBody" && Object(node).prop && node.parent.x >= 500) {
+            var r:Rectangle=node.getBounds(stage);
+            list.push([r.x+r.width/2,r.y+r.height/2,Object(node).prop.ID]);
+         }
+         var dc:DisplayObjectContainer = node as DisplayObjectContainer;
+         if(dc) for(var j:int=0;j<dc.numChildren;j++) collectSlots(dc.getChildAt(j),list);
+      }
+
+      private function frame(e:Event):void {
+         var now:int = getTimer();
+         if(lastFrame && frames.length < 3600) frames.push([now,now-lastFrame]);
+         lastFrame=now;
+      }
+      
+      public function DevLauncher()
+      {
+         super();
+         NativeApplication.nativeApplication.addEventListener(InvokeEvent.INVOKE,this.invoke);
+      }
+      
+      private function invoke(param1:InvokeEvent) : void
+      {
+         if(this.run)
+         {
+            return;
+         }
+         var _loc3_:Array = param1.arguments;
+         if(!_loc3_[2] || !/^new-[0-9a-f]{12}$/.test(_loc3_[2]))
+         {
+            throw new Error("Regression requires a disposable profile");
+         }
+         fileHandler.start(_loc3_[0],_loc3_[2]);
+         this.run = new File(File.applicationDirectory.nativePath).resolvePath("sessions/" + _loc3_[0]);
+         if(!/^game-[a-f0-9]{16}\.swf$/.test(_loc3_[1]))
+         {
+            throw new Error("game name");
+         }
+         this.test = _loc3_[2] != "play";
+         stage.nativeWindow.width += 940 - stage.stageWidth;
+         stage.nativeWindow.height += 590 - stage.stageHeight;
+         if(this.test)
+         {
+            this.script = JSON.parse(_loc3_[3]) as Array;
+            if(!(this.script.length && this.script[0][1] == "audible"))
+               SoundMixer.soundTransform = new SoundTransform(0);
+            stage.nativeWindow.visible = true;
+            stage.nativeWindow.activate();
+            stage.nativeWindow.addEventListener(Event.CLOSING,this.finish);
+
+            this.start = getTimer(); stage.addEventListener(Event.ENTER_FRAME,frame);
+            stage.addEventListener(MouseEvent.CLICK, recordClick,true);
+            setInterval(this.tick,100);
+         }
+         else
+         {
+            stage.nativeWindow.visible = true;
+            stage.nativeWindow.activate();
+            stage.nativeWindow.addEventListener(Event.CLOSING,this.finish);
+         }
+         loaderInfo.uncaughtErrorEvents.addEventListener("uncaughtError",this.failure);
+         this.loader.contentLoaderInfo.uncaughtErrorEvents.addEventListener("uncaughtError",this.failure);
+         this.loader.contentLoaderInfo.addEventListener("complete",this.loaded);
+         this.loader.contentLoaderInfo.addEventListener("ioError",this.io);
+         this.loader.contentLoaderInfo.addEventListener("securityError",this.io);
+         fileHandler.note("AIR " + NativeApplication.nativeApplication.runtimeVersion + " " + stage.stageWidth + "x" + stage.stageHeight);
+         this.loader.load(new URLRequest(File.applicationDirectory.resolvePath(_loc3_[1]).url),new LoaderContext(false,this.domain));
+      }
+      
+      private function io(param1:Event) : void
+      {
+         ++this.errors;
+         fileHandler.note(String(param1));
+      }
+      
+      private function failure(param1:UncaughtErrorEvent) : void
+      {
+         var _loc3_:Object = null;
+         var _loc4_:Array = null;
+         param1.preventDefault();
+         ++this.errors;
+         var _loc2_:Error = param1.error as Error;
+         if(this.errors <= 10)
+         {
+            fileHandler.note("ERROR " + param1.error + " " + (_loc2_ ? _loc2_.getStackTrace() : ""));
+         }
+         if(Boolean(_loc2_ && _loc2_.errorID == 1010) && Boolean(this.test) && this.domain.hasDefinition("LocalServerMethod"))
+         {
+            _loc3_ = this.domain.getDefinition("LocalServerMethod")["curSave"];
+            _loc4_ = this.domain.getDefinition("LocalHold")["saveInfo"];
+            fileHandler.note("save diagnostic active=" + _loc4_[0].active + " linked=" + (_loc3_ === _loc4_[0].data) + " currentBuffs=" + (_loc3_ && _loc3_.buffs is Array) + " firstSlotBuffs=" + (_loc4_[0].data && _loc4_[0].data.buffs is Array));
+            if(Boolean(this.errors == 1 && _loc3_ && _loc3_.buffs === undefined) && Boolean(_loc4_[0].active == 1) && _loc4_[0].data.buffs is Array)
+            {
+               this.earlySave = true;
+            }
+         }
+      }
+      
+      private function loaded(param1:Event) : void
+      {
+         this.game = this.loader.content as MovieClip;
+         fileHandler.note("loaded " + getQualifiedClassName(this.game));
+         stage.addChild(this.game);
+         this.game.play();
+         fileHandler.note("on stage");
+      }
+      
+      private function finish(param1:Event = null) : void
+      {
+         var _loc2_:Array = [];
+         if(this.domain.hasDefinition("devlocal.OnlyLocal"))
+         {
+            _loc2_ = this.domain.getDefinition("devlocal.OnlyLocal")["denied"];
+         }
+         var _loc3_:Object = {
+            "entry":getQualifiedClassName(this.game),
+            "errors":this.errors,
+            "configs":fileHandler.configs,
+            "writes":fileHandler.writes,
+            "denied":fileHandler.denied,
+            "blocked":_loc2_.length,
+            "requests":_loc2_.slice(0,8)
+         };
+         fileHandler.note("finish " + JSON.stringify(_loc3_));
+         this.dump("result.json",JSON.stringify(_loc3_)); this.dump("frames.json",JSON.stringify(frames));
+         if(this.test)
+         {
+            NativeApplication.nativeApplication.exit(this.errors ? 2 : 0);
+         }
+      }
+      
+      private function dump(param1:String, param2:*) : void
+      {
+         var name:String = param1;
+         var value:* = param2;
+         var f:FileStream = new FileStream();
+         f.open(this.run.resolvePath(name),FileMode.WRITE);
+         try
+         {
+            if(value is ByteArray)
+            {
+               f.writeBytes(value);
+            }
+            else
+            {
+               f.writeUTFBytes(value);
+            }
+         }
+         finally
+         {
+            f.close();
+         }
+      }
+      
+      private function tree(param1:DisplayObject, param2:int = 0) : String
+      {
+         var _loc5_:Rectangle = null;
+         var _loc6_:int = 0;
+         if(!param1 || !param1.visible || param1.alpha == 0 || param2 > 18)
+         {
+            return "";
+         }
+         var _loc3_:String = "";
+         if(!(param1 is Bitmap || param1 is Shape))
+         {
+            _loc5_ = param1.getBounds(stage);
+            _loc3_ = new Array(param2 + 1).join(" ") + getQualifiedClassName(param1) + " " + param1.name + " " + [int(_loc5_.x),int(_loc5_.y),int(_loc5_.width),int(_loc5_.height)].join(",") + (param1 is TextField ? " text=" + TextField(param1).text : "") + "\n";
+         }
+         var _loc4_:DisplayObjectContainer = param1 as DisplayObjectContainer;
+         if(_loc4_)
+         {
+            _loc6_ = 0;
+            while(_loc6_ < _loc4_.numChildren)
+            {
+               _loc3_ += this.tree(_loc4_.getChildAt(_loc6_),param2 + 1);
+               _loc6_++;
+            }
+         }
+         return _loc3_;
+      }
+      
+      private function find(param1:DisplayObject, param2:String, param3:String = "") : DisplayObject
+      {
+         var _loc5_:int = 0;
+         var _loc6_:DisplayObject = null;
+         if(!param1 || !param1.visible || param1.alpha == 0)
+         {
+            return null;
+         }
+         if((param1.name == param2 || getQualifiedClassName(param1) == param2) && (!param3 || param1.parent.name == param3 || getQualifiedClassName(param1.parent) == param3))
+         {
+            return param1;
+         }
+         var _loc4_:DisplayObjectContainer = param1 as DisplayObjectContainer;
+         if(_loc4_)
+         {
+            _loc5_ = 0;
+            while(_loc5_ < _loc4_.numChildren)
+            {
+               _loc6_ = this.find(_loc4_.getChildAt(_loc5_),param2,param3);
+               if(_loc6_)
+               {
+                  return _loc6_;
+               }
+               _loc5_++;
+            }
+         }
+         return null;
+      }
+      
+      private function walk(node:DisplayObject, name:String, result:Array):void
+      {
+         if(!node || !node.visible || node.alpha == 0) return;
+         if(node.name == name || getQualifiedClassName(node) == name) result.push(node);
+         var d:DisplayObjectContainer = node as DisplayObjectContainer;
+         if(d) for(var i:int=0;i<d.numChildren;i++) walk(d.getChildAt(i),name,result);
+      }
+
+      private function findBagSlot(node:DisplayObject,id:int):Object
+      {
+         if(!node) return null;
+         if(getQualifiedClassName(node)=="modules.utils.prop::PropBody" && Object(node).prop && Object(node).prop.ID == id) return node;
+         var group:DisplayObjectContainer=node as DisplayObjectContainer;
+         if(group) for(var i:int=0;i<group.numChildren;i++) {
+            var slot:Object=findBagSlot(group.getChildAt(i),id);
+            if(slot) return slot;
+         }
+         return null;
+      }
+
+      private function collectText(node:DisplayObject):String
+      {
+         if(node is TextField) return TextField(node).text + "\n";
+         var group:DisplayObjectContainer=node as DisplayObjectContainer, result:String="";
+         if(group) for(var i:int=0;i<group.numChildren;i++) result+=collectText(group.getChildAt(i));
+         return result;
+      }
+
+      private function tick() : void
+      {
+         var a:Array = null;
+         var target:DisplayObject = null;
+         var b:BitmapData = null;
+         if(Boolean(this.ready < 0 && this.domain.hasDefinition("models.GameData")) && Boolean(this.domain.getDefinition("models.GameData")["isLogin"]) && Boolean(this.game))
+         {
+            this.ready = getTimer();
+            fileHandler.note("login ready");
+         }
+         if(!this.script.length)
+         {
+            return;
+         }
+         if(this.ready < 0 && getTimer() - this.start < 18000 && !this.errors)
+         {
+            return;
+         }
+         if(getTimer() - (this.ready < 0 ? this.start : this.ready) < this.script[0][0])
+         {
+            return;
+         }
+         a = this.script.shift();
+         if(a[1] == "exit")
+         {
+            this.finish();
+            return;
+         }
+         if(Boolean(this.errors) && Boolean(!(this.earlySave && this.errors == 1)) && a[1] != "shot" && a[1] != "state" && a[1] != "consume")
+         {
+            return;
+         }
+         if(a[1] == "mark") {
+            fileHandler.note("mark " + a[2]);
+         }
+         if(a[1] == "writes") {
+            dump("obs-" + a[2] + ".json",JSON.stringify(fileHandler.writes));
+         }
+         if(a[1] == "exists") {
+            dump("obs-" + a[2] + ".json",JSON.stringify(Boolean(find(stage,a[3]))));
+         }
+         if(a[1] == "textsof") {
+            var textRoot:DisplayObject = find(stage,a[3]);
+            dump("obs-" + a[2] + ".json",JSON.stringify(textRoot ? collectText(textRoot) : null));
+         }
+         if(a[1] == "notify") {
+            domain.getDefinition("modules.ApplicationFacade")["getInstance"]().sendNotification(a[2],a.length > 3 ? a[3] : null);
+         }
+         if(a[1] == "taskframes") {
+            var taskRoot:DisplayObject = find(stage,"modules.task::TaskModule");
+            var currentFrames:Array = [];
+            for each(var tabName:String in ["btn_0","btn_1","btn_2"]) {
+               var mc:MovieClip = find(taskRoot,tabName) as MovieClip;
+               currentFrames.push(mc ? mc.currentFrame : null);
+            }
+            dump("obs-" + a[2] + ".json",JSON.stringify(currentFrames));
+         }
+         if(a[1] == "wallet") {
+            var user:Object = domain.getDefinition("models.managers.UserModelManager")["getIns"]();
+            var current:Object = user.getCurretPlayerInfo();
+            fileHandler.note("wallet " + a[2] + " " + current.pointTicket);
+         }
+         if(a[1] == "bagpage") {
+            var bag:DisplayObject = find(stage,"modules.backPack::BackPackModule");
+            var bar:Object = find(bag,"org.moon.sun::McNextPrevNumBar");
+            fileHandler.note("bagpage " + a[2] + " " + (bar ? bar.getCurrentPaget() : 0));
+         }
+         if(a[1] == "click" || a[1] == "inside")
+         {
+            target = a[1] == "inside" ? this.find(this.find(stage,a[3]),a[2]) : this.find(stage,a[2],a[3] || "");
+            if(!target)
+            {
+               fileHandler.note("not found " + a[2]);
+               return;
+            }
+            fileHandler.note("click " + target.name + " " + getQualifiedClassName(target));
+            target.dispatchEvent(new MouseEvent("mouseDown",true,false,1,1));
+            target.dispatchEvent(new MouseEvent("mouseUp",true,false,1,1));
+            target.dispatchEvent(new MouseEvent("click",true,false,1,1));
+         }
+         if(a[1] == "text") {
+            target = find(stage,"flash.text::TextField",a[2]);
+            if(target is TextField) {
+               TextField(target).text = a[3];
+               target.dispatchEvent(new Event(Event.CHANGE,true));
+            } else fileHandler.note("text field not found " + a[2]);
+         }
+         if(a[1] == "probe") {
+            var module:DisplayObject = find(stage,"modules.mall::MallModule");
+            var list:Array = [];
+            if(module) {
+               var root:DisplayObjectContainer = module as DisplayObjectContainer;
+               for(var ri:int=0;ri<root.numChildren;ri++) {
+                  var v:Object=root.getChildAt(ri);
+                  if("getBuyItems" in v) {
+                     var names:Array = [];
+                     for each(var bItem:Object in v.getBuyItems()) if(bItem.visible && bItem.mallVo) names.push({id:bItem.mallVo.id,itemId:bItem.mallVo.itemId,name:bItem.mallVo.name});
+                     list.push({view:getQualifiedClassName(v),goods:names});
+                  }
+               }
+            }
+            dump("probe-" + a[2] + ".json",JSON.stringify(list));
+         }
+         if(a[1] == "profile") {
+            var model:Object = domain.getDefinition("modules.mall.model.MallModelManager")["getIns"]();
+            var started:int=getTimer();
+            if(a[2]=="visible") {
+               var shop:DisplayObject = find(stage,"modules.mall::MallModule");
+               fileHandler.note("profile visible " + Boolean(shop) + " " + getQualifiedClassName(find(stage,"modules.activity.view::ActivityCopyView")));
+            } else {
+               if(a[2]=="build") domain.getDefinition("models.proxys.ItemProxy")["buidAllMallVo"]();
+               else model.updateMallVo();
+               fileHandler.note("profile " + a[2] + " " + (getTimer()-started) + " ms catalog=" + model.mallVos.length);
+            }
+         }
+         if(a[1] == "fixture") {
+            var itemManager:Object = domain.getDefinition("models.vo.module.ItemVoManager")["getIns"]();
+            var prop:Object = itemManager.getPropVoById(199000012);
+            if(!prop || !prop.rewardId) throw new Error("Missing fixture source");
+            if(itemManager.getRewardById(2147483647)) throw new Error("Fixture reward ID already exists");
+            prop.rewardId += ";2147483647";
+            fileHandler.note("fixture added missing reward branch to item 199000012");
+         }
+         if(a[1] == "giftlist") {
+            var mall:Object = domain.getDefinition("modules.mall.model.MallModelManager")["getIns"]();
+            var old:Array = [];
+            for each(var gift:Object in mall.giftBagVos) old.push({id:gift.id,itemId:gift.itemId,name:gift.name});
+            var filtered:Array = [];
+            if("getFilteredGiftBags" in mall) {
+               for each(var kept:Object in mall.getFilteredGiftBags()) filtered.push({id:kept.id,itemId:kept.itemId,name:kept.name});
+            }
+            dump("gifts.json",JSON.stringify({raw:old,kept:filtered}));
+         }
+         if(a[1] == "card") {
+            var activity:DisplayObjectContainer = find(stage,"modules.activity::ActivityModule") as DisplayObjectContainer;
+            var pnt:Point = new Point(a[2],a[3]);
+            var under:Array = activity ? activity.getObjectsUnderPoint(pnt) : [];
+            for each(var ele:DisplayObject in under) {
+               var anc:DisplayObject=ele;
+               while(anc && getQualifiedClassName(anc)!="IconBtn" && getQualifiedClassName(anc)!="::IconBtn") anc=anc.parent;
+               if(anc) {
+                  var icon:DisplayObject=DisplayObjectContainer(anc).getChildAt(0);
+                  var lp:Point = icon.globalToLocal(pnt);
+                  fileHandler.note("card " + getQualifiedClassName(icon) + " " + pnt);
+                  icon.dispatchEvent(new MouseEvent("mouseDown",true,false,lp.x,lp.y,null,false,false,false,true));
+                  icon.dispatchEvent(new MouseEvent("mouseUp",true,false,lp.x,lp.y));
+                  icon.dispatchEvent(new MouseEvent("click",true,false,lp.x,lp.y));
+                  break;
+               }
+            }
+         }
+         if(a[1] == "activities")
+         {
+            var manager:Object = this.domain.getDefinition("modules.activity.model.ActivityModelManager")["getIns"]();
+            var records:Array = [];
+            for each(var record:Object in manager.getActivityVos())
+            {
+               records.push({id:record.id,name:record.name,type:record.type,icon:record.icon,children:record.childId});
+            }
+            this.dump("activities.json",JSON.stringify(records));
+         }
+         if(a[1] == "mouse")
+         {
+            var p:Point = new Point(a[3],a[4]);
+            var hits:Array = stage.getObjectsUnderPoint(p);
+            target = stage;
+            var item:Object = null;
+            for(var i:int = hits.length-1;i >= 0;i--)
+            {
+               var candidate:DisplayObject = hits[i] as DisplayObject;
+               while(candidate != null)
+               {
+                  if(getQualifiedClassName(candidate) == "modules.utils.prop::PropBody")
+                  {
+                     target = candidate;
+                     i = -1;
+                     item = Object(target).prop ? Object(target).prop.itemVo : null;
+                     break;
+                  }
+                  candidate = candidate.parent;
+               }
+            }
+            var local:Point = target.globalToLocal(p);
+            fileHandler.note("mouse " + a[2] + " " + a[3] + "," + a[4] + " " + getQualifiedClassName(target) + " item=" + (item ? item.id : 0));
+            target.dispatchEvent(new MouseEvent(a[2],true,false,local.x,local.y,null,false,false,false,a[2] != "mouseUp"));
+         }
+         if(a[1] == "key")
+         {
+            fileHandler.note(a.join(" "));
+            (stage.focus || this.game).dispatchEvent(new KeyboardEvent(a[2],true,true,0,a[3]));
+         }
+         if(a[1] == "bag-probe") {
+            var live:Object = find(stage,"modules.backPack::BackPackModule");
+            if(live) recordBag(live,a[2]);
+         }
+         if(a[1] == "bag-tab") {
+            var openedBag:Object = find(stage,"modules.backPack::BackPackModule");
+            target = find(openedBag as DisplayObject,a[2]);
+            if(!openedBag || !target) throw new Error("Backpack tab unavailable: " + a[2]);
+            target.dispatchEvent(new MouseEvent("rollOver"));
+            target.dispatchEvent(new MouseEvent("mouseDown",true,false,1,1));
+            target.dispatchEvent(new MouseEvent("mouseUp",true,false,1,1));
+            target.dispatchEvent(new MouseEvent("click",true,false,1,1));
+            fileHandler.note("bag-tab " + openedBag.tabbarIndex);
+         }
+         if(a[1] == "bag-menu") {
+            var propBodies:Array = [];
+            var bagDisplay:DisplayObject = find(stage,"modules.backPack::BackPackModule");
+            var slot:Object = findBagSlot(bagDisplay,int(a[2]));
+            if(!slot) throw new Error("Item not on active backpack page: " + a[2]);
+            slot.newDispatchEvent("click");
+            var liveMenu:DisplayObjectContainer = find(stage,"::BackpackMenu") as DisplayObjectContainer;
+            target = liveMenu ? liveMenu.getChildByName("13") : null;
+            dump("menu-" + a[2] + ".json",JSON.stringify({available:Boolean(target)}));
+            if(a[3] && target) Object(target).newDispatchEvent("event-up");
+         }
+         if(a[1] == "batch-text") {
+            var activeBatch:DisplayObject = find(stage,"modules.batch::BatchModule");
+            if(!activeBatch) throw new Error("Batch panel unavailable");
+            dump("batch-" + a[2] + ".txt", collectText(activeBatch));
+         }
+         if(a[1] == "consume") {
+            var bagView:Object = find(stage,"modules.backPack::BackPackModule");
+            if(!bagView || !bagView.backFunction) throw new Error("Backpack not loaded");
+            var itemConfig:Object = domain.getDefinition("models.vo.module.ItemVoManager")["getIns"]().getPropVoById(a[2]);
+            bagView.backFunction({way:1,type:"scene.playerHandler.useItem1",itemId:a[2],propType:itemConfig.propType});
+         }
+         if(a[1] == "state") {
+            var manager:Object = domain.getDefinition("models.managers.UserModelManager")["getIns"]();
+            var player:Object = manager.getCurretPlayerInfo();
+            var save:Object = domain.getDefinition("LocalServerMethod")["curSave"];
+            var ids:Array = a[3] as Array;
+            var counts:Array = [];
+            for each(var targetId:int in ids) {
+               var displayed:Object = player.itemsBag.hasItemById(targetId);
+               var stored:int = 0;
+               for each(var inv:Object in save.itemsBag.items) {
+                  if(inv.id == targetId) stored += int(inv.count);
+               }
+               counts.push([targetId, displayed ? displayed.count : 0, stored]);
+            }
+            var town:DisplayObject = find(stage,"viewers.container::TownMap");
+            var progress:MovieClip = find(stage,"preload") as MovieClip;
+            dump("state-" + a[2] + ".json",JSON.stringify({
+               town:town ? town.name : null, progress:progress ? progress.currentFrame : null,
+               spirit:player.spirit, gem:player.pointTicket, counts:counts, body:save.body,
+               wing:save.wingList, diskExp:save.p1.experience, level:save.p1.level, diskSpirit:save.spirit, errors:errors}));
+         }
+         if(a[1] == "limit") {
+            var m:Object = domain.getDefinition("modules.mall.model.MallModelManager")["getIns"]();
+            var item:Object = m.getMallVoById(a[2]);
+            item.purchaseMaxNum = 1;
+            item.shelfTime = "2000-01-01 00:00:00";
+            item.underTime = "2000-01-02 00:00:00";
+            var u:Object = domain.getDefinition("models.managers.UserModelManager")["getIns"]();
+            u.getCurretPlayerInfo().specialItemBuyNum = [{goodsId:a[2],num:1}];
+         }
+         if(a[1] == "nth") {
+            var parent:DisplayObject = find(stage,a[2]);
+            var found:Array = []; walk(parent,a[3],found);
+            target = found[a[4]];
+            if(!target || ("mouseEnabled" in target && !Object(target).mouseEnabled)) {
+               fileHandler.note("test target unavailable " + a); return;
+            }
+            fileHandler.note("nth " + a + " " + target.name);
+            target.dispatchEvent(new MouseEvent("rollOver"));
+            target.dispatchEvent(new MouseEvent("mouseDown",true,false,1,1));
+            target.dispatchEvent(new MouseEvent("mouseUp",true,false,1,1));
+            target.dispatchEvent(new MouseEvent("click",true,false,1,1));
+         }
+         if(a[1] == "shot")
+         {
+            b = new BitmapData(940,590,false,0);
+            b.draw(stage);
+            this.dump(a[0] + ".png",b.encode(b.rect,new PNGEncoderOptions()));
+            b.dispose();
+            try
+            {
+               this.dump(a[0] + ".txt",this.tree(stage));
+            }
+            catch(ex:Error)
+            {
+               fileHandler.note("tree failed " + a[0] + " " + ex);
+            }
+            fileHandler.note("shot " + a[0]);
+         }
+      }
+   }
+}
+
