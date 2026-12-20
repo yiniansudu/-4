@@ -6,8 +6,8 @@ using System.Text;
 
 internal static class StartGame
 {
-    private const string StableGameFile = "game-0d44074efedebbcb.swf";
-    private const string ExplorerGameFile = "game-12e0639a345d4b83.swf";
+    private const string StableGameFile = "game-4de0810042633d6f.swf";
+    private const string ExplorerGameFile = "game-4de0810042633d6f.swf";
     private const string RuntimeRoot = @"D:\Codex\Tools\AIR-Runtime-30.0.0.107";
 
     [STAThread]
@@ -19,7 +19,7 @@ internal static class StartGame
         string appRoot = Path.Combine(projectRoot, "造梦西游4");
         string selection = args.Length == 0 ? "explore" : args[0].ToLowerInvariant();
         string gameFile = selection == "stable" ? StableGameFile : ExplorerGameFile;
-        string versionLabel = selection == "stable" ? "稳定版" : "探索版";
+        string versionLabel = selection == "stable" ? "正式版" : "探索版";
 
         try
         {

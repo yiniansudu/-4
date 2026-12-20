@@ -1,0 +1,269 @@
+from pathlib import Path
+import ctypes as c
+from ctypes import wintypes as w
+import json
+import msvcrt
+import os
+import re
+import subprocess
+import sys
+import time
+import uuid
+from contextlib import suppress
+
+PROJECT = Path(__file__).resolve().parents[1]
+AIR = Path('D:/Codex/Tools/AIR-Runtime-30.0.0.107')
+TOOLS = Path('D:/Codex/Tools/Zaomeng4-Explorer-HD')
+AIR_ENTRY = TOOLS / 'air-entry/adl.exe'
+MAGPIE = TOOLS / 'magpie'
+DESCRIPTOR = 'ZaomengExploreQuality.xml'
+SOURCE_CLASS = 'ApolloRuntimeContentWindow'
+SOURCE_TITLE = '造梦西游4 · 探索版'
+ORIGINAL_TITLE = '造梦西游4独立开发版'
+MAGPIE_CLASS = 'Window_Magpie_967EB565-6F73-4E94-AE53-00CC42592A22'
+user32 = c.WinDLL('user32', use_last_error=True)
+
+
+def api(name, result, *args):
+    fn = getattr(user32, name)
+    fn.restype = result
+    fn.argtypes = args
+    return fn
+
+
+api('SetProcessDpiAwarenessContext', w.BOOL, w.HANDLE)(w.HANDLE(-4))
+find_window = api('FindWindowW', w.HWND, w.LPCWSTR, w.LPCWSTR)
+visible = api('IsWindowVisible', w.BOOL, w.HWND)
+get_pid = api('GetWindowThreadProcessId', w.DWORD, w.HWND, c.POINTER(w.DWORD))
+get_window = api('GetWindow', w.HWND, w.HWND, w.UINT)
+client_rect = api('GetClientRect', w.BOOL, w.HWND, c.POINTER(w.RECT))
+client_to_screen = api('ClientToScreen', w.BOOL, w.HWND, c.POINTER(w.POINT))
+outer_rect = api('GetWindowRect', w.BOOL, w.HWND, c.POINTER(w.RECT))
+dpi = api('GetDpiForWindow', w.UINT, w.HWND)
+dpi_context = api('GetWindowDpiAwarenessContext', w.HANDLE, w.HWND)
+awareness = api('GetAwarenessFromDpiAwarenessContext', c.c_int, w.HANDLE)
+set_window_pos = api('SetWindowPos', w.BOOL, w.HWND, w.HWND, w.INT, w.INT, w.INT, w.INT, w.UINT)
+send_timeout = api('SendMessageTimeoutW', c.c_size_t, w.HWND, w.UINT, c.c_size_t,
+                   c.c_ssize_t, w.UINT, w.UINT, c.POINTER(c.c_size_t))
+hung = api('IsHungAppWindow', w.BOOL, w.HWND)
+
+
+class MonitorInfo(c.Structure):
+    _fields_ = [('size', w.DWORD), ('monitor', w.RECT), ('work', w.RECT), ('flags', w.DWORD)]
+
+
+def center_source(hwnd):
+    info = MonitorInfo()
+    info.size = c.sizeof(info)
+    monitor = api('MonitorFromWindow', w.HANDLE, w.HWND, w.DWORD)(hwnd, 2)
+    read_monitor = api('GetMonitorInfoW', w.BOOL, w.HANDLE, c.POINTER(MonitorInfo))
+    outer = w.RECT()
+    if read_monitor(monitor, c.byref(info)) and outer_rect(hwnd, c.byref(outer)):
+        work = info.work
+        x = work.left + max(0, (work.right - work.left - outer.right + outer.left) // 2)
+        y = work.top + max(0, (work.bottom - work.top - outer.bottom + outer.top) // 2)
+        set_window_pos(hwnd, None, x, y, 0, 0, 0x0015)
+
+
+def window_pid(hwnd):
+    value = w.DWORD()
+    if hwnd:
+        get_pid(hwnd, c.byref(value))
+    return value.value
+
+
+def describe(hwnd):
+    rect = w.RECT()
+    if not client_rect(hwnd, c.byref(rect)):
+        raise c.WinError(c.get_last_error())
+    origin = w.POINT()
+    if not client_to_screen(hwnd, c.byref(origin)):
+        raise c.WinError(c.get_last_error())
+    width, height = rect.right, rect.bottom
+    return dict(pid=window_pid(hwnd), dpi=dpi(hwnd), awareness=awareness(dpi_context(hwnd)),
+                width=width, height=height, left=origin.x, top=origin.y)
+
+
+def await_value(fn, timeout, process):
+    until = time.monotonic() + timeout
+    while time.monotonic() < until and process.poll() is None:
+        result = fn()
+        if result:
+            return result
+        time.sleep(.15)
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding='utf-8-sig'))
+
+
+def write_json(path, data):
+    temporary = path.with_suffix('.tmp')
+    temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    temporary.replace(path)
+
+
+def say(message):
+    print(message, flush=True)
+
+
+def existing_magpie():
+    tasklist = Path(os.environ['SystemRoot']) / 'System32/tasklist.exe'
+    result = subprocess.run([str(tasklist), '/FI', 'IMAGENAME eq Magpie.exe', '/FO', 'CSV', '/NH'],
+                            check=True, timeout=8, stdout=subprocess.PIPE,
+                            creationflags=subprocess.CREATE_NO_WINDOW)
+    return b'"magpie.exe"' in result.stdout.lower()
+
+
+def configure_magpie(run):
+    source = PROJECT / 'explorer-display/magpie-hd.default.json'
+    custom = source.with_name('magpie-hd.local.json')
+    config = read_json(custom if custom.is_file() else source)
+    for profile in config['profiles']:
+        profile['screenshotsDir'] = str(run)
+    config['profiles'][1]['pathRule'] = str(AIR_ENTRY)
+    write_json(MAGPIE / 'config/config.json', config)
+
+
+def selected_build(project, version):
+    source = (project / 'Start-Game.cs').read_text(encoding='utf-8-sig')
+    constant = {"stable": "StableGameFile", "explore": "ExplorerGameFile"}[version]
+    match = re.search(r'private const string ' + constant + r' = "(game-[a-f0-9]{16}\.swf)";', source)
+    if not match:
+        raise RuntimeError('无法从 Start-Game.cs 确认所选游戏版本的文件名。')
+    return match.group(1)
+
+
+def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), version='explore'):
+    if mode not in ('hd', 'native'):
+        raise ValueError('只支持 hd 或 native。')
+    app = project / '造梦西游4'
+    game_file = selected_build(project, version)
+    adl = AIR_ENTRY if mode == 'hd' else AIR / 'bin/adl.exe'
+    for path in (adl, AIR / 'runtime', app / descriptor, app / game_file, app / 'launcher.swf'):
+        if not path.exists():
+            raise FileNotFoundError(f'缺少启动文件 {path}')
+    for folder in ('sessions', 'test-data'):
+        (app / folder).mkdir(exist_ok=True)
+
+    # Both display modes use the same app and profile. Serialize these two entry points.
+    with (app / 'sessions/explorer-display.lock').open('a+b') as lock:
+        lock.seek(0)
+        try:
+            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError as error:
+            raise RuntimeError('探索版画质入口正在运行，请先退出当前游戏。') from error
+        if any(find_window(SOURCE_CLASS, title) for title in (SOURCE_TITLE, ORIGINAL_TITLE)):
+            raise RuntimeError('已有独立开发版游戏窗口，请先正常退出，避免两次启动同时写档。')
+        session = app / 'sessions' / ('run-' + uuid.uuid4().hex[:12])
+        session.mkdir()
+        state = dict(mode=mode, version=version, game=game_file, app=str(app), profile=profile, capture=False)
+        report = session / 'explorer-display.json'
+        write_json(report, state)
+        say(f'正在启动{"正式版" if version == "stable" else "探索版"} {game_file}')
+        say(f'本次会话 {session}')
+        env = dict(os.environ, __COMPAT_LAYER='HIGHDPIAWARE')
+        args = [str(adl), '-runtime', str(AIR / 'runtime'), '-nodebug', str(app / descriptor),
+                str(app), '--', session.name, game_file, profile,
+                json.dumps(steps, ensure_ascii=False, separators=(',', ':'))]
+        game = magpie = None
+        try:
+            with (session / 'air-output.log').open('wb') as log:
+                game = subprocess.Popen(args, cwd=app, env=env, stdout=log, stderr=subprocess.STDOUT,
+                                        creationflags=subprocess.CREATE_NO_WINDOW)
+
+                def source_window():
+                    hwnd = find_window(SOURCE_CLASS, SOURCE_TITLE)
+                    if hwnd and window_pid(hwnd) == game.pid and visible(hwnd):
+                        shape = describe(hwnd)
+                        if (shape['width'], shape['height']) == (940, 590):
+                            return hwnd
+
+                hwnd = await_value(source_window, 18, game)
+                if not hwnd:
+                    raise RuntimeError('没有找到本次启动的探索版窗口。')
+                center_source(hwnd)
+                state['source'] = describe(hwnd)
+                say('探索版源画面 {width}×{height}'.format(**state['source']))
+                write_json(report, state)
+
+                if mode == 'hd':
+                    try:
+                        if existing_magpie():
+                            raise RuntimeError('已运行其他 Magpie，请正常关闭它后重启本入口。')
+                        if (state['source']['width'], state['source']['height']) != (940, 590):
+                            raise RuntimeError('源客户区未保持 940×590。')
+                        events = session / 'events.log'
+
+                        def initialized():
+                            return events.is_file() and b'read save exists=' in events.read_bytes()
+
+                        if not await_value(initialized, 28, game):
+                            raise RuntimeError('在规定时间内未检测到游戏存档初始化。')
+                        def responsive():
+                            result = c.c_size_t()
+                            return not hung(hwnd) and send_timeout(hwnd, 0, 0, 0, 2, 400, c.byref(result))
+
+                        for attempt in range(2):
+                            # Save I/O completes before some of AIR's menu work. Give the window
+                            # time to process it before Magpie checks whether the source is hung.
+                            time.sleep(2)
+                            if not await_value(responsive, 12, game):
+                                raise RuntimeError('游戏窗口暂未响应，无法接入高清。')
+                            if existing_magpie():
+                                raise RuntimeError('已运行其他 Magpie，请正常关闭它后重启本入口。')
+                            configure_magpie(session)
+                            magpie = subprocess.Popen([str(MAGPIE / 'Magpie.exe'), '-t'], cwd=MAGPIE,
+                                                      creationflags=subprocess.CREATE_NO_WINDOW)
+
+                            def scaled_window():
+                                target = find_window(MAGPIE_CLASS, None)
+                                if (target and window_pid(target) == magpie.pid
+                                        and window_pid(get_window(target, 4)) == game.pid and visible(target)):
+                                    return target
+
+                            scaled = await_value(scaled_window, 12, game)
+                            if scaled:
+                                state['capture_attempts'] = attempt + 1
+                                break
+                            if magpie.poll() is None:
+                                magpie.terminate()
+                                magpie.wait(timeout=8)
+                            if game.poll() is not None:
+                                break
+                        if not scaled:
+                            raise RuntimeError('未找到与本次探索版窗口关联的 Magpie 输出。')
+                        state['output'] = describe(scaled)
+                        state['capture'] = True
+                        say('高清已接入。Magpie 输出窗口 {width}×{height}'.format(**state['output']))
+                    except (OSError, RuntimeError, ValueError, KeyError, IndexError, TypeError,
+                            subprocess.SubprocessError) as error:
+                        state['hd_warning'] = str(error)
+                        say(f'高清未接入，继续使用原画。{error}')
+                        if magpie and magpie.poll() is None:
+                            magpie.terminate()
+                            magpie.wait(timeout=8)
+                write_json(report, state)
+                state['game_exit'] = game.wait()
+            if (session / 'result.json').is_file():
+                state['result'] = read_json(session / 'result.json')
+            if state['game_exit']:
+                raise RuntimeError(f"AIR 退出码 {state['game_exit']}，请查看本次会话记录。")
+        finally:
+            for proc in (magpie, game):
+                if proc and proc.poll() is None:
+                    with suppress(OSError, subprocess.TimeoutExpired):
+                        proc.terminate()
+                        proc.wait(timeout=8)
+            if magpie:
+                state['magpie_exited'] = magpie.poll() is not None
+            write_json(report, state)
+    return session
+
+
+if __name__ == '__main__':
+    try:
+        run(sys.argv[1], version=sys.argv[2] if len(sys.argv) > 2 else 'explore')
+    except (ValueError, IndexError, KeyError, OSError, RuntimeError) as error:
+        say(str(error))
+        sys.exit(1)

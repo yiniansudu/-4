@@ -137,6 +137,7 @@ package viewers.container
       {
          super.onRegister();
          _viewer = viewComponent as ToolBarViewer;
+         TownSaveButtonSkin.applyTo(_viewer.mc);
          btnContainer = new Sprite();
          _viewer.addChild(btnContainer);
          _viewer.getButton("btn_fh").addEventListener("click",onBtnBackClick);

@@ -4,6 +4,8 @@ package modules.backPack
    import flash.display.MovieClip;
    import flash.display.SimpleButton;
    import flash.display.Sprite;
+   import flash.display.Stage;
+   import flash.events.Event;
    import flash.events.MouseEvent;
    import flash.events.KeyboardEvent;
    import flash.ui.Keyboard;
@@ -112,7 +114,11 @@ package modules.backPack
 
       private var holdTimer:uint;
 
-      private var holdBody:PropBody;
+      private var dragStage:Stage;
+      private var pressPoint:Point;
+      private var dragPoint:Point;
+      private var sourceItems:Vector.<ItemVo>;
+      private var crossPageDrag:Boolean;
 
       private var movingItem:ItemVo;
 
@@ -160,7 +166,8 @@ package modules.backPack
          fightBg = mainContent["fightBg"];
          fightBg.stop();
          this.getBtn("btnChange").addEventListener("click",onChangeAtkPoint);
-         this.addEventListener(MouseEvent.MOUSE_DOWN,onBagMouseDown);
+         this.addEventListener(MouseEvent.MOUSE_DOWN,onBagMouseDown,true);
+         this.addEventListener(MouseEvent.CLICK,onBagClick,true);
       }
       
       protected function onChangeAtkPoint(param1:MouseEvent) : void
@@ -705,11 +712,6 @@ package modules.backPack
       
       protected function onMouseHandler(param1:MoonEvent) : void
       {
-         if(suppressNextClick)
-         {
-            suppressNextClick = false;
-            return;
-         }
          clickPropBody = param1.currentTarget as PropBody;
          if(param1.type == "click")
          {
@@ -1119,13 +1121,14 @@ package modules.backPack
       
       override public function destroy() : void
       {
-         this.removeEventListener(MouseEvent.MOUSE_DOWN,onBagMouseDown);
+         this.removeEventListener(MouseEvent.MOUSE_DOWN,onBagMouseDown,true);
+         this.removeEventListener(MouseEvent.CLICK,onBagClick,true);
          if(stage)
          {
             stage.removeEventListener(MouseEvent.MOUSE_UP,onBagMouseUp);
             stage.removeEventListener(KeyboardEvent.KEY_DOWN,onBagKeyDown,true);
          }
-         clearTimeout(holdTimer);
+         endBagDrag();
          if(propMessage)
          {
             propMessage.alpha = 1;
@@ -1181,140 +1184,226 @@ package modules.backPack
          mainContent = null;
       }
 
-      private function onBagMouseDown(param1:MouseEvent) : void
+      private function onBagMouseDown(event:MouseEvent) : void
       {
-         var target:DisplayObject = param1.target as DisplayObject;
-         var body:PropBody = target as PropBody;
-         while(!body && target && target != this)
-         {
-            target = target.parent;
-            body = target as PropBody;
-         }
-         if(!body || body.parent != propMessage || !body.prop)
+         endBagDrag();
+         suppressNextClick = false;
+         if(!stage || !propMessage || !itemVos)
          {
             return;
          }
-         clearTimeout(holdTimer);
-         holdBody = body;
-         movingItem = body.prop.itemVo;
-         holdTimer = setTimeout(beginRearranging,3000);
-         if(stage)
+         var point:Point = new Point(event.stageX,event.stageY);
+         var slot:int = bagSlotAt(point);
+         var index:int = numTabIndex * onePageNum + slot;
+         if(slot < 0 || index < 0 || index >= itemVos.length)
          {
-            stage.addEventListener(MouseEvent.MOUSE_UP,onBagMouseUp);
+            return;
          }
+         sourceItems = itemVos;
+         movingItem = itemVos[index];
+         pressPoint = point;
+         dragPoint = point;
+         dragStage = stage;
+         dragStage.addEventListener(MouseEvent.MOUSE_MOVE,onBagMouseMove,true);
+         dragStage.addEventListener(MouseEvent.MOUSE_MOVE,onBagMouseMove);
+         dragStage.addEventListener(MouseEvent.MOUSE_UP,onBagMouseUp,true);
+         dragStage.addEventListener(MouseEvent.MOUSE_UP,onBagMouseUp);
+         dragStage.addEventListener(Event.DEACTIVATE,onBagDeactivate);
+         holdTimer = setTimeout(enableCrossPageDrag,3000);
       }
 
-      private function beginRearranging() : void
+      private function bagSlotAt(point:Point) : int
       {
-         if(!holdBody || !movingItem || !holdBody.prop)
+         for(var i:int = 0;i < propMessage.propBodys.length;i++)
+         {
+            var body:PropBody = propMessage.propBodys[i];
+            if(body.visible && body.getBounds(dragStage || stage).containsPoint(point))
+            {
+               return i;
+            }
+         }
+         return -1;
+      }
+
+      private function enableCrossPageDrag() : void
+      {
+         if(!movingItem || sourceItems != itemVos || !dragStage)
+         {
+            endBagDrag();
+            return;
+         }
+         startBagDrag();
+         crossPageDrag = true;
+         propMessage.alpha = 0.38;
+         dragStage.addEventListener(KeyboardEvent.KEY_DOWN,onBagKeyDown,true);
+         dragStage.addEventListener(KeyboardEvent.KEY_DOWN,onBagKeyDown);
+      }
+
+      private function startBagDrag() : void
+      {
+         if(isRearranging)
          {
             return;
          }
          isRearranging = true;
          suppressNextClick = true;
-         propMessage.alpha = 0.38;
-         if(stage)
-         {
-            stage.addEventListener(KeyboardEvent.KEY_DOWN,onBagKeyDown,true);
-            stage.addEventListener(MouseEvent.MOUSE_MOVE,onBagMouseMove);
-         }
          dragGhost = new Prop(movingItem.id);
          dragGhost.itemVo = movingItem;
+         dragGhost.name = "bag_drag_ghost";
+         dragGhost.mouseEnabled = dragGhost.mouseChildren = false;
          dragGhost.alpha = 0.85;
          this.addChild(dragGhost);
-         onBagMouseMove(null);
+         positionBagGhost();
       }
 
-      private function onBagKeyDown(param1:KeyboardEvent) : void
+      private function onBagKeyDown(event:KeyboardEvent) : void
       {
-         if(!isRearranging || !numPagebar)
+         if(!crossPageDrag || !numPagebar || (event.keyCode != Keyboard.A && event.keyCode != Keyboard.D))
          {
             return;
          }
+         event.preventDefault();
+         event.stopImmediatePropagation();
          var page:int = numPagebar.getCurrentPaget();
-         if(param1.keyCode == Keyboard.A && page > 1)
+         var next:int = Math.max(1,Math.min(BAG_PAGES,page + (event.keyCode == Keyboard.A ? -1 : 1)));
+         if(page != next)
          {
-            param1.preventDefault();
-            param1.stopImmediatePropagation();
-            numPagebar.setCurrentPaget(page - 1);
-         }
-         else if(param1.keyCode == Keyboard.D && page < BAG_PAGES)
-         {
-            param1.preventDefault();
-            param1.stopImmediatePropagation();
-            numPagebar.setCurrentPaget(page + 1);
+            numPagebar.setCurrentPaget(next);
          }
       }
 
-      private function onBagMouseMove(param1:MouseEvent) : void
+      private function onBagMouseMove(event:MouseEvent) : void
       {
-         if(!isRearranging || !dragGhost || !stage)
+         if(!movingItem)
          {
             return;
          }
-         var point:Point = this.globalToLocal(new Point(stage.mouseX,stage.mouseY));
-         dragGhost.x = point.x - (dragGhost.width >> 1);
-         dragGhost.y = point.y - (dragGhost.height >> 1);
+         dragPoint = new Point(event.stageX,event.stageY);
+         if(!isRearranging && Point.distance(dragPoint,pressPoint) >= 6)
+         {
+            startBagDrag();
+         }
+         positionBagGhost();
       }
 
-      private function onBagMouseUp(param1:MouseEvent) : void
+      private function positionBagGhost() : void
+      {
+         if(dragGhost && dragPoint)
+         {
+            var point:Point = this.globalToLocal(dragPoint);
+            dragGhost.x = point.x - 25;
+            dragGhost.y = point.y - 25;
+         }
+      }
+
+      private function onBagClick(event:MouseEvent) : void
+      {
+         if(suppressNextClick)
+         {
+            suppressNextClick = false;
+            event.stopImmediatePropagation();
+         }
+      }
+
+      private function onBagDeactivate(event:Event) : void
+      {
+         endBagDrag();
+      }
+
+      private function onBagMouseUp(event:MouseEvent) : void
+      {
+         var reordered:Boolean = false;
+         if(isRearranging && movingItem && itemVos && sourceItems == itemVos)
+         {
+            var slot:int = bagSlotAt(new Point(event.stageX,event.stageY));
+            var oldIndex:int = itemVos.indexOf(movingItem);
+            var newIndex:int = Math.min(numTabIndex * onePageNum + slot,itemVos.length - 1);
+            if(slot >= 0 && oldIndex >= 0 && oldIndex != newIndex)
+            {
+               itemVos.splice(oldIndex,1);
+               itemVos.splice(newIndex,0,movingItem);
+               persistBagOrder();
+               reordered = true;
+            }
+         }
+         endBagDrag();
+         if(reordered)
+         {
+            onNumTabBarHandler(null);
+         }
+      }
+
+      private function persistBagOrder() : void
+      {
+         var save:Object = LocalServerMethod.curSave;
+         var field:String = itemVos == playVo.equipsBag.itemVos ? "equipsBag"
+            : itemVos == playVo.itemsBag.itemVos ? "itemsBag"
+            : itemVos == playVo.fashionsBag.itemVos ? "fashionsBag" : "soulBag";
+         var stored:Array = save && save[field] ? save[field].items as Array : null;
+         var rows:Object = {};
+         if(stored)
+         {
+            for each(var row:Object in stored)
+            {
+               if(row)
+               {
+                  var key:String = bagItemKey(row);
+                  if(!rows[key])
+                  {
+                     rows[key] = [];
+                  }
+                  rows[key].push(row);
+               }
+            }
+         }
+         for(var i:int = 0;i < itemVos.length;i++)
+         {
+            var item:ItemVo = itemVos[i];
+            item.bagOrder = i;
+            var matching:Array = rows[bagItemKey(item)] as Array;
+            if(matching && matching.length)
+            {
+               matching.shift().bagOrder = i;
+            }
+         }
+         if(stored)
+         {
+            LocalHold.saveDataAll();
+         }
+      }
+
+      private function bagItemKey(item:Object) : String
+      {
+         return item.entityId && item.entityId != "-1" && item.entityId != "0" ? "entity:" + item.entityId : "item:" + item.id;
+      }
+
+      private function endBagDrag() : void
       {
          clearTimeout(holdTimer);
-         if(isRearranging && movingItem && itemVos)
-         {
-            var targetPos:int = -1;
-            var i:int = 0;
-            while(i < propMessage.propBodys.length)
-            {
-               if(propMessage.propBodys[i].hitTestPoint(param1.stageX,param1.stageY,true))
-               {
-                  targetPos = i;
-                  break;
-               }
-               i++;
-            }
-            if(targetPos >= 0)
-            {
-               var oldIndex:int = itemVos.indexOf(movingItem);
-               var newIndex:int = Math.min(numTabIndex * onePageNum + targetPos,itemVos.length - 1);
-               if(oldIndex >= 0)
-               {
-                  itemVos.splice(oldIndex,1);
-                  newIndex = Math.max(0,Math.min(newIndex,itemVos.length));
-                  itemVos.splice(newIndex,0,movingItem);
-                  i = 0;
-                  while(i < itemVos.length)
-                  {
-                     itemVos[i].bagOrder = i;
-                     i++;
-                  }
-                  LocalHold.saveDataAll();
-               }
-            }
-         }
          if(propMessage)
          {
             propMessage.alpha = 1;
-            if(isRearranging)
-            {
-               onNumTabBarHandler(null);
-            }
          }
-         if(stage)
+         if(dragStage)
          {
-            stage.removeEventListener(KeyboardEvent.KEY_DOWN,onBagKeyDown,true);
-            stage.removeEventListener(MouseEvent.MOUSE_MOVE,onBagMouseMove);
-            stage.removeEventListener(MouseEvent.MOUSE_UP,onBagMouseUp);
+            dragStage.removeEventListener(KeyboardEvent.KEY_DOWN,onBagKeyDown,true);
+            dragStage.removeEventListener(KeyboardEvent.KEY_DOWN,onBagKeyDown);
+            dragStage.removeEventListener(MouseEvent.MOUSE_MOVE,onBagMouseMove,true);
+            dragStage.removeEventListener(MouseEvent.MOUSE_MOVE,onBagMouseMove);
+            dragStage.removeEventListener(MouseEvent.MOUSE_UP,onBagMouseUp,true);
+            dragStage.removeEventListener(MouseEvent.MOUSE_UP,onBagMouseUp);
+            dragStage.removeEventListener(Event.DEACTIVATE,onBagDeactivate);
          }
          if(dragGhost)
          {
             dragGhost.removeFromParent(true);
             dragGhost = null;
          }
-         holdBody = null;
+         dragStage = null;
          movingItem = null;
-         isRearranging = false;
+         sourceItems = null;
+         pressPoint = dragPoint = null;
+         isRearranging = crossPageDrag = false;
       }
    }
 }
-

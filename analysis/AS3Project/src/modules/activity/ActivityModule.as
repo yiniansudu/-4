@@ -2,6 +2,8 @@ package modules.activity
 {
    import flash.display.MovieClip;
    import flash.display.SimpleButton;
+   import flash.text.TextField;
+   import modules.utils.CreateComponent;
    import models.configs.CommonConfig;
    import models.vo.module.ActivityVo;
    import modules.ModuleBasic;
@@ -19,6 +21,8 @@ package modules.activity
       private var iconBtns:Vector.<IconBtn>;
 
       private var currentPage:int;
+      private var visibleActivities:Vector.<ActivityVo>;
+      private var pageStatus:TextField;
       
       public function ActivityModule()
       {
@@ -49,6 +53,7 @@ package modules.activity
       
       public function open() : void
       {
+         visibleActivities = ActivityModelManager.getIns().getActivityVos();
          createIconBtn();
          createNumPageBar();
       }
@@ -89,12 +94,19 @@ package modules.activity
             numPagebar.removeFromParent(true);
             numPagebar = null;
          }
-         var _loc1_:int = Math.ceil(ActivityModelManager.getIns().getActivityVos().length / onePageNum);
+         var _loc1_:int = Math.ceil(visibleActivities.length / onePageNum);
          currentPage = 0;
+         if(!pageStatus)
+         {
+            pageStatus = CreateComponent.createTextField(605,487,142,24,"left",14,0xFFE7B0);
+            pageStatus.name = "activity_page_status";
+            pageStatus.mouseEnabled = false;
+            mainContent.addChild(pageStatus);
+         }
          if(_loc1_ > 1)
          {
             numPagebar = new McNextPrevNumBar();
-            numPagebar.setPageNum(Math.min(9,_loc1_));
+            numPagebar.setPageNum(Math.min(5,_loc1_));
             numPagebar.setData(_loc1_);
             numPagebar.newAddEventListener("change",onNumTabBarHandler);
             numPagebar.createPageBar(480,485);
@@ -115,7 +127,9 @@ package modules.activity
          removeIconBtn();
          var _loc7_:Array = [];
          var _loc5_:int = currentPage;
-         var _loc4_:Vector.<ActivityVo> = ActivityModelManager.getIns().getActivityVos();
+         var _loc4_:Vector.<ActivityVo> = visibleActivities;
+         var pages:int = Math.ceil(visibleActivities.length / onePageNum);
+         pageStatus.text = pages ? (currentPage + 1) + " / " + pages + " 页 · " + visibleActivities.length + " 项" : "暂无符合条件的活动";
          _loc6_ = 0;
          while(_loc6_ < onePageNum)
          {
@@ -202,6 +216,7 @@ class IconBtn extends BasicView
    public function addData(param1:ActivityVo) : void
    {
       this.vo = param1;
+      this.visible = true;
       mcButton.isButtonModel = true;
       mcButton.addEvent();
       mcButton.newAddEventListener("event-up",onMouseUp);
@@ -228,6 +243,10 @@ class IconBtn extends BasicView
    private function onComplete(... rest) : void
    {
       var _loc2_:AssetItem = rest[0];
+      if(!vo || _loc2_.url != AssetsURL.getActivity(url) || !_loc2_.bitmap)
+      {
+         return;
+      }
       PropList.dataActivity[url] = _loc2_.bitmap;
       addIcon();
    }
@@ -257,6 +276,7 @@ class IconBtn extends BasicView
       mcButton.removeEvent();
       mcButton.newRemoveEventListener("event-up",onMouseUp);
       vo = null;
+      this.visible = false;
    }
    
    override public function dispose() : void

@@ -48,11 +48,13 @@ package modules.mall
          else if(mallType == 1)
          {
             _viewer.hideMainContent();
+            facade.registerMediator(new MallGiftBagMediator("MALL_GIFT_BAG_MEDIATOR",_viewer));
             facade.sendNotification("OPEN_MALL_GIFT_BAG");
          }
          else if(mallType == 2)
          {
             _viewer.hideMainContent();
+            facade.registerMediator(new MallTimeMediator("MALL_TIME_MEDIATOR",_viewer));
             facade.sendNotification("OPEN_MALL_TIME_MEDIATOR");
          }
       }
@@ -60,24 +62,40 @@ package modules.mall
       protected function onSeek(param1:MoonEvent) : void
       {
          facade.sendNotification("CLOSE_VIEW");
+         prepareView(0);
          facade.sendNotification("OPEN_MALL_SEEK",param1.data.name);
       }
       
-      override protected function initStartupCommand() : void
+      private static const TAB_MEDIATORS:Array = ["MALL_RECOMMEND_MEDIATOR","MALL_ITEM_MEDIATOR","MALL_FASHION_MEDIATOR",
+         "MALL_HORSE_MEDIATOR","MALL_PET_MEDIATOR","MALL_BATTLE_MEDIATOR","MALL_DISCOUNT_MEDIATOR","MALL_WING_MEDIATOR"];
+
+      private function prepareView(tab:int) : void
       {
-         facade.registerMediator(new MallFashionMediator("MALL_FASHION_MEDIATOR",_viewer));
-         facade.registerMediator(new MallItemMediator("MALL_ITEM_MEDIATOR",_viewer));
-         facade.registerMediator(new MallHorseMediator("MALL_HORSE_MEDIATOR",_viewer));
-         facade.registerMediator(new MallRecommendMediator("MALL_RECOMMEND_MEDIATOR",_viewer));
-         facade.registerMediator(new MallPetMediator("MALL_PET_MEDIATOR",_viewer));
-         facade.registerMediator(new MallGiftBagMediator("MALL_GIFT_BAG_MEDIATOR",_viewer));
-         facade.registerMediator(new MallTimeMediator("MALL_TIME_MEDIATOR",_viewer));
-         facade.registerMediator(new PlayerShowMediator("PLAYER_SHOW_MEDIATOR",_viewer));
-         facade.registerMediator(new MallDiscountMediator("MALL_DISCOUNT_MEDIATOR",_viewer));
-         facade.registerMediator(new MallBattleMediator("MALL_BATTLE_MEDIATOR",_viewer));
-         facade.registerMediator(new MallWingMediator("MALL_WING_MEDIATOR",_viewer));
+         if(tab < 0 || tab >= TAB_MEDIATORS.length)
+         {
+            return;
+         }
+         var name:String = TAB_MEDIATORS[tab];
+         if(!facade.hasMediator(name))
+         {
+            switch(tab)
+            {
+               case 0: facade.registerMediator(new MallRecommendMediator(name,_viewer)); break;
+               case 1: facade.registerMediator(new MallItemMediator(name,_viewer)); break;
+               case 2: facade.registerMediator(new MallFashionMediator(name,_viewer)); break;
+               case 3: facade.registerMediator(new MallHorseMediator(name,_viewer)); break;
+               case 4: facade.registerMediator(new MallPetMediator(name,_viewer)); break;
+               case 5: facade.registerMediator(new MallBattleMediator(name,_viewer)); break;
+               case 6: facade.registerMediator(new MallDiscountMediator(name,_viewer)); break;
+               case 7: facade.registerMediator(new MallWingMediator(name,_viewer)); break;
+            }
+         }
+         if((tab == 2 || tab == 7) && !facade.hasMediator("PLAYER_SHOW_MEDIATOR"))
+         {
+            facade.registerMediator(new PlayerShowMediator("PLAYER_SHOW_MEDIATOR",_viewer));
+         }
       }
-      
+
       override public function handleNotification(param1:INotification) : void
       {
          switch(param1.getName())
@@ -113,6 +131,7 @@ package modules.mall
       {
          MallModelManager.getIns().updateMallVo();
          facade.sendNotification("CLOSE_VIEW");
+         prepareView(param1);
          switch(param1)
          {
             case 0:
@@ -156,6 +175,7 @@ package modules.mall
          facade.removeMediator("PLAYER_SHOW_MEDIATOR");
          _viewer.getBtn("btn_close").removeEventListener("click",onSendMessage);
          _viewer.getBtn("btn_cz").removeEventListener("click",onSendMessage);
+         _viewer.newRemoveEventListener("event-click",onSeek);
          _viewer.destroy();
          super.onRemove();
       }

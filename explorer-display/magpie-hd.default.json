@@ -1,0 +1,168 @@
+{
+  "language": "",
+  "theme": 2,
+  "shortcuts": {
+    "scale": 0,
+    "windowedModeScale": 0,
+    "toolbar": 0,
+    "takeScreenshot": 0
+  },
+  "countdownSeconds": 3,
+  "developerMode": false,
+  "debugMode": false,
+  "benchmarkMode": false,
+  "disableTopmost": false,
+  "disableEffectCache": false,
+  "disableFontCache": false,
+  "saveEffectSources": false,
+  "warningsAreErrors": false,
+  "allowScalingMaximized": false,
+  "keepScreenOn": false,
+  "simulateExclusiveFullscreen": false,
+  "alwaysRunAsAdmin": false,
+  "showNotifyIcon": true,
+  "inlineParams": false,
+  "autoCheckForUpdates": false,
+  "checkForPreviewUpdates": false,
+  "updateCheckDate": 0,
+  "duplicateFrameDetectionMode": 1,
+  "enableStatisticsForDynamicDetection": false,
+  "minFrameRate": 10.0,
+  "disableFP16": false,
+  "scalingModes": [
+    {
+      "name": "Bilinear",
+      "effects": [
+        {
+          "name": "Bilinear",
+          "scalingType": 1,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "FSR",
+      "effects": [
+        {
+          "name": "FSR\\FSR_EASU",
+          "scalingType": 1,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          }
+        },
+        {
+          "name": "FSR\\FSR_RCAS"
+        }
+      ]
+    },
+    {
+      "name": "Anime4K",
+      "effects": [
+        {
+          "name": "Anime4K\\Anime4K_Upscale_Denoise_L"
+        },
+        {
+          "name": "Lanczos",
+          "scalingType": 1,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          }
+        }
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "scalingMode": -1,
+      "captureMethod": 0,
+      "multiMonitorUsage": 0,
+      "initialWindowedScaleFactor": 1,
+      "customInitialWindowedScaleFactor": 1.25,
+      "fullscreenInitialToolbarState": 2,
+      "windowedInitialToolbarState": 0,
+      "screenshotsDir": "",
+      "screenshotFilenameTemplate": "",
+      "graphicsCardId": {
+        "idx": -1,
+        "vendorId": 0,
+        "deviceId": 0
+      },
+      "frameRateLimiterEnabled": false,
+      "maxFrameRate": 60.0,
+      "3DGameMode": false,
+      "captureTitleBar": false,
+      "adjustCursorSpeed": false,
+      "disableDirectFlip": false,
+      "cursorScaling": 2,
+      "customCursorScaling": 1.0,
+      "cursorInterpolationMode": 0,
+      "autoHideCursorEnabled": false,
+      "autoHideCursorDelay": 3.0,
+      "croppingEnabled": false,
+      "cropping": {
+        "left": 0.0,
+        "top": 0.0,
+        "right": 0.0,
+        "bottom": 0.0
+      },
+      "outputAlignment": 4
+    },
+    {
+      "name": "Zaomeng 4 Explorer HD",
+      "packaged": false,
+      "pathRule": "",
+      "classNameRule": "ApolloRuntimeContentWindow",
+      "launcherPath": "",
+      "autoScale": 2,
+      "launchParameters": "",
+      "scalingMode": 2,
+      "captureMethod": 0,
+      "multiMonitorUsage": 0,
+      "initialWindowedScaleFactor": 1,
+      "customInitialWindowedScaleFactor": 1.25,
+      "fullscreenInitialToolbarState": 2,
+      "windowedInitialToolbarState": 0,
+      "screenshotsDir": "",
+      "screenshotFilenameTemplate": "",
+      "graphicsCardId": {
+        "idx": -1,
+        "vendorId": 0,
+        "deviceId": 0
+      },
+      "frameRateLimiterEnabled": false,
+      "maxFrameRate": 60.0,
+      "3DGameMode": false,
+      "captureTitleBar": false,
+      "adjustCursorSpeed": false,
+      "disableDirectFlip": false,
+      "cursorScaling": 2,
+      "customCursorScaling": 1.0,
+      "cursorInterpolationMode": 0,
+      "autoHideCursorEnabled": false,
+      "autoHideCursorDelay": 3.0,
+      "croppingEnabled": false,
+      "cropping": {
+        "left": 0.0,
+        "top": 0.0,
+        "right": 0.0,
+        "bottom": 0.0
+      },
+      "outputAlignment": 4
+    }
+  ],
+  "overlay": {
+    "windows": {
+      "profiler": {
+        "hArea": 2,
+        "vArea": 1,
+        "hPos": 60.0,
+        "vPos": 0.5
+      }
+    }
+  }
+}

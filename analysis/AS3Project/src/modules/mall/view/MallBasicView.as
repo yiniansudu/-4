@@ -59,6 +59,7 @@ package modules.mall.view
       
       protected function createNumPageBarNew(param1:int = 640, param2:int = 517) : void
       {
+         recordPage = 0;
          total = this.vos.length;
          pageNum = 10;
          createNextPrevNumPage(param1,param2);

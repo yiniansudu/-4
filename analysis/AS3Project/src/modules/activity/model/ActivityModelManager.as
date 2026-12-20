@@ -10,7 +10,6 @@ package modules.activity.model
    import models.vo.module.GroupVo;
    import models.vo.module.ItemVoManager;
    import models.vo.module.MallVo;
-   import models.vo.module.RewardVo;
    import modules.dailyTask.model.DailyTaskManager;
    import modules.mall.model.MallModelManager;
    import modules.utils.Unify;
@@ -31,115 +30,23 @@ package modules.activity.model
       
       public function getActivityVos() : Vector.<ActivityVo>
       {
-         var _loc1_:Number = NaN;
-         var _loc3_:Number = NaN;
-         var _loc4_:Vector.<ActivityVo> = ItemVoManager.getIns().activityVos;
-         var _loc2_:Vector.<ActivityVo> = new Vector.<ActivityVo>();
-         for each(var _loc5_:ActivityVo in _loc4_)
+         var activities:Vector.<ActivityVo> = new Vector.<ActivityVo>();
+         var manager:ItemVoManager = ItemVoManager.getIns();
+         // Curated entries for the offline activity panel, in display order.
+         for each(var id:int in [18,478])
          {
-            if(Unify.checkRoleType(_loc5_))
+            var activity:ActivityVo = manager.getActivityById(id);
+            if(activity && Unify.checkRoleType(activity) && isShowActivity(activity.type)
+               && Unify.isTimeWithin(activity.shelfTime,activity.underTime)
+               && (activity.creatArchiveTime == "0"
+                  || Unify.currPlayer.createTime >= DateModelManager.getIns().getTimeNumByTimeStr(activity.creatArchiveTime)))
             {
-               if(Unify.isTimeWithin(_loc5_.shelfTime,_loc5_.underTime) && isShowActivity(_loc5_.type) && !shouldHideActivity(_loc5_))
-               {
-                  if(_loc5_.creatArchiveTime == "0")
-                  {
-                     _loc2_.push(_loc5_);
-                  }
-                  else
-                  {
-                     _loc1_ = DateModelManager.getIns().getTimeNumByTimeStr(_loc5_.creatArchiveTime);
-                     _loc3_ = Unify.currPlayer.createTime;
-                     if(_loc3_ >= _loc1_)
-                     {
-                        _loc2_.push(_loc5_);
-                     }
-                  }
-               }
+               activities.push(activity);
             }
          }
-         return _loc2_;
+         return activities;
       }
 
-      private function shouldHideActivity(param1:ActivityVo) : Boolean
-      {
-         var name:String = param1.name ? param1.name.toLowerCase() : "";
-         var isPackage:Boolean = name.indexOf("礼包") >= 0 || name.indexOf("养成") >= 0 || name.indexOf("成长") >= 0;
-         if((name.indexOf("游戏盒") >= 0 && name.indexOf("签到") >= 0)
-            || name.indexOf("累计充值") >= 0 || name.indexOf("累充") >= 0
-            || (isPackage && (name.indexOf("宠物") >= 0 || name.indexOf("坐骑") >= 0)))
-         {
-            return true;
-         }
-         var rewardItems:Array = [];
-         appendConfiguredItems(rewardItems,param1.itemId);
-         appendConfiguredItems(rewardItems,String(param1.propId));
-         var hasNonItemReward:Boolean = param1.ticket > 0;
-         if(param1.rewardId > 0)
-         {
-            var reward:RewardVo = ItemVoManager.getIns().getRewardById(param1.rewardId);
-            if(reward)
-            {
-               var rewardIndex:int = 0;
-               while(rewardIndex < reward.itemIds.length)
-               {
-                  appendConfiguredItems(rewardItems,String(reward.itemIds[rewardIndex]));
-                  rewardIndex++;
-               }
-               hasNonItemReward = reward.spirit > 0 || reward.pointTicket > 0 || reward.exp > 0
-                  || reward.jjcMoney > 0 || reward.petjjcMoney > 0 || reward.fishProgress > 0
-                  || reward.progress > 0 || reward.returnScore > 0 || reward.baoQuan > 0 || hasNonItemReward;
-            }
-            else
-            {
-               hasNonItemReward = true;
-            }
-         }
-         var hasBuff:Boolean = hasConfiguredValue(param1.buffSceneId);
-         if(hasBuff && rewardItems.length == 0 && !hasNonItemReward)
-         {
-            return true;
-         }
-         if(rewardItems.length == 0 || hasNonItemReward)
-         {
-            return false;
-         }
-         var itemIndex:int = 0;
-         while(itemIndex < rewardItems.length)
-         {
-            var mallItem:MallVo = MallModelManager.getIns().getMallVoByItemId(int(rewardItems[itemIndex]));
-            if(!mallItem || !MallModelManager.getIns().checkMallVo(mallItem))
-            {
-               return false;
-            }
-            itemIndex++;
-         }
-         return true;
-      }
-
-      private function appendConfiguredItems(param1:Array, param2:String) : void
-      {
-         if(!param2 || param2 == "-1" || param2 == "0")
-         {
-            return;
-         }
-         var ids:Array = param2.split(";");
-         var index:int = 0;
-         while(index < ids.length)
-         {
-            var itemId:int = int(ids[index]);
-            if(itemId > 0 && param1.indexOf(itemId) < 0)
-            {
-               param1.push(itemId);
-            }
-            index++;
-         }
-      }
-
-      private function hasConfiguredValue(param1:String) : Boolean
-      {
-         return param1 != null && param1 != "" && param1 != "-1" && param1 != "0";
-      }
-      
       public function isShowActivity(param1:int) : Boolean
       {
          switch(param1)

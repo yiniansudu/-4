@@ -116,27 +116,21 @@ package viewers.container.uis
          {
             return;
          }
-         var _loc7_:int = 0;
-         var _loc6_:Dictionary = ModuleManager.getIns().module;
-         for(var _loc3_:String in _loc6_)
+         var panelName:String;
+         switch(_loc4_)
          {
-            _loc2_ = ModuleManager.getIns().module[_loc3_];
-            if(_loc2_.moduleName == "BackPackMediator" && _loc4_ == 67)
+            case 67: panelName = "BackPackMediator"; break;
+            case 86: panelName = "SkillMediator"; break;
+            case 66: panelName = "PetMediator"; break;
+            case 78: panelName = "HorseMediator"; break;
+            default: return;
+         }
+         for each(_loc2_ in ModuleManager.getIns().module)
+         {
+            if(_loc2_.moduleName == panelName)
             {
                _loc2_.removeMySelf();
                return;
-            }
-            else if(_loc2_.moduleName == "SkillMediator" && _loc4_ == 86)
-            {
-               _loc2_.removeMySelf();
-            }
-            else if(_loc2_.moduleName == "PetMediator" && _loc4_ == 66)
-            {
-               _loc2_.removeMySelf();
-            }
-            else if(_loc2_.moduleName == "HorseMediator" && _loc4_ == 78)
-            {
-               _loc2_.removeMySelf();
             }
          }
          _loc5_ = 0;

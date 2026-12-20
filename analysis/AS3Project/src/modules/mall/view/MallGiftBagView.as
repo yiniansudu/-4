@@ -23,7 +23,7 @@ package modules.mall.view
          mainPanel = getMovieClip("mall_gift_bag");
          this.addChild(mainPanel);
          showBuyItem();
-         setMallVo(MallModelManager.getIns().giftBagVos);
+         setMallVo(MallModelManager.getIns().getFilteredGiftBags());
          spirit = CreateComponent.createTextField(250,119,104,25,"left",18);
          pointTicket = CreateComponent.createTextField(651,117,104,25,"left",18,16776960);
          mainPanel.addChild(spirit);

@@ -1,6 +1,7 @@
 package modules.mall.model
 {
    import com.game.utils.Singleton;
+   import models.GameData;
    import models.configs.LevelConfigVO;
    import models.managers.LevelModelManager;
    import models.managers.UserModelManager;
@@ -10,6 +11,8 @@ package modules.mall.model
    import models.vo.module.FashionVo;
    import models.vo.module.ItemVoManager;
    import models.vo.module.MallVo;
+   import models.vo.module.PropVo;
+   import models.vo.module.RewardVo;
    import models.vo.wing.WingFacadeVo;
    import models.vo.wing.WingItemVo;
    import modules.utils.CreateComponent;
@@ -49,6 +52,7 @@ package modules.mall.model
       private var _neZhaNewVos:Vector.<MallVo> = new Vector.<MallVo>();
       
       private var hasBuildAllMallVo:Boolean;
+      private var saleDateCache:Object = {};
       
       public function MallModelManager()
       {
@@ -68,6 +72,7 @@ package modules.mall.model
       public function set mallVos(param1:Vector.<MallVo>) : void
       {
          _mallVos = param1;
+         saleDateCache = {};
       }
       
       public function getMallVoById(param1:int) : MallVo
@@ -149,13 +154,126 @@ package modules.mall.model
          {
             return false;
          }
-         if(param1.shelfTime == "-1" || Unify.isTimeWithin(param1.shelfTime,param1.underTime))
+         if(param1.shelfTime == "-1")
          {
             return true;
          }
-         return false;
+         var now:Number = Math.floor(GameData.time);
+         return now >= getSaleDate(param1.shelfTime) && now <= getSaleDate(param1.underTime);
+      }
+
+      private function getSaleDate(value:String) : Number
+      {
+         if(!saleDateCache.hasOwnProperty(value))
+         {
+            // Match Unify.isTimeWithin while sharing parsed schedule dates across goods.
+            var parts:Array = value.split("-");
+            saleDateCache[value] = (new Date(parts[0] + " " + parts[1])).time;
+         }
+         return saleDateCache[value];
       }
       
+      private function getRegularShopItemIds() : Object
+      {
+         var result:Object = {};
+         var previousPurchases:Array = UserModelManager.getIns().getCurretPlayerInfo().specialItemBuyNum;
+         var quantities:Object = {};
+         for each(var previous:Object in previousPurchases)
+         {
+            quantities[previous.goodsId] = int(previous.num);
+         }
+         for each(var item:MallVo in _mallVos)
+         {
+            if(item.mallType == 0 && item.itemId > 0 && !result[item.itemId] && checkMallVo(item)
+               && (item.purchaseMaxNum <= 0 || int(quantities[item.id]) < item.purchaseMaxNum)
+               && (item.type != 2 || canShowRoleFashion(item)))
+            {
+               result[item.itemId] = true;
+            }
+         }
+         return result;
+      }
+
+      private function canShowRoleFashion(item:MallVo) : Boolean
+      {
+         var fashion:FashionVo = ItemVoManager.getIns().getFashionVoById(item.itemId);
+         var player:PlayerInfoVO = UserModelManager.getIns().getCurretPlayerInfo();
+         return fashion && (fashion.roleConditions == Unify.getRoleFrame(player.p1.charID)
+            || (player.p2 && fashion.roleConditions == Unify.getRoleFrame(player.p2.charID)));
+      }
+
+      private function isGiftBagCovered(item:MallVo, shopItems:Object) : Boolean
+      {
+         if(item.giveId)
+         {
+            for each(var bonus:String in item.giveId.split(";"))
+            {
+               if(bonus != "" && bonus != "-1" && bonus != "0" && !shopItems[int(bonus)])
+               {
+                  return false;
+               }
+            }
+         }
+         if(shopItems[item.itemId])
+         {
+            return true;
+         }
+         var manager:ItemVoManager = ItemVoManager.getIns();
+         var prop:PropVo = manager.getPropVoById(item.itemId);
+         if(!prop || !prop.rewardId)
+         {
+            return false;
+         }
+         var foundItems:Boolean = false;
+         for each(var entry:String in prop.rewardId.split(";"))
+         {
+            if(int(entry) <= 0)
+            {
+               return false;
+            }
+            var reward:RewardVo = manager.getRewardById(int(entry));
+            if(!reward || !reward.itemIds || reward.itemIds.length == 0 || reward.spirit > 0
+               || reward.pointTicket > 0 || reward.exp > 0 || reward.jjcMoney > 0 || reward.petjjcMoney > 0
+               || reward.fishProgress > 0 || reward.progress > 0 || reward.returnScore > 0 || reward.baoQuan > 0)
+            {
+               return false;
+            }
+            for each(var rewardItem:String in reward.itemIds)
+            {
+               if(!shopItems[int(rewardItem)])
+               {
+                  return false;
+               }
+               foundItems = true;
+            }
+         }
+         return foundItems;
+      }
+
+      public function getFilteredGiftBags() : Vector.<MallVo>
+      {
+         var shopItems:Object = getRegularShopItemIds();
+         var result:Vector.<MallVo> = new Vector.<MallVo>();
+         var filter:OfflineGiftBagFilter = new OfflineGiftBagFilter();
+         for each(var gift:MallVo in _giftBagVos)
+         {
+            if(filter.allowsGoods(gift.id) && !isGiftBagCovered(gift,shopItems)
+               && (!filter.hideUnknownRewards || filter.hasKnownContents(gift)))
+            {
+               result.push(gift);
+            }
+         }
+         return result;
+      }
+
+      private function ensureMallCatalog() : void
+      {
+         if(!hasBuildAllMallVo)
+         {
+            ItemProxy.buidAllMallVo();
+            hasBuildAllMallVo = true;
+         }
+      }
       public function updateMallVo() : void
       {
          _itemVos.length = 0;
@@ -172,11 +290,7 @@ package modules.mall.model
          _horseCollectShopBagVos.length = 0;
          _oldPlayerReturnVos.length = 0;
          _neZhaNewVos.length = 0;
-         if(!hasBuildAllMallVo)
-         {
-            ItemProxy.buidAllMallVo();
-            hasBuildAllMallVo = true;
-         }
+         ensureMallCatalog();
          for each(var _loc1_:MallVo in _mallVos)
          {
             if(checkMallVo(_loc1_))
@@ -265,30 +379,20 @@ package modules.mall.model
          }
       }
       
-      public function seekMallVo(param1:String) : Vector.<MallVo>
+      public function seekMallVo(query:String) : Vector.<MallVo>
       {
-         var _loc2_:RegExp = null;
-         var _loc4_:Array = null;
-         var _loc3_:Vector.<MallVo> = new Vector.<MallVo>();
-         for each(var _loc5_:MallVo in _mallVos)
+         var results:Vector.<MallVo> = new Vector.<MallVo>();
+         for each(var item:MallVo in _mallVos)
          {
-            _loc2_ = new RegExp(param1,"g");
-            _loc4_ = _loc5_.name.match(_loc2_);
-            if(_loc4_.length > 0)
+            if(item.mallType == 0 && (!query || (item.name && item.name.indexOf(query) >= 0)) && checkMallVo(item))
             {
-               if(_loc5_.mallType == 0)
-               {
-                  if(checkMallVo(_loc5_))
-                  {
-                     _loc3_.push(_loc5_);
-                  }
-               }
+               results.push(item);
             }
          }
-         selectMallData(_loc3_);
-         return _loc3_;
+         selectMallData(results);
+         return results;
       }
-      
+
       private function hasDungeon(param1:MallVo) : Boolean
       {
          var _loc3_:LevelConfigVO = null;

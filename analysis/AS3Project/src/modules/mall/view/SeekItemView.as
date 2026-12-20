@@ -77,13 +77,9 @@ package modules.mall.view
       
       private function onClick(param1:MouseEvent) : void
       {
-         var _loc2_:String = txtInput.text;
+         var _loc2_:String = txtInput.text.replace(/^\s+|\s+$/g,"");
          if(param1.currentTarget == btnSeek)
          {
-            if(_loc2_ == "")
-            {
-               return;
-            }
             clickType = 0;
          }
          else
