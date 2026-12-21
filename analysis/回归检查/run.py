@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import time
@@ -69,6 +70,75 @@ def sha_stream(f):
     return digest.hexdigest()
 
 
+def sandbox_entry(path):
+    """Inspect a sandbox entry without following NTFS reparse points."""
+    if not path.is_relative_to(SANDBOX):
+        raise RuntimeError(f"路径超出回归隔离目录 {path}")
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return None
+    if info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+        raise RuntimeError(f"隔离路径包含重解析点，停止操作 {path}")
+    return info
+
+
+def scratch_inventory():
+    """Return the generated file allowlist. Session and report trees are excluded."""
+    if SANDBOX.resolve() != HERE / "sandbox" or APP.resolve() != SANDBOX / "造梦西游4":
+        raise RuntimeError("回归隔离目录解析异常")
+    for folder in (SANDBOX, APP, APP/"sessions", SANDBOX/"reports"):
+        info = sandbox_entry(folder)
+        if info is not None and not stat.S_ISDIR(info.st_mode):
+            raise RuntimeError(f"预期为隔离目录 {folder}")
+    files, dirs = [], []
+
+    def visit(path, directory=False):
+        info = sandbox_entry(path)
+        if info is None:
+            return
+        if stat.S_ISDIR(info.st_mode) and directory:
+            for child in path.iterdir():
+                child_info = sandbox_entry(child)
+                if child_info is not None:
+                    visit(child, stat.S_ISDIR(child_info.st_mode))
+            dirs.append(path)
+        elif stat.S_ISREG(info.st_mode) and not directory:
+            files.append((path, info.st_size))
+        else:
+            raise RuntimeError(f"临时路径类型与预期不符 {path}")
+
+    for folder in (APP/"assets", APP/"config", APP/"test-data", SANDBOX/"magpie",
+                   SANDBOX/"explorer-display"):
+        visit(folder, directory=True)
+    for path in (SANDBOX/"Start-Game.cs", SANDBOX/"harness-compile.log",
+                 APP/"launcher.swf", APP/"ZaomengExploreQuality.xml", APP/"存档编辑.json"):
+        visit(path)
+    if SANDBOX.is_dir():
+        for path in SANDBOX.iterdir():
+            if re.fullmatch(r"new-[a-f0-9]{12}-launcher\.log", path.name):
+                visit(path)
+    if APP.is_dir():
+        for path in APP.iterdir():
+            if re.fullmatch(r"game-[a-f0-9]{16}\.swf", path.name):
+                visit(path)
+    return files, dirs
+
+
+def cleanup_sandbox():
+    files, dirs = scratch_inventory()
+    removed = size = 0
+    for path, length in files:
+        if sandbox_entry(path) is not None:
+            path.unlink()
+            removed += 1
+            size += length
+    for path in dirs:
+        if sandbox_entry(path) is not None:
+            path.rmdir()
+    return removed, size
+
+
 def prepare():
     if not (PROJECT / "Start-Game.cs").is_file() or SANDBOX.resolve().parent != HERE:
         raise RuntimeError("隔离目录或项目根目录不正确")
@@ -107,7 +177,8 @@ def prepare():
     result = subprocess.run(cmd, cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=90)
     (SANDBOX / "harness-compile.log").write_bytes(result.stdout)
     if result.returncode or not out.is_file():
-        raise RuntimeError("测试驱动编译失败，见 sandbox/harness-compile.log")
+        tail = result.stdout.decode("utf-8", errors="replace").strip().splitlines()[-8:]
+        raise RuntimeError("测试驱动编译失败。" + " | ".join(tail))
     sys.path.insert(0, str(SANDBOX / "explorer-display"))
     return importlib.import_module("launch")
 
@@ -206,6 +277,24 @@ def result_ok(dest):
     return r
 
 
+def inline_launcher_diagnostics(reason):
+    """Keep diagnostics in the report when the launcher log is temporary."""
+    match = re.search(r"，见 sandbox/(new-[a-f0-9]{12}-launcher\.log)$", reason)
+    if not match:
+        return reason
+    path = SANDBOX / match[1]
+    tail = ""
+    try:
+        info = sandbox_entry(path)
+        if info is not None and stat.S_ISREG(info.st_mode):
+            with path.open("rb") as log:
+                log.seek(max(0, info.st_size - 4096))
+                tail = log.read(4096).decode("utf-8", errors="replace").strip()
+    except (OSError, RuntimeError):
+        pass
+    return reason[:match.start()] + ("。启动日志末尾：" + tail if tail else "。未取得启动日志。")
+
+
 class Results:
     def __init__(self, variant, game, selected):
         self.variant, self.game, self.selected = variant, game, selected
@@ -222,6 +311,7 @@ class Results:
         self.rows[case] = {"状态": status, "结果": details, "会话": [x.name for x in sources]}
 
     def blocked(self, cases, reason):
+        reason = inline_launcher_diagnostics(reason)
         for case in cases:
             if not self.selected or case in self.selected:
                 self.rows[case] = {"状态": "阻塞", "结果": reason}
@@ -565,12 +655,14 @@ def protected_paths():
 
 @contextmanager
 def run_lock():
-    SANDBOX.mkdir(exist_ok=True)
-    if SANDBOX.resolve().parent!=HERE:
+    sandbox_entry(SANDBOX)
+    if SANDBOX.resolve() != HERE / "sandbox":
         raise RuntimeError("隔离目录指向外部")
+    SANDBOX.mkdir(exist_ok=True)
     path = SANDBOX/"regression.lock"
-    if path.resolve().parent!=SANDBOX.resolve():
-        raise RuntimeError("隔离锁文件指向外部")
+    info = sandbox_entry(path)
+    if info is not None and not stat.S_ISREG(info.st_mode):
+        raise RuntimeError("隔离锁路径不是常规文件")
     with path.open("a+b") as lock:
         lock.seek(0)
         try:
@@ -613,7 +705,12 @@ def run():
     if args.manual and args.case:
         parser.error("--manual 不接受 --case")
     with run_lock():
-        return perform(args,rows,automated,versions)
+        scratch_inventory()
+        try:
+            return perform(args,rows,automated,versions)
+        finally:
+            removed, size = cleanup_sandbox()
+            print(f"已清理 {removed} 个临时文件（{size:,} 字节），会话与报告已保留", flush=True)
 
 
 def perform(args, rows, automated, versions):
