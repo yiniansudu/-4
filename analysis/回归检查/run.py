@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from contextvars import ContextVar
 import csv
 from copy import deepcopy
 import hashlib
@@ -31,6 +33,7 @@ SDK = TOOLS / "Apache-Flex-SDK-4.16.1/apache-flex-sdk-4.16.1"
 JAVA = TOOLS / "EclipseTemurin-JRE-21.0.13/bin/java.exe"
 AIR = TOOLS / "AIR-Runtime-30.0.0.107"
 DESCRIPTOR = "test-data/Regression.xml"
+GROUP_DESCRIPTOR = ContextVar("group_descriptor", default=DESCRIPTOR)
 CASE_FILE = HERE / "检查项目录.csv"
 XP, SPIRIT, BOX, REWARD = 149100007, 198200002, 199800036, 179600025
 GIFT, HIGH_RECHARGE, COUPON_GIFT = 199200028, 172300001, 199300012
@@ -46,6 +49,8 @@ TOTAL = "modules.recharge.view::RechargeTotal6View"
 RECHARGE = "modules.recharge.view::RechargeSelectView"
 WARN = "org.moon::WarnBar"
 BASE = [[6500, "click", "btn_start"], [7500, "click", "start_save_btn"]]
+HD_CASES = ("HD-CAPTURE", "HD-DRAG", "HD-SWITCH", "HD-EXIT", "HD-BAG-RESTORE")
+HD_NOT_RUN = "需要用户明确允许的前台桌面，静默模式未启动 Magpie 或发送系统输入。请解锁后用 --interactive 单独复测。"
 
 
 def load(path):
@@ -128,8 +133,18 @@ def scratch_inventory():
 def cleanup_sandbox():
     files, dirs = scratch_inventory()
     removed = size = 0
+    descriptor = APP / DESCRIPTOR
+    reference = descriptor.read_bytes() if any(p == descriptor for p, _ in files) else b""
     for path, length in files:
         if sandbox_entry(path) is not None:
+            match = re.fullmatch(r"Regression-([a-f0-9]{32})\.xml", path.name)
+            anchor = b"<id>local.codex.ZaomengRegression</id>"
+            if match and path.parent == APP/"test-data" and reference.count(anchor) == 1:
+                # If the private job was cancelled, its worker may not have run finally.
+                app_id = "local.codex.ZaomengRegression.parallel." + match[1]
+                expected = reference.replace(anchor, f"<id>{app_id}</id>".encode("ascii"))
+                if length == len(expected) and path.read_bytes() == expected:
+                    discard_air_marker(Path(os.environ["APPDATA"]).resolve(strict=True) / app_id)
             path.unlink()
             removed += 1
             size += length
@@ -199,7 +214,7 @@ def native(game, name, steps, measure_start=False):
     dest.mkdir()
     adl = AIR / "bin/adl.exe"
     args = [str(adl), "-runtime", str(AIR / "runtime"), "-nodebug",
-            str(APP / DESCRIPTOR), str(APP), "--", tag, game, name,
+            str(APP / GROUP_DESCRIPTOR.get()), str(APP), "--", tag, game, name,
             json.dumps(steps, ensure_ascii=False, separators=(",", ":"))]
     start = time.monotonic()
     with (dest / "air-output.log").open("wb") as out:
@@ -316,6 +331,11 @@ class Results:
             if not self.selected or case in self.selected:
                 self.rows[case] = {"状态": "阻塞", "结果": reason}
 
+    def not_run(self, cases, reason):
+        for case in cases:
+            if self.should(case):
+                self.rows[case] = {"状态": "未执行", "结果": reason, "会话": []}
+
     def should(self, *cases):
         return not self.selected or any(c in self.selected for c in cases)
 
@@ -416,10 +436,13 @@ def frame_check(dest, button, bound, at):
     return {"最长应用帧间隔毫秒":slow,"门槛毫秒":bound,"样本数":len(values)}
 
 
+RECHARGE_CASES = ("ACTIVITY","GIFT-ORDER","GIFT-PAGES","GIFT-PURCHASE","GIFT-FUNDS","GIFT-COUPONS",
+    "WING","BODY","RECHARGE-OPEN","RECHARGE-FULL","RECHARGE-COPY",
+    "RECHARGE-CLAIM","RECHARGE-RELOAD","RECHARGE-OTHER")
+
+
 def gift_recharge(r):
-    ids = ("ACTIVITY","GIFT-ORDER","GIFT-PAGES","GIFT-PURCHASE","GIFT-FUNDS","GIFT-COUPONS",
-           "WING","BODY","RECHARGE-OPEN","RECHARGE-FULL","RECHARGE-COPY",
-           "RECHARGE-CLAIM","RECHARGE-RELOAD","RECHARGE-OTHER")
+    ids = RECHARGE_CASES
     if not r.should(*ids):
         return
     tier_ids = (196400012,196400063,150200003)
@@ -492,8 +515,11 @@ def gift_recharge(r):
             "重启后礼包奖励及购买余额保持一致"),dest,again)
 
 
+VIP_CASES = ("VIP-TOPUP","VIP-CLAIM","VIP-NO-DAILY","VIP-RELOAD","VIP-SLOTS")
+
+
 def vip(r):
-    ids=("VIP-TOPUP","VIP-CLAIM","VIP-NO-DAILY","VIP-RELOAD","VIP-SLOTS")
+    ids = VIP_CASES
     if not r.should(*ids):
         return
     def slots(seed):
@@ -538,8 +564,11 @@ def vip(r):
         r.add("VIP-SLOTS",test_slots,dest,other,compare)
 
 
+ITEM_CASES = ("ITEM-SINGLE","ITEM-BATCH-XP","ITEM-BATCH-SPIRIT","ITEM-BATCH-GIFT","ITEM-RELOAD")
+
+
 def items(r):
-    ids=("ITEM-SINGLE","ITEM-BATCH-XP","ITEM-BATCH-SPIRIT","ITEM-BATCH-GIFT","ITEM-RELOAD")
+    ids = ITEM_CASES
     if not r.should(*ids):
         return
     tracked=[XP,SPIRIT,BOX,REWARD]
@@ -672,15 +701,120 @@ def run_lock():
         yield
 
 
-def execute(launcher, variant, selected):
+def run_isolated_group(variant, game, cases, check):
+    """One result buffer per worker. Keep every same-profile restart in this call."""
+    part = Results(variant, game, cases)
+    try:
+        check(part)
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+        # The caller handles these as infrastructure errors. Preserve unrelated rows.
+        pending = cases.difference(part.rows)
+        if not pending:
+            raise
+        part.blocked(sorted(pending), f"{check.__name__} [{', '.join(sorted(cases))}] {exc}")
+    if set(part.rows) != cases:
+        raise AssertionError(f"{check.__name__} 分组结果与选择不一致 {cases ^ set(part.rows)}")
+    return part.rows
+
+
+def discard_air_marker(root):
+    """Remove only the empty AIR 30 marker created by this unique test app ID."""
+    version_dir = root / "#airversion"
+    version = version_dir / "30.0.0.107"
+    for path, is_directory in ((root, True), (version_dir, True), (version, False)):
+        try:
+            info = path.lstat()
+        except FileNotFoundError:
+            break
+        if (info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT or
+                (not stat.S_ISDIR(info.st_mode) if is_directory else
+                 not stat.S_ISREG(info.st_mode) or info.st_size != 0 or info.st_nlink != 1)):
+            raise RuntimeError(f"AIR 元数据路径异常，留待检查 {path}")
+    else:
+        version.unlink()
+    # rmdir refuses to remove unexpected runtime data or overwrite any other app.
+    for path in (version_dir, root):
+        try:
+            path.rmdir()
+        except FileNotFoundError:
+            pass
+
+
+def run_parallel_group(variant, game, cases, check):
+    """AIR forwards a repeated application ID to its primary instance."""
+    suffix = uuid.uuid4().hex
+    app_id = "local.codex.ZaomengRegression.parallel." + suffix
+    appdata = Path(os.environ["APPDATA"]).resolve(strict=True)
+    marker = appdata / app_id
+    if os.path.lexists(marker):
+        raise RuntimeError(f"临时 AIR 应用 ID 路径已存在 {marker}")
+    descriptor = f"test-data/Regression-{suffix}.xml"
+    reference = (APP / DESCRIPTOR).read_bytes()
+    anchor = b"<id>local.codex.ZaomengRegression</id>"
+    if reference.count(anchor) != 1:
+        raise RuntimeError("无法生成并发 AIR 应用描述")
+    with (APP / descriptor).open("xb") as f:
+        f.write(reference.replace(anchor, f"<id>{app_id}</id>".encode("ascii")))
+    token = GROUP_DESCRIPTOR.set(descriptor)
+    try:
+        return run_isolated_group(variant, game, cases, check)
+    finally:
+        GROUP_DESCRIPTOR.reset(token)
+        discard_air_marker(marker)
+
+
+def run_independent(result, jobs, play_behaviors, extra_behaviors):
+    # Longest chains first. Only synthetic inputs, unmodified config, unique profiles.
+    groups = (
+        (VIP_CASES, vip),
+        (RECHARGE_CASES, gift_recharge),
+        (ITEM_CASES, items),
+        (("KEY-C", "KEY-V", "KEY-B", "KEY-N"), play_behaviors),
+        (("BAG-VIP",), extra_behaviors),
+        (("ITEM-BATCH-SPECIAL",), extra_behaviors),
+        (("ALPACA",), extra_behaviors),
+    )
+    with ThreadPoolExecutor(max_workers=jobs, thread_name_prefix="air-check") as pool:
+        futures = []
+        for ids, check in groups:
+            cases = {c for c in ids if result.should(c)}
+            if cases:
+                futures.append(pool.submit(run_parallel_group, result.variant, result.game, cases, check))
+        # Join in submission order. Never write a shared Results from multiple workers.
+        for future in futures:
+            rows = future.result()
+            if result.rows.keys() & rows.keys():
+                raise AssertionError("检查编号分组重复")
+            result.rows.update(rows)
+
+
+def execute(launcher, variant, selected, jobs=1, *, interactive=False):
     game,digest=copy_build(launcher,variant)
     result=Results(variant,game,selected)
-    from window_checks import hd_window
     from play_checks import play_behaviors
-    for func in (mall_save_tasks, gift_recharge, vip, items, play_behaviors, fallbacks):
-        func(result)
-    if result.should("HD-CAPTURE","HD-DRAG","HD-SWITCH","HD-EXIT","HD-BAG-RESTORE"):
-        hd_window(result,launcher)
+    from extra_checks import extra_behaviors
+    # Startup/frames and HD need exclusive windows. A deactivation cancels bag
+    # drags, and fallbacks temporarily writes the sandbox config. Neither can overlap.
+    mall_save_tasks(result)
+    if jobs == 1 or len(selected) == 1:
+        for func in (gift_recharge, vip, items, play_behaviors, fallbacks, extra_behaviors):
+            func(result)
+    else:
+        run_independent(result, jobs, play_behaviors, extra_behaviors)
+        drag = {c for c in ("BAG-DRAG", "BAG-CROSS") if result.should(c)}
+        if drag:
+            result.rows.update(run_isolated_group(variant, game, drag, play_behaviors))
+        fallbacks(result)
+    if result.should(*HD_CASES):
+        if interactive:
+            from background_desktop import foreground_desktop_ready
+            if foreground_desktop_ready():
+                from window_checks import hd_window
+                hd_window(result, launcher)
+            else:
+                result.not_run(HD_CASES, "高清阶段没有已解锁的前台桌面，未发送系统输入")
+        else:
+            result.not_run(HD_CASES, HD_NOT_RUN)
     return {"版本":game,"SHA256":digest,"检查":result.rows,"合计":dict(Counter(
         row["状态"] for row in result.rows.values()))}
 
@@ -688,7 +822,12 @@ def execute(launcher, variant, selected):
 def run():
     parser=argparse.ArgumentParser(description="在隔离档回归所选版本，默认探索版")
     parser.add_argument("--version",choices=("stable","explore"),default="explore")
+    parser.add_argument("--jobs", type=int, choices=range(1, 5),
+                        default=min(4, max(1, (os.cpu_count() or 1) // 3)),
+                        help="独立功能组的并发上限，每 3 个逻辑处理器一组，最多 4 组。1 为原串行顺序")
     parser.add_argument("--case",action="append",default=[],help="只运行指定编号，可以多次使用")
+    parser.add_argument("--interactive", action="store_true",
+                        help="明确授权前台显示及高清系统输入。请先停止桌面操作和日常游戏")
     parser.add_argument("--manual",choices=("native","hd"),help="仅打开有声音的隔离档，供人工操作")
     parser.add_argument("--list",action="store_true",help="只列映射和可运行编号")
     args=parser.parse_args()
@@ -701,22 +840,109 @@ def run():
     automated={x["编号"] for x in rows if x["方式"]=="自动"}
     if set(args.case)-automated:
         parser.error("指定了未知编号或非自动项目")
-    versions=(args.version,)
     if args.manual and args.case:
         parser.error("--manual 不接受 --case")
     with run_lock():
         scratch_inventory()
+        if sys.stdout is None or sys.stderr is None:
+            # pythonw has no console. Retain any controller/cleanup traceback.
+            console = new_report_path().with_suffix(".controller.log")
+            console.parent.mkdir(exist_ok=True)
+            sys.stdout = sys.stderr = console.open("x", encoding="utf-8", buffering=1)
         try:
-            return perform(args,rows,automated,versions)
+            if args.interactive or args.manual:
+                from background_desktop import foreground_desktop_ready
+                if not foreground_desktop_ready():
+                    if args.manual:
+                        print("人工检查需要已解锁的前台桌面", file=sys.stderr)
+                        return 2
+                    return record_unexecuted(args, rows, automated, "前台桌面不可用或已锁定")
+                return perform(args, rows, automated, (args.version,))
+            return background_run(args, rows, automated)
         finally:
             removed, size = cleanup_sandbox()
             print(f"已清理 {removed} 个临时文件（{size:,} 字节），会话与报告已保留", flush=True)
 
 
-def perform(args, rows, automated, versions):
-    protected=protected_paths()
-    launcher=prepare()
+def new_report_path():
+    return SANDBOX/"reports"/(time.strftime("%Y%m%d-%H%M%S")+"-"+uuid.uuid4().hex[:12]+".json")
+
+
+def report_header(args, rows):
+    return {"启动规则": args.version, "检查筛选": args.case, "版本结果": {},
+            "非自动": dict(Counter(x["方式"] for x in rows if x["方式"] != "自动"))}
+
+
+def check_protection(report, protected):
+    after = protected_paths()
+    keys = protected.keys() | after.keys()
+    changed = sorted(key for key in keys if protected.get(key) != after.get(key))
+    report["保护检查"] = {"对比路径数": len(keys), "变化路径": changed}
+    return changed
+
+
+def record_unexecuted(args, rows, automated, reason, *, out=None, protected=None, blocked=False):
+    out = out or new_report_path()
+    report = report_header(args, rows)
+    expected = set(args.case) or automated
+    result = Results(args.version, None, expected)
+    if blocked:
+        result.blocked(sorted(expected), reason)
+    else:
+        result.not_run(sorted(expected), reason)
+    report["版本结果"][args.version] = {
+        "检查": result.rows, "合计": dict(Counter(v["状态"] for v in result.rows.values()))}
+    changed = check_protection(report, protected if protected is not None else protected_paths())
+    dump(out, report)
+    print(out, flush=True)
+    return 1 if changed or blocked else 2
+
+
+def background_run(args, rows, automated):
+    from background_desktop import PREFIX, run_on_private_desktop
+
+    if (set(args.case) or automated) <= set(HD_CASES):
+        return record_unexecuted(args, rows, automated, HD_NOT_RUN)
+    protected = protected_paths()
+    out = new_report_path()
+    out.parent.mkdir(exist_ok=True)
+    name = PREFIX + uuid.uuid4().hex
+    cmd = [sys.executable, "-B", "-X", "utf8", str(HERE/"background_worker.py"),
+           name, str(out), json.dumps(vars(args), ensure_ascii=False)]
+    print("静默回归开始。会话及结果将写入", out, flush=True)
+    try:
+        code = run_on_private_desktop(name, cmd, HERE)
+    except (OSError, RuntimeError, TimeoutError) as exc:
+        # No fallback to the user's desktop.
+        code = 1
+        error = str(exc)
+        out.with_suffix(".controller.log").write_text(error + "\n", encoding="utf-8")
+        print(error, file=sys.stderr)
+    else:
+        error = f"私有桌面工作进程退出 {code}，未生成可读报告"
+    try:
+        done = load(out)
+        variant = done["版本结果"][args.version]
+        if set(variant["检查"]) != (set(args.case) or automated):
+            raise ValueError("工作进程没有写完检查结果")
+    except (OSError, ValueError, KeyError, TypeError):
+        return record_unexecuted(args, rows, automated, error + "。详情见同名 worker.log（如已创建）",
+                                 out=out, protected=protected, blocked=True)
+    changed = check_protection(done, protected)
+    dump(out, done)
+    print(args.version, variant["合计"], flush=True)
+    print(out, flush=True)
+    if changed or code not in (0, 2) or variant["合计"].get("失败") or variant["合计"].get("阻塞"):
+        if code not in (0, 1, 2):
+            print(error, file=sys.stderr)
+        return 1
+    return 2 if variant["合计"].get("未执行") else 0
+
+
+def perform(args, rows, automated, versions, *, report_path=None):
+    protected = protected_paths()
     if args.manual:
+        launcher = prepare()
         from window_checks import use_disposable_magpie
         if args.manual=="hd":
             use_disposable_magpie(launcher)
@@ -725,15 +951,15 @@ def perform(args, rows, automated, versions):
         print("回归隔离档",name,flush=True)
         launcher.run(args.manual,SANDBOX,DESCRIPTOR,name,[[0,"audible"]],args.version)
         return 0
-    out=SANDBOX/"reports"/(time.strftime("%Y%m%d-%H%M%S")+"-"+uuid.uuid4().hex[:6]+".json")
-    report={"启动规则":args.version,"检查筛选":args.case,"版本结果":{},
-            "非自动":dict(Counter(x["方式"] for x in rows if x["方式"]!="自动"))}
-    expected=set(args.case) or automated
+    out = report_path or new_report_path()
+    report = report_header(args, rows)
+    expected = set(args.case) or automated
     try:
         for v in versions:
             print("开始回归",v,flush=True)
             try:
-                done=execute(launcher,v,set(args.case))
+                launcher = prepare()
+                done=execute(launcher,v,set(args.case),args.jobs,interactive=args.interactive)
             except (OSError,ValueError,RuntimeError,subprocess.SubprocessError) as exc:
                 done={"检查":{c:{"状态":"阻塞","结果":str(exc)} for c in sorted(expected)},
                       "合计":{"阻塞":len(expected)}}
@@ -742,17 +968,18 @@ def perform(args, rows, automated, versions):
             dump(out,report)
             print(v,done.get("版本","未能启动"),done["合计"],flush=True)
     finally:
-        after=protected_paths()
-        keys=protected.keys() | after.keys()
-        changed=sorted(key for key in keys if protected.get(key)!=after.get(key))
-        report["保护检查"]={"对比路径数":len(keys),"变化路径":changed}
+        changed = check_protection(report, protected)
         dump(out,report)
     print(out,flush=True)
-    return int(bool(changed) or any(v["合计"].get("失败",0) or v["合计"].get("阻塞",0)
-                   for v in report["版本结果"].values()))
+    counts = [v["合计"] for v in report["版本结果"].values()]
+    if changed or any(c.get("失败") or c.get("阻塞") for c in counts):
+        return 1
+    return 2 if any(c.get("未执行") for c in counts) else 0
 
 
 if __name__=="__main__":
+    # The group modules import run. Share its descriptor context with the CLI.
+    sys.modules["run"] = sys.modules[__name__]
     # Assertions are the checks. Running Python with -O would disable them.
     if not __debug__:
         raise SystemExit("请在未启用 Python -O 的情况下执行回归")

@@ -52,14 +52,15 @@ def build(paths, recheck_probes, version):
          "|---|---|---:|---:|---:|---:|---:|"]
     label=VARIANTS[version]
     statuses=Counter(r["状态"] for r in latest[version].values())
-    missing=len(expected)-len(latest[version])
-    out.append(f"| {label} | `{by_version[version][0]}` | {statuses['通过']} | {statuses['失败']} | {statuses['阻塞']} | {missing} | {statuses['通过']}/{len(expected)}（{statuses['通过']/len(expected):.1%}） |")
+    missing=len(expected)-len(latest[version])+statuses["未执行"]
+    build_name,digest=by_version.get(version,("未启动","未获取"))
+    out.append(f"| {label} | `{build_name}` | {statuses['通过']} | {statuses['失败']} | {statuses['阻塞']} | {missing} | {statuses['通过']}/{len(expected)}（{statuses['通过']/len(expected):.1%}） |")
     counts=Counter(r["方式"] for r in rows)
-    out += ["",f"本轮只验收{label}。该构建的 SHA-256 为 `{by_version[version][1]}`。"]
+    out += ["",f"本轮只验收{label}。该构建的 SHA-256 为 `{digest}`。"]
     if version == "stable":
         out.append("按最新要求停止探索版复测。已启动的探索版记录只留作中途证据，不列入本轮统计。")
     out += [f"另有 {counts['人工']} 项人工、{counts['尚未固化']} 项尚未固化、{counts['已替换']} 项已由新规则替换。"
-            "通过率以所有自动项为分母，这三类不进入分子或分母。","",
+            "通过率以所有自动项为分母，静默模式未执行的自动项计入未测。人工、未固化、已替换三类不进入分子或分母。","",
             "### 逐项结果","",f"| 编号 | 问题 | {label} |","|---|---|---|"]
     for row in rows:
         k=row["编号"]

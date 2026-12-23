@@ -300,6 +300,69 @@ package
          return result;
       }
 
+      // Test-only probes for isolated profiles. Never write the page index or rewards.
+      private function extraProbe(a:Array):void
+      {
+         var data:Object = {};
+         var bag:DisplayObject = find(stage,"modules.backPack::BackPackModule");
+         if(a[1] == "low-vip" || a[1] == "vip-page") {
+            var vip:Object = domain.getDefinition("models.managers.VipModelManager")["getIns"]();
+            var users:Object = domain.getDefinition("models.managers.UserModelManager")["getIns"]();
+            var current:Object = users.getCurretPlayerInfo(), rootPlayer:Object = users.getRootPlayInfo();
+            if(a[1] == "low-vip") {
+               data.initial = [vip.vipLevel,current.vipLevel,rootPlayer.vipLevel];
+               data.bagOpen = Boolean(bag);
+               vip.setVipData(0,0);
+               current.vipLevel = current.vipExp = rootPlayer.vipLevel = rootPlayer.vipExp = 0;
+            } else if(bag) {
+               data.tab = Object(bag).tabbarIndex;
+               var bar:Object = find(bag,"org.moon.sun::McNextPrevNumBar");
+               data.page = bar ? bar.getCurrentPaget() : null;
+               var labels:Array = [];
+               walk(bar as DisplayObject,"label",labels);
+               data.labels = [];
+               for each(var label:TextField in labels) data.labels.push(label.text);
+            }
+            data.vip = [vip.vipLevel,current.vipLevel,rootPlayer.vipLevel];
+         } else if(a[1] == "alpaca-probe") {
+            var activity:DisplayObject = find(stage,"modules.activity::ActivityModule");
+            var cards:Array = [];
+            walk(activity,"IconBtn",cards);
+            walk(activity,"::IconBtn",cards);
+            data.cards = cards.length;
+            var view:DisplayObject = find(stage,"modules.activity.view::ActivityCopyView");
+            data.open = Boolean(view);
+            if(view) {
+               data.id = Object(view).dataVo.id;
+               data.copy = Object(view).copyId;
+               data.enter = Boolean(find(view,"btn_jrfb"));
+               data.text = collectText(view);
+            }
+         } else if(a[1] == "special-open") {
+            var slot:Object = findBagSlot(bag,int(a[3]));
+            if(slot) slot.newDispatchEvent("click");
+            var menu:DisplayObjectContainer = find(stage,"::BackpackMenu") as DisplayObjectContainer;
+            var useItem:Object = menu ? menu.getChildByName("3") : null;
+            data.single = Boolean(useItem);
+            data.batch = Boolean(menu && (menu.getChildByName("12") || menu.getChildByName("13")));
+            if(useItem) useItem.newDispatchEvent("event-up");
+         } else if(a[1] == "special-panel") {
+            var panel:DisplayObject = find(stage,"modules.backPack.view::SelectPropBoxView");
+            data.open = Boolean(panel);
+            data.batch = Boolean(find(stage,"modules.batch::BatchModule"));
+            if(panel) {
+               data.item = Object(panel).param.itemId;
+               data.index = Object(panel).selectIndex;
+               data.controls = Boolean(find(panel,"btn_sure") && find(panel,"btn_cancel"));
+               if(a.length > 3) {
+                  var choice:Object = findBagSlot(panel,int(a[3]));
+                  if(choice) choice.newDispatchEvent("click");
+               }
+            }
+         }
+         dump("obs-" + a[2] + ".json",JSON.stringify(data));
+      }
+
       private function tick() : void
       {
          var a:Array = null;
@@ -491,6 +554,8 @@ package
             fileHandler.note(a.join(" "));
             (stage.focus || this.game).dispatchEvent(new KeyboardEvent(a[2],true,true,0,a[3]));
          }
+         if(a[1] == "low-vip" || a[1] == "vip-page" || a[1] == "alpaca-probe" ||
+            a[1] == "special-open" || a[1] == "special-panel") extraProbe(a);
          if(a[1] == "bag-probe") {
             var live:Object = find(stage,"modules.backPack::BackPackModule");
             if(live) recordBag(live,a[2]);
