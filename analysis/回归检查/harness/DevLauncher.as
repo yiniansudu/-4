@@ -415,6 +415,66 @@ package
          dump("obs-" + a[2] + ".json",JSON.stringify(data));
       }
 
+      private var recipeIds:Array = [];
+      private var recipeProps:Array = [];
+
+      private function hasRecipeImage(prop:Object):Boolean
+      {
+         if(!prop.hasIcon || !prop.numChildren) return false;
+         var image:Bitmap = prop.getChildAt(0) as Bitmap;
+         return image && image.visible && image.alpha > 0 && image.bitmapData &&
+            !image.bitmapData.getColorBoundsRect(0xff000000,0,false).isEmpty();
+      }
+
+      private function recipeIcons(action:String):void
+      {
+         var manager:Object = domain.getDefinition("modules.refine.model.RefineModelManager")["getIns"]();
+         var book:DisplayObject = find(stage,"modules.refine.view::HandbookView");
+         var control:Object = find(book,"org.moon.sun::McNextPrevNumBar");
+         if(!control) throw new Error("Missing recipe handbook");
+         if(action == "page") {
+            var entries:Array = manager.handBookData(2);
+            for(var index:int = 0; index < entries.length; index++) {
+               if(entries[index].id == 144200024) {
+                  control.setCurrentPaget(1 + int(index / 4));
+                  return;
+               }
+            }
+            throw new Error("Missing blue firework recipe");
+         }
+         var prop:Object;
+         if(action == "start") {
+            var cells:Array = [], shown:Array = [], blank:Array = [];
+            walk(book,"modules.utils.prop::Prop",cells);
+            for each(prop in cells) {
+               shown.push(prop.ID);
+               if(!hasRecipeImage(prop)) blank.push(prop.ID);
+            }
+            var ids:Object = {};
+            for each(var recipe:Object in manager.composeVos) {
+               ids[recipe.id] = true;
+               for each(var group:String in recipe.itemIds) {
+                  for each(var material:String in group.split(",")) ids[material] = true;
+               }
+            }
+            for(var key:String in ids) recipeIds.push(int(key));
+            dump("obs-book.json",JSON.stringify({shown:shown,blank:blank,page:control.getCurrentPaget(),
+                 recipes:manager.composeVos.length,ids:recipeIds}));
+         } else if(action == "load") {
+            var PropClass:Class = domain.getDefinition("modules.utils.prop.Prop") as Class;
+            var end:int = Math.min(recipeIds.length,recipeProps.length + 50);
+            while(recipeProps.length < end) recipeProps.push(new PropClass(recipeIds[recipeProps.length]));
+         } else if(action == "check") {
+            var failed:Array = [];
+            for each(prop in recipeProps) {
+               if(!hasRecipeImage(prop)) failed.push(prop.ID);
+               prop.dispose();
+            }
+            dump("obs-icons.json",JSON.stringify({checked:recipeProps.length,failed:failed}));
+            recipeProps = [];
+         }
+      }
+
       private function mapFrames(node:DisplayObject, depth:int, rows:Array):void
       {
          if(!node || depth > 4) return;
@@ -458,6 +518,7 @@ package
          {
             return;
          }
+         if(a[1] == "recipe-icons") recipeIcons(a[2]);
          if(a[1] == "map-frames") {
             var mapSamples:Array = [];
             mapFrames(find(stage,a[2]),0,mapSamples);

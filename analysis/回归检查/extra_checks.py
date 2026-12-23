@@ -2,8 +2,9 @@
 import json
 import re
 import uuid
+import xml.etree.ElementTree as ET
 
-from run import (BASE, BAG, GIFT_VIEW, WARN, click, count, get_obs, get_state, goods,
+from run import (APP, BASE, BAG, GIFT_VIEW, WARN, click, count, get_obs, get_state, goods,
                  load, log, native, nth, probes, profile, result_ok, state)
 
 
@@ -116,7 +117,7 @@ def extra_behaviors(r):
     for case, test in (("ALPACA", alpaca), ("ITEM-BATCH-SPECIAL", special_box),
                        ("BAG-VIP", low_vip), ("REFINE-PAGE", refine_page),
                        ("WORLD-XUMI", world_xumi), ("NEW-NEZHA", new_nezha),
-                       ("GIFT-NINE", gift_nine)):
+                       ("GIFT-NINE", gift_nine), ("REFINE-ICONS", refine_icons)):
         if r.should(case):
             test(r)
 
@@ -187,6 +188,29 @@ def gift_nine(result):
         return "扣 17111 点券；开箱得到逍遥狗和两个宝石袋，重启一致"
 
     result.add("GIFT-NINE", check, dest, again)
+
+
+def refine_icons(result):
+    recipes = ET.parse(APP / "config/Compose.xml").getroot()
+    ids = {int(row.findtext("id")) for row in recipes}
+    ids.update(int(item) for row in recipes for item in re.split("[;,]", row.findtext("itemId")))
+    steps = BASE + [[11400, "notify", "CMD_CREATE_REFINE", 1], [18400, "notify", "OPEN_HANDBOOK"],
+                    [19200, "inside", "btn_2", "modules.refine.view::HandbookView"],
+                    [20100, "recipe-icons", "page"], [22500, "shot"], [22800, "recipe-icons", "start"]]
+    steps += [[23200 + index * 1300, "recipe-icons", "load"] for index in range((len(ids) + 49) // 50)]
+    end = steps[-1][0] + 15000
+    dest = native(result.game, profile(), steps + [[end, "recipe-icons", "check"], [end + 700, "exit"]])
+
+    def check():
+        book, icons = get_obs(dest, "book"), get_obs(dest, "icons")
+        assert book["recipes"] == len(recipes) and set(book["ids"]) == ids
+        assert icons["checked"] == len(ids), icons
+        assert not icons["failed"], sorted(icons["failed"])
+        assert {144100025, 144200024} <= set(book["shown"]) and not book["blank"], (book["shown"], book["blank"])
+        healthy(dest)
+        return {"配方": len(recipes), "材料与产物去重": len(ids), "礼炮页": book["page"], "空图": icons["failed"]}
+
+    result.add("REFINE-ICONS", check, dest)
 
 
 def refine_page(r):

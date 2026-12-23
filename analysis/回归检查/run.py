@@ -772,6 +772,7 @@ def run_independent(result, jobs, play_behaviors, extra_behaviors):
         (("ITEM-BATCH-SPECIAL",), extra_behaviors),
         (("ALPACA",), extra_behaviors),
         (("REFINE-PAGE",), extra_behaviors),
+        (("REFINE-ICONS",), extra_behaviors),
         (("WORLD-XUMI", "NEW-NEZHA", "GIFT-NINE"), extra_behaviors),
     )
     with ThreadPoolExecutor(max_workers=jobs, thread_name_prefix="air-check") as pool:
