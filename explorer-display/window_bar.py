@@ -7,6 +7,7 @@ LRESULT = c.c_ssize_t
 WNDPROC = c.WINFUNCTYPE(LRESULT, w.HWND, w.UINT, w.WPARAM, w.LPARAM)
 WINEVENTPROC = c.WINFUNCTYPE(None, w.HANDLE, w.DWORD, w.HWND, w.LONG, w.LONG, w.DWORD, w.DWORD)
 EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MINIMIZEEND = 0x0016, 0x0017
+EVENT_SYSTEM_FOREGROUND = 0x0003
 TITLE = '造梦西游4 · 探索版'
 CLASS = 'ZaomengExplorerCaption'
 WM_TIMER, WM_NCHITTEST, WM_SYSCOMMAND = 0x0113, 0x0084, 0x0112
@@ -31,6 +32,7 @@ class WindowBar:
         self.restore_pending = False
         self.ready_since = None
         self.restore_hook = None
+        self.foreground_hook = None
         self.caption = None
         self.timer = 0
         self.drag = None
@@ -92,6 +94,19 @@ class WindowBar:
                    w.DWORD, w.DWORD, w.DWORD)
         self.restore_hook = hook(EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MINIMIZEEND,
                                  None, self.event_callback, game.pid, 0, 0)
+        self.activation_callback = WINEVENTPROC(self.on_output_foreground)
+        self.foreground_hook = hook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND,
+                                    None, self.activation_callback, magpie.pid, 0, 0)
+
+    def on_output_foreground(self, hook, event, hwnd, obj, child, thread, timestamp):
+        if hwnd and not obj and not child and hwnd == self.scaled_window():
+            self.activate_source(hwnd)
+
+    def activate_source(self, scaled):
+        if (not self.drag and time.monotonic() >= self.minimize_sent
+                and self.game.poll() is None and not self.iconic(self.source)
+                and self.get_prop(scaled, 'Magpie.Windowed') and self.foreground() == scaled):
+            self.focus(self.source)
 
     def on_restore_event(self, hook, event, hwnd, obj, child, thread, timestamp):
         if hwnd != self.source or obj or child:
@@ -150,6 +165,9 @@ class WindowBar:
 
         rect = w.RECT()
         foreground = self.foreground()
+        if scaled and foreground == scaled and not self.restore_pending:
+            self.activate_source(scaled)
+            foreground = self.foreground()
         if self.restore_pending:
             if foreground in (self.caption, scaled) and foreground:
                 # Only hand back activation from windows belonging to this session.
@@ -235,6 +253,8 @@ class WindowBar:
         return self.default(hwnd, message, wp, lp)
 
     def dispose(self):
+        if self.foreground_hook:
+            self.unhook(self.foreground_hook)
         if self.restore_hook:
             self.unhook(self.restore_hook)
         if self.timer:
