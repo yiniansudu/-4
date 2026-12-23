@@ -1,6 +1,10 @@
 ﻿"""窄场景静默回归。只向私有桌面中的临时 AIR 会话输入样例，不控制用户桌面或系统输入。"""
-from run import (BASE, BAG, click, count, get_obs, get_state, load, native,
-                 nth, profile, result_ok, state)
+import json
+import re
+import uuid
+
+from run import (BASE, BAG, GIFT_VIEW, WARN, click, count, get_obs, get_state, goods,
+                 load, log, native, nth, probes, profile, result_ok, state)
 
 
 def healthy(dest):
@@ -110,9 +114,79 @@ def special_box(r):
 
 def extra_behaviors(r):
     for case, test in (("ALPACA", alpaca), ("ITEM-BATCH-SPECIAL", special_box),
-                       ("BAG-VIP", low_vip), ("REFINE-PAGE", refine_page)):
+                       ("BAG-VIP", low_vip), ("REFINE-PAGE", refine_page),
+                       ("WORLD-XUMI", world_xumi), ("NEW-NEZHA", new_nezha),
+                       ("GIFT-NINE", gift_nine)):
         if r.should(case):
             test(r)
+
+
+def world_xumi(result):
+    name = profile(lambda seed: seed[0]["data"]["p1"].update(level=80))
+    steps = BASE + [[12500 + index * 100, "map-frames", "s3"] for index in range(34)]
+    steps += [click(17000, "btn_sj"), [19000, "map-frames", "st2"], click(19900, "st2"),
+              [27200, "shot"], [27900, "exit"]]
+    dest = native(result.game, name, steps)
+
+    def check():
+        healthy(dest)
+        events = log(dest)
+        samples = [(int(time), json.loads(rows)) for time, rows in
+                   re.findall(r"\[(\d+)\] MAP_FRAMES (.+)", events)]
+        assert len(samples) == 35 and samples[-1][1] and samples[-1][1][0][0] == "st2" and samples[-1][1][0][5]
+        pulse = [(time, rows[1][1]) for time, rows in samples[:-1]
+                 if len(rows) > 1 and rows[0][:2] == ["s3", 2] and rows[1][2] == 20]
+        assert len(pulse) == 34, pulse
+        frames = sum((after[1] - before[1]) % 20 for before, after in zip(pulse, pulse[1:]))
+        rate = 1000 * frames / (pulse[-1][0] - pulse[0][0])
+        assert 9 <= rate <= 11, rate
+        assert '"mid":1004' in events and "::TownBattleMap " in (dest/"27200.txt").read_text("utf8")
+        return {"高亮帧每秒": round(rate, 2), "须弥山": 1004}
+
+    result.add("WORLD-XUMI", check, dest)
+
+
+def new_nezha(result):
+    steps = BASE + [click(9500, "btn_singleton"), click(11700, "btn7"), click(12500, "startBtn")]
+    steps += [click(14100 + index * 180, "cartoon_4") for index in range(10)]
+    dest = native(result.game, "new-" + uuid.uuid4().hex[:12], steps + [[27200, "shot"], [27900, "exit"]])
+
+    def check():
+        healthy(dest)
+        events = log(dest)
+        assert '"roleId1":20002' in events and '"mid":1039' in events
+        assert "::New3BattleMap " in (dest/"27200.txt").read_text("utf8")
+        return "哪吒新档已进入 1039，战斗地图存在"
+
+    result.add("NEW-NEZHA", check, dest)
+
+
+def gift_nine(result):
+    ids = [199700017, 144700003, 196400001, 196300001]
+    name = profile()
+    steps = BASE + [click(11400, "btn_hd"), [14000, "card", 258, 250], [16100, "giftlist"],
+                    nth(16500, GIFT_VIEW, "btn_next"), nth(17400, GIFT_VIEW, "btn_next"),
+                    [18300, "probe", "third"], state(19000, "before", ids), nth(19600, GIFT_VIEW, "btn_gm", 2),
+                    nth(20400, WARN, "sure"), state(21500, "bought", ids), nth(22000, GIFT_VIEW, "btn_close"),
+                    click(22900, "btn_bb"), [24300, "bag-tab", "btn_dj"], [25300, "consume", ids[0]],
+                    state(26700, "used", ids), [28000, "exit"]]
+    dest = native(result.game, name, steps)
+    again = native(result.game, name, BASE + [state(11900, "reload", ids), [12400, "exit"]])
+
+    def check():
+        healthy(dest)
+        healthy(again)
+        assert [item["id"] for item in goods(probes(dest)["third"])] == [10763, 11924, 12323]
+        before = get_state(dest, "before")
+        for label in ("bought", "used", "reload"):
+            current = get_state(again if label == "reload" else dest, label)
+            assert before["gem"] - current["gem"] == 17111, label
+            amounts = [1, 0, 0, 0] if label == "bought" else [0, 1, 1, 1]
+            for item, amount in zip(ids, amounts):
+                assert count(current, item) == tuple(value + amount for value in count(before, item)), (item, label)
+        return "扣 17111 点券；开箱得到逍遥狗和两个宝石袋，重启一致"
+
+    result.add("GIFT-NINE", check, dest, again)
 
 
 def refine_page(r):

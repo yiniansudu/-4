@@ -415,6 +415,17 @@ package
          dump("obs-" + a[2] + ".json",JSON.stringify(data));
       }
 
+      private function mapFrames(node:DisplayObject, depth:int, rows:Array):void
+      {
+         if(!node || depth > 4) return;
+         var clip:MovieClip = node as MovieClip;
+         var info:Array = [node.name,clip ? clip.currentFrame : 0,clip ? clip.totalFrames : 0,node.alpha,node.filters.length];
+         if(clip) info.push(clip.mouseEnabled,clip.isPlaying);
+         if(node.filters.length) info.push(String(node.filters[0]));
+         rows.push(info);
+         if(clip) for(var child:int = 0; child < clip.numChildren; child++) mapFrames(clip.getChildAt(child),depth+1,rows);
+      }
+
       private function tick() : void
       {
          var a:Array = null;
@@ -446,6 +457,11 @@ package
          if(Boolean(this.errors) && Boolean(!(this.earlySave && this.errors == 1)) && a[1] != "shot" && a[1] != "state" && a[1] != "consume")
          {
             return;
+         }
+         if(a[1] == "map-frames") {
+            var mapSamples:Array = [];
+            mapFrames(find(stage,a[2]),0,mapSamples);
+            fileHandler.note("MAP_FRAMES " + JSON.stringify(mapSamples));
          }
          if(a[1] == "mark") {
             fileHandler.note("mark " + a[2]);
