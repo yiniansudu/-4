@@ -8,7 +8,9 @@ package models
    import flash.display.Loader;
    import flash.events.Event;
    import flash.utils.ByteArray;
+   import flash.utils.getTimer;
    import flash.utils.setTimeout;
+   import dragonBones.factories.NativeFactory;
    import models.managers.DragonResourceManager;
    
    public class DragonParamLoader
@@ -23,6 +25,12 @@ package models
       private var _bun:AssetBundleLoader;
       
       private var isDelete:Boolean;
+
+      private static const READY_TIMEOUT_MS:uint = 30000;
+
+      private var waitStarted:int;
+
+      private var waitingFactory:NativeFactory;
       
       private var skeJson:*;
       
@@ -159,20 +167,34 @@ package models
       private function onc1(... rest) : void
       {
          var _loc2_:AssetItem = rest[0];
-         DragonResourceManager.getIns().buildRes(_loc2_.url,_loc2_.data);
+         var manager:DragonResourceManager = DragonResourceManager.getIns();
+         manager.buildRes(_loc2_.url,_loc2_.data);
+         waitingFactory = manager.getFactory(_loc2_.url);
+         waitStarted = getTimer();
          setTimeout(this.ready,33);
       }
       
       private function ready() : void
       {
-         var _loc1_:Boolean = DragonResourceManager.getIns().getAllReady();
-         if(_loc1_)
+         if(isDelete)
          {
-            this.callBack.call(null,[this.url]);
+            return;
          }
-         else
+         var manager:DragonResourceManager = DragonResourceManager.getIns();
+         var current:Boolean = waitingFactory != null && manager.getFactory(url) === waitingFactory;
+         // 正常加载仍按原来的全局就绪条件等待。超时后只允许本次已就绪的工厂回调。
+         if(current && !manager.getAllReady() && uint(getTimer() - waitStarted) < READY_TIMEOUT_MS)
          {
             setTimeout(this.ready,33);
+            return;
+         }
+         var done:Function = callBack;
+         isDelete = true;
+         callBack = null;
+         waitingFactory = null;
+         if(current && manager.getFactoryReady(url))
+         {
+            done.call(null,[url]);
          }
       }
    }

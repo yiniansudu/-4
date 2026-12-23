@@ -142,6 +142,8 @@ package com.game.engine.utils
          }
          if(_txt.maxScrollV > 1000)
          {
+            _txt.text = "";
+            __test = "";
          }
          _loc3_ = getTimer();
          _loc2_ = "-->" + rest + "\n";

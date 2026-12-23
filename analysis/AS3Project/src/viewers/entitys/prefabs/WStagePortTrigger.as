@@ -15,7 +15,7 @@ package viewers.entitys.prefabs
       
       private var _stagerec:Rectangle;
       
-      private var _int:int;
+      private var _int:uint;
       
       private var __totalTime:int = 2000;
       
@@ -74,6 +74,7 @@ package viewers.entitys.prefabs
                BattleMap(BattleMap.Ins).updateRightWall2(_stagerec.x + _stagerec.width);
             }
          }
+         stopStageTimer();
          if(__totalTime == 0)
          {
             this.ddd();
@@ -85,11 +86,26 @@ package viewers.entitys.prefabs
          super.onEnter(param1);
       }
       
+      override public function destroy() : void
+      {
+         stopStageTimer();
+         super.destroy();
+      }
+
+      private function stopStageTimer() : void
+      {
+         if(_int)
+         {
+            clearInterval(_int);
+            _int = 0;
+         }
+      }
+
       private function ddd() : void
       {
          if(deleted)
          {
-            clearInterval(_int);
+            stopStageTimer();
             return;
          }
          if(BattleModelManager.getIns().stagePort)
@@ -109,7 +125,7 @@ package viewers.entitys.prefabs
                   BattleModelManager.getIns().stagePort.x = this._stagerec.x;
                   BattleModelManager.getIns().stagePort.y = this._stagerec.y;
                }
-               clearInterval(_int);
+               stopStageTimer();
                if(this.objvo.properties.resetTime)
                {
                   __totalTime = this.objvo.properties.time;

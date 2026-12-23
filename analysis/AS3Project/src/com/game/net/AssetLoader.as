@@ -32,6 +32,8 @@ package com.game.net
       private var byte:ByteArray;
       
       private var loader:Loader;
+
+      private var textureItem:AssetItem;
       
       public var name:String;
       
@@ -46,6 +48,12 @@ package com.game.net
       public function AssetLoader()
       {
          super();
+         _bytesLen = [];
+         initUrlLoader();
+      }
+
+      private function initUrlLoader() : void
+      {
          _urlLoader = new URLLoader();
          _urlLoader.dataFormat = "binary";
          _urlLoader.addEventListener("ioError",onIoError);
@@ -53,7 +61,6 @@ package com.game.net
          _urlLoader.addEventListener("progress",onLoadProgress);
          _urlLoader.addEventListener("complete",onUrlLoaderComplete);
          _urlLoader.addEventListener("open",onOpen);
-         _bytesLen = [];
       }
       
       private function onOpen(param1:Event) : void
@@ -71,6 +78,10 @@ package com.game.net
       
       private function onUrlLoaderComplete(param1:Event) : void
       {
+         if(param1.currentTarget !== _urlLoader || !_queueList.length)
+         {
+            return;
+         }
          var _loc2_:Number = Number(NaN);
          var _loc5_:SwfParser = null;
          var _loc4_:Array = null;
@@ -295,6 +306,7 @@ package com.game.net
          var lContext:* = new LoaderContext();
          lContext.allowCodeImport = true;
          lContext.applicationDomain = new ApplicationDomain();
+         textureItem = AssetItem(_queueList[0]);
          loader = new Loader();
          loader.contentLoaderInfo.addEventListener("complete",onLoaderComplete);
          loader.loadBytes(param1,lContext);
@@ -412,30 +424,34 @@ package com.game.net
       
       private function onLoaderComplete(param1:Event) : void
       {
-         if(!loader)
+         var info:LoaderInfo = LoaderInfo(param1.currentTarget);
+         info.removeEventListener("complete",onLoaderComplete);
+         // 取消后旧解码事件不能推进新队首，即便两次请求的 URL 相同。
+         if(!loader || info !== loader.contentLoaderInfo || !_queueList.length || textureItem !== _queueList[0])
          {
             return;
          }
-         LocalHold.showMsg("SWF_LOADER_DONE " + this._queueList[0].url);
-         param1.target.removeEventListener("complete",onLoaderComplete);
-         var _loc2_:Object = param1.target.content;
-         var _loc3_:String = AssetItem(this._queueList[0]).type;
-         AssetItem(this._queueList[0]).data = _loc2_;
+         var item:AssetItem = textureItem;
+         textureItem = null;
+         loader = null;
+         LocalHold.showMsg("SWF_LOADER_DONE " + item.url);
+         var _loc3_:String = item.type;
+         item.data = info.content;
          if(_loc3_ == "pic")
          {
-            AssetItem(this._queueList[0]).buildPic();
+            item.buildPic();
             // 只取消本地图标的主动 GC 提示。宿主仍持有 Bitmap，正常卸载及缓存生命周期不变。
-            var iconPath:String = this._queueList[0].url;
+            var iconPath:String = item.url;
             var localIcon:Boolean = iconPath.indexOf("assets/icon/") == 0 && iconPath.substr(-4) == ".png";
-            Loader(LoaderInfo(param1.target).loader).unloadAndStop(!localIcon);
+            info.loader.unloadAndStop(!localIcon);
          }
          else if(_loc3_ == "atlas")
          {
-            AssetItem(this._queueList[0]).buildTextureAltas();
+            item.buildTextureAltas();
          }
          else
          {
-            AssetItem(this._queueList[0]).buildSwf(LoaderInfo(param1.target));
+            item.buildSwf(info);
          }
          handleComplete();
       }
@@ -525,6 +541,11 @@ package com.game.net
       
       public function stopLoadCurren() : void
       {
+         _urlLoader.removeEventListener("ioError",onIoError);
+         _urlLoader.removeEventListener("securityError",onSecurityError);
+         _urlLoader.removeEventListener("progress",onLoadProgress);
+         _urlLoader.removeEventListener("complete",onUrlLoaderComplete);
+         _urlLoader.removeEventListener("open",onOpen);
          try
          {
             _urlLoader.close();
@@ -532,8 +553,11 @@ package com.game.net
          catch(error:Error)
          {
          }
+         initUrlLoader();
+         textureItem = null;
          if(loader)
          {
+            loader.contentLoaderInfo.removeEventListener("complete",onLoaderComplete);
             try
             {
                loader.close();
@@ -548,26 +572,8 @@ package com.game.net
       
       public function unload() : void
       {
-         try
-         {
-            _urlLoader.close();
-         }
-         catch(error:Error)
-         {
-         }
-         if(loader)
-         {
-            try
-            {
-               loader.close();
-            }
-            catch(error:Error)
-            {
-            }
-         }
-         loader = null;
+         stopLoadCurren();
          _queueList.splice(0,_queueList.length);
-         _isLoading = false;
       }
       
       override protected function checkCache(param1:IQueueVO) : IQueueVO

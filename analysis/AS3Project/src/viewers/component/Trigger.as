@@ -45,7 +45,7 @@ package viewers.component
       
       private var _itemVo:DungeonItemVO;
       
-      private var _int:int;
+      private var _int:uint;
       
       protected var _standed:Boolean;
       
@@ -267,6 +267,7 @@ package viewers.component
                      {
                         if(properties.properties.stageHeightChange == "1" && BattleModelManager.getIns().stagePort.height != stageHeight)
                         {
+                           stopStageTimer();
                            _int = setInterval(ddd,33);
                            BattleModelManager.getIns().stagePort.height = param1.position.y + stageHeight / 2;
                         }
@@ -289,6 +290,7 @@ package viewers.component
                      if(properties.properties.stageHeightChange == "1" && BattleModelManager.getIns().stagePort.height != stageHeight)
                      {
                         BattleModelManager.getIns().stagePort.height = param1.position.y + stageHeight / 2;
+                        stopStageTimer();
                         _int = setInterval(ddd,33);
                      }
                   }
@@ -353,11 +355,20 @@ package viewers.component
          }
       }
       
+      private function stopStageTimer() : void
+      {
+         if(_int)
+         {
+            clearInterval(_int);
+            _int = 0;
+         }
+      }
+
       private function ddd() : void
       {
          if(deleted || isDie)
          {
-            clearInterval(_int);
+            stopStageTimer();
             return;
          }
          if(BattleModelManager.getIns().stagePort)
@@ -366,14 +377,14 @@ package viewers.component
             if(BattleModelManager.getIns().stagePort.height <= stageHeight)
             {
                BattleModelManager.getIns().stagePort.height = stageHeight;
-               clearInterval(_int);
+               stopStageTimer();
             }
          }
       }
       
       override public function destory() : void
       {
-         clearInterval(_int);
+         stopStageTimer();
          super.destory();
       }
       

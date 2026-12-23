@@ -19,7 +19,6 @@ package viewers.container
    import flash.geom.Rectangle;
    import flash.utils.clearInterval;
    import flash.utils.setInterval;
-   import models.GameData;
    import models.managers.BattleModelManager;
    import models.vo.MonsterBirthVO;
    import modules.ApplicationFacade;
@@ -373,7 +372,7 @@ package viewers.container
          }
          _tr1.display.filters = null;
          _tr2.display.filters = null;
-         if(_player1 && _player1.hasBuffType(33) || (_player2 && _player2.hasBuffType(33) || GameData.uid == 100 && false || 1))
+         if(_player1 && _player1.hasBuffType(33) || _player2 && _player2.hasBuffType(33))
          {
             if(_tr1.properties.properties.transScreen == _nowScreen + 1)
             {

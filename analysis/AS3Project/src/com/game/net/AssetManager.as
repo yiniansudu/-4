@@ -171,7 +171,7 @@ package com.game.net
       {
          var _loc3_:Class = null;
          var _loc4_:AssetItem = getAssetByName(param1);
-         if(_loc4_)
+         if(_loc4_ && _loc4_.loaderInfo)
          {
             if(!_loc4_.loaderInfo.applicationDomain.hasDefinition(param2))
             {

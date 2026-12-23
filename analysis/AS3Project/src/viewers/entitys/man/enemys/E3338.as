@@ -117,6 +117,11 @@ package viewers.entitys.man.enemys
          var _loc8_:SkillConfigVO = skillConfigVo.clone();
          _loc8_.level = 0;
          var _loc6_:PlayerEntity = this.userVo.getHatredEntity();
+         if(!_loc6_)
+         {
+            _eff2 = false;
+            return;
+         }
          var _loc9_:Vector2D = _loc6_.position.clone();
          _loc9_.y = _loc9_.y - 60;
          var _loc7_:Vector2D = this.position.clone();

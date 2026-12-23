@@ -50,8 +50,11 @@ package viewers.entitys.man.enemys
          super.onNormalTextureReady();
          var _loc2_:int = _manConfigVo.resourcesId;
          var _loc4_:ResourceVO = ResourceManager.getIns().getResourcesByID(_loc2_);
-         var _loc3_:String = _loc4_.getManNormalURL();
-         var _loc1_:Class = AssetManager.getIns().getClass(_loc3_,"mc_none");
+         var _loc1_:Class = _loc4_ ? AssetManager.getIns().getClass(_loc4_.getManNormalURL(),"mc_none") : null;
+         if(!_loc1_)
+         {
+            return;
+         }
          _appearMc = new _loc1_();
          _appearMc.gotoAndStop(1);
          this._display.getChildAt(0).visible = false;
@@ -143,7 +146,10 @@ package viewers.entitys.man.enemys
       
       override public function toAttack(param1:int) : void
       {
-         _appearMc.gotoAndPlay(2);
+         if(_appearMc)
+         {
+            _appearMc.gotoAndPlay(2);
+         }
          super.toAttack(param1);
       }
       

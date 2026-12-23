@@ -233,7 +233,7 @@ package modules.fishing.view
       
       protected function removeLoopEvent() : void
       {
-         this.addEventListener("enterFrame",onEventFrame);
+         this.removeEventListener("enterFrame",onEventFrame);
       }
       
       protected function onEventFrame(param1:Event) : void

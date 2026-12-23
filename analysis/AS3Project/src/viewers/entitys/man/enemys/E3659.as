@@ -7,7 +7,6 @@ package viewers.entitys.man.enemys
    import com.greensock.TweenMax;
    import flash.display.MovieClip;
    import flash.display.Sprite;
-   import flash.events.Event;
    import models.managers.BattleModelManager;
    import models.managers.ResourceManager;
    import models.vo.ResourceVO;
@@ -40,20 +39,17 @@ package viewers.entitys.man.enemys
       {
          var _loc2_:int = _manConfigVo.resourcesId;
          var _loc4_:ResourceVO = ResourceManager.getIns().getResourcesByID(_loc2_);
-         var _loc3_:String = _loc4_.getManNormalURL();
-         var _loc1_:Class = AssetManager.getIns().getClass(_loc3_,"mc_dead2");
-         mc_dead1 = new _loc1_();
-         mc_dead1.scaleX = this.direction;
-         mc_dead1.mouseChildren = mc_dead1.mouseEnabled = false;
-         mc_dead1.cacheAsBitmap = true;
-         mc_dead1.gotoAndPlay(1);
-         mc_dead1.addEventListener("enterFrame",this.mcEnterFrame);
-         Sprite(this._display.getChildAt(0)).addChildAt(mc_dead1,0);
+         var _loc1_:Class = _loc4_ ? AssetManager.getIns().getClass(_loc4_.getManNormalURL(),"mc_dead2") : null;
+         if(_loc1_)
+         {
+            mc_dead1 = new _loc1_();
+            mc_dead1.scaleX = this.direction;
+            mc_dead1.mouseChildren = mc_dead1.mouseEnabled = false;
+            mc_dead1.cacheAsBitmap = true;
+            mc_dead1.gotoAndPlay(1);
+            Sprite(this._display.getChildAt(0)).addChildAt(mc_dead1,0);
+         }
          super.toDie();
-      }
-      
-      protected function mcEnterFrame(param1:Event) : void
-      {
       }
       
       override public function advanceTime(param1:Number) : void

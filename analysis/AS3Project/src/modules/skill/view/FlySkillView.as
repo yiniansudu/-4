@@ -68,15 +68,16 @@ package modules.skill.view
          }
          var _loc3_:Vector.<FightSkillVo> = _loc6_.fightSkills;
          _loc10_ = 0;
-         while(_loc10_ < _loc1_.length)
+         while(_loc10_ < items.length)
          {
+            _loc5_ = items[_loc10_];
             _loc8_ = 0;
             while(_loc8_ < _loc3_.length)
             {
                _loc2_ = _loc3_[_loc8_];
-               if(_loc2_.skillId == _loc1_[_loc10_])
+               if(_loc5_ && _loc2_.skillId == _loc5_.skillId)
                {
-                  items[_loc10_].setData(_loc2_.skillId,_loc2_.level);
+                  _loc5_.setData(_loc2_.skillId,_loc2_.level);
                   break;
                }
                _loc8_++;
