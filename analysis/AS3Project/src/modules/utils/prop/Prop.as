@@ -4,6 +4,8 @@ package modules.utils.prop
    import com.game.net.AssetManager;
    import com.game.net.AssetsURL;
    import flash.display.Bitmap;
+   import flash.filesystem.File;
+   import flash.geom.ColorTransform;
    import models.GameData;
    import models.managers.ResourceManager;
    import models.vo.ResourceVO;
@@ -32,6 +34,8 @@ package modules.utils.prop
       protected var renewIcon:Bitmap;
       
       protected var icon:Bitmap;
+
+      private var fireworkTint:ColorTransform;
       
       protected var _itemVo:ItemVo;
       
@@ -105,7 +109,7 @@ package modules.utils.prop
             }
             else
             {
-               AssetManager.getIns().loadAsset(AssetsURL.getPropUrl(_loc1_),"pic",onComplete);
+               AssetManager.getIns().loadAsset(AssetsURL.getPropUrl(offlineIcon(_loc1_)),"pic",onComplete);
             }
          }
          else
@@ -114,11 +118,48 @@ package modules.utils.prop
          }
       }
       
+      private function offlineIcon(fileName:String) : String
+      {
+         var firework:Boolean = ID == 144100025 || ID == 144200024;
+         if(!firework && !(_fashionVo && /^3[0-4][12]0[2-7](19|20|21|22)01$/.test(String(ID))))
+         {
+            return fileName;
+         }
+         var folder:File = File.applicationDirectory.resolvePath("assets/icon/prop");
+         if(fileName != ID + ".png" || folder.resolvePath(fileName).exists)
+         {
+            return fileName;
+         }
+         if(firework)
+         {
+            fireworkTint = ID == 144100025 ? new ColorTransform(0.35,1,0.42) : new ColorTransform(0.3,0.68,1.15);
+            return "144000011.png";
+         }
+         if(_fashionVo.part == "fashionWeapon")
+         {
+            for each(var quality:int in [0,4])
+            {
+               var sameRole:String = "3" + quality + fileName.substr(2);
+               if(folder.resolvePath(sameRole).exists)
+               {
+                  return sameRole;
+               }
+            }
+         }
+         return fileName.substr(0,3) + "01" + fileName.substr(5);
+      }
+
       protected function onComplete(... rest) : void
       {
          var _loc2_:AssetItem = rest[0];
-         _loc2_.bitmap.smoothing = true;
-         PropList.data[ID] = _loc2_.bitmap;
+         var loaded:Bitmap = _loc2_.bitmap;
+         if(fireworkTint)
+         {
+            loaded = new Bitmap(loaded.bitmapData.clone());
+            loaded.bitmapData.colorTransform(loaded.bitmapData.rect,fireworkTint);
+         }
+         loaded.smoothing = true;
+         PropList.data[ID] = loaded;
          addIcon();
       }
       
