@@ -2,8 +2,10 @@ package viewers.component
 {
    import com.game.utils.Filters;
    import flash.display.MovieClip;
+   import flash.events.Event;
    import flash.events.EventDispatcher;
    import flash.events.MouseEvent;
+   import flash.utils.getTimer;
    
    public class MovieClipButton extends EventDispatcher
    {
@@ -11,6 +13,9 @@ package viewers.component
       private var mc:MovieClip;
       
       private var _firstCanEnter:Boolean;
+
+      private var highlight:MovieClip;
+      private var highlightStart:int;
       
       private var _visible:Boolean;
       
@@ -50,12 +55,44 @@ package viewers.component
       
       public function showFirstCanEnter() : void
       {
+         stopHighlight();
          _firstCanEnter = true;
          this.mc.gotoAndStop(2);
+         for(var index:int = 0; index < mc.numChildren; index++)
+         {
+            var effect:MovieClip = mc.getChildAt(index) as MovieClip;
+            if(effect && effect.totalFrames > 1)
+            {
+               highlight = effect;
+               highlight.gotoAndStop(1);
+               highlightStart = getTimer();
+               mc.addEventListener(Event.ENTER_FRAME,advanceHighlight);
+               mc.addEventListener(Event.REMOVED_FROM_STAGE,stopHighlight);
+               break;
+            }
+         }
+      }
+
+      private function advanceHighlight(event:Event) : void
+      {
+         var phase:uint = uint(getTimer() - highlightStart) % 2000;
+         var frame:int = 1 + int(phase * highlight.totalFrames / 2000);
+         if(highlight.currentFrame != frame)
+         {
+            highlight.gotoAndStop(frame);
+         }
+      }
+
+      private function stopHighlight(event:Event = null) : void
+      {
+         mc.removeEventListener(Event.ENTER_FRAME,advanceHighlight);
+         mc.removeEventListener(Event.REMOVED_FROM_STAGE,stopHighlight);
+         highlight = null;
       }
       
       public function removeFirstCanEnter() : void
       {
+         stopHighlight();
          _firstCanEnter = false;
          this.mc.gotoAndStop(1);
       }
@@ -81,6 +118,7 @@ package viewers.component
          {
             return;
          }
+         stopHighlight();
          mc.gotoAndStop(3);
          if(battle && mc.parent)
          {
@@ -99,7 +137,7 @@ package viewers.component
          mc.gotoAndStop(1);
          if(battle && _firstCanEnter)
          {
-            this.mc.gotoAndStop(2);
+            showFirstCanEnter();
          }
       }
       
@@ -125,6 +163,7 @@ package viewers.component
       
       public function selected(param1:Boolean) : void
       {
+         stopHighlight();
          _selected = param1;
          enabled(!param1);
          if(param1 == true)
@@ -141,6 +180,7 @@ package viewers.component
       {
          if(mc)
          {
+            stopHighlight();
             mc.removeEventListener("mouseOver",onMouserOver);
             mc.removeEventListener("mouseOut",onMouserOut);
             mc.removeEventListener("click",onClick);

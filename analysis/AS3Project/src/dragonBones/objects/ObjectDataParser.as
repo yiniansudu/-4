@@ -63,9 +63,9 @@ package dragonBones.objects
          {
             throw new ArgumentError();
          }
-         var _loc5_:String;
-         switch(_loc5_ = param1["version"])
+         switch(param1["version"])
          {
+            case 2.3:
             case "2.3":
             case "3.0":
                break;
