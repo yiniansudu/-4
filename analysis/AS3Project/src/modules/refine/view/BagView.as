@@ -16,6 +16,7 @@ package modules.refine.view
    import org.moon.TabBar;
    import org.moon.TipsManager;
    import org.moon.event.MoonEvent;
+   import org.moon.sun.McNextPrevNumBar;
    import org.moon.sun.McTabBar;
    
    public class BagView extends BasicView
@@ -35,7 +36,7 @@ package modules.refine.view
       
       private var tabMcBarProp:McTabBar = new McTabBar();
       
-      private var numPagebar:McTabBar;
+      private var numPagebar:McNextPrevNumBar;
       
       private var recordPage:int = 0;
       
@@ -94,16 +95,20 @@ package modules.refine.view
          var _loc1_:int = Math.ceil(playVo.itemsBag.itemCount / onePageNum);
          if(_loc1_ >= 2)
          {
-            numPagebar = getNumMcTabBar(740,445,_loc1_);
-            numPagebar.tabbarIndex = 0;
+            numPagebar = new McNextPrevNumBar();
+            numPagebar.setPageNum(5);
+            numPagebar.setData(_loc1_);
+            numPagebar.createPageBar(740,445);
+            numPagebar.newAddEventListener("change",onNumTabBarHandler);
+            this.addChild(numPagebar);
          }
       }
       
       override protected function onNumTabBarHandler(param1:MoonEvent) : void
       {
          var _loc3_:int = 0;
-         recordPage = numPagebar.tabbarIndex;
-         var _loc2_:Vector.<ItemVo> = BackpackModelManager.getIns().getCurrentPageVector(itemVos,onePageNum,numPagebar.tabbarIndex);
+         recordPage = numPagebar.getCurrentPaget() - 1;
+         var _loc2_:Vector.<ItemVo> = BackpackModelManager.getIns().getCurrentPageVector(itemVos,onePageNum,recordPage);
          removePropAll();
          _loc3_ = 0;
          while(_loc3_ < _loc2_.length)
@@ -160,45 +165,9 @@ package modules.refine.view
             }
             _loc1_++;
          }
-         if(recordPage == 1)
+         if(numPagebar)
          {
-            numPagebar.tabbarIndex = 0;
-            numPagebar.tabbarIndex = 1;
-         }
-         else if(recordPage == 2)
-         {
-            numPagebar.tabbarIndex = 0;
-            numPagebar.tabbarIndex = 2;
-         }
-         else if(recordPage == 3)
-         {
-            numPagebar.tabbarIndex = 0;
-            numPagebar.tabbarIndex = 3;
-         }
-         else if(recordPage == 4)
-         {
-            numPagebar.tabbarIndex = 0;
-            numPagebar.tabbarIndex = 4;
-         }
-         else if(recordPage == 5)
-         {
-            numPagebar.tabbarIndex = 0;
-            numPagebar.tabbarIndex = 5;
-         }
-         else if(recordPage == 6)
-         {
-            numPagebar.tabbarIndex = 0;
-            numPagebar.tabbarIndex = 6;
-         }
-         else if(recordPage == 7)
-         {
-            numPagebar.tabbarIndex = 0;
-            numPagebar.tabbarIndex = 7;
-         }
-         else if(recordPage == 8)
-         {
-            numPagebar.tabbarIndex = 0;
-            numPagebar.tabbarIndex = 8;
+            numPagebar.setCurrentPaget(Math.min(recordPage + 1, Math.ceil(playVo.itemsBag.itemCount / onePageNum)));
          }
       }
       
@@ -301,7 +270,7 @@ package modules.refine.view
             if(numPagebar)
             {
                harvestItemVos();
-               numPagebar.tabbarIndex = 0;
+               numPagebar.setCurrentPaget(1);
             }
             else
             {
@@ -577,6 +546,13 @@ package modules.refine.view
       
       override public function dispose() : void
       {
+         if(numPagebar)
+         {
+            numPagebar.newRemoveEventListener("change",onNumTabBarHandler);
+            numPagebar.dispose();
+            numPagebar.removeFromParent();
+            numPagebar = null;
+         }
          if(propMessage)
          {
             removePropAll();
