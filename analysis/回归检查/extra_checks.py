@@ -1,4 +1,4 @@
-"""窄场景回归。只向临时 AIR 会话输入样例，检查正式游戏返回的状态。"""
+﻿"""窄场景静默回归。只向私有桌面中的临时 AIR 会话输入样例，不控制用户桌面或系统输入。"""
 from run import (BASE, BAG, click, count, get_obs, get_state, load, native,
                  nth, profile, result_ok, state)
 
@@ -109,6 +109,33 @@ def special_box(r):
 
 
 def extra_behaviors(r):
-    for case, test in (("ALPACA", alpaca), ("ITEM-BATCH-SPECIAL", special_box), ("BAG-VIP", low_vip)):
+    for case, test in (("ALPACA", alpaca), ("ITEM-BATCH-SPECIAL", special_box),
+                       ("BAG-VIP", low_vip), ("REFINE-PAGE", refine_page)):
         if r.should(case):
             test(r)
+
+
+def refine_page(r):
+    steps = BASE + [[11000, "refine-pages-fixture", "setup"],
+                    [11400, "notify", "CMD_CREATE_REFINE", 1],
+                    [19500, "refine-page-probe", "compound"],
+                    [20000, "inside", "btn_make", "modules.refine::RefineModule"],
+                    [22500, "refine-page-probe", "make"], [23300, "exit"]]
+    dest = native(r.game, profile(), steps)
+
+    def check():
+        healthy(dest)
+        for label in ("compound", "make"):
+            d = get_obs(dest, label)
+            labels = [item["text"] for item in d["labels"]]
+            assert d["moduleTab"] in (1, 2), (label, d)
+            assert d["before"] == 1 and d["last"] == 20 and d["previous"] == 19, (label, d)
+            assert labels == [str(n) for n in range(1, 6)], (label, labels)
+            assert d["lastLabels"] == [str(n) for n in range(16, 21)], (label, d["lastLabels"])
+            x, y, width, height = d["controlBounds"]
+            assert x >= 0 and y >= 0 and x + width <= 940 and y + height <= 590, (label, d["controlBounds"])
+            assert all(item["x"] >= 0 and item["x"] + item["width"] <= 940
+                       for item in d["labels"]), (label, d["labels"])
+        return "合成与打造的右侧背包分页仅显示 5 个页码，箭头可到第 20 页并退回第 19 页，控件位于 940×590 舞台内"
+
+    r.add("REFINE-PAGE", check, dest)

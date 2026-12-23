@@ -49,8 +49,6 @@ TOTAL = "modules.recharge.view::RechargeTotal6View"
 RECHARGE = "modules.recharge.view::RechargeSelectView"
 WARN = "org.moon::WarnBar"
 BASE = [[6500, "click", "btn_start"], [7500, "click", "start_save_btn"]]
-HD_CASES = ("HD-CAPTURE", "HD-DRAG", "HD-SWITCH", "HD-EXIT", "HD-BAG-RESTORE")
-HD_NOT_RUN = "需要用户明确允许的前台桌面，静默模式未启动 Magpie 或发送系统输入。请解锁后用 --interactive 单独复测。"
 
 
 def load(path):
@@ -773,6 +771,7 @@ def run_independent(result, jobs, play_behaviors, extra_behaviors):
         (("BAG-VIP",), extra_behaviors),
         (("ITEM-BATCH-SPECIAL",), extra_behaviors),
         (("ALPACA",), extra_behaviors),
+        (("REFINE-PAGE",), extra_behaviors),
     )
     with ThreadPoolExecutor(max_workers=jobs, thread_name_prefix="air-check") as pool:
         futures = []
@@ -788,13 +787,12 @@ def run_independent(result, jobs, play_behaviors, extra_behaviors):
             result.rows.update(rows)
 
 
-def execute(launcher, variant, selected, jobs=1, *, interactive=False):
+def execute(launcher, variant, selected, jobs=1):
     game,digest=copy_build(launcher,variant)
     result=Results(variant,game,selected)
     from play_checks import play_behaviors
     from extra_checks import extra_behaviors
-    # Startup/frames and HD need exclusive windows. A deactivation cancels bag
-    # drags, and fallbacks temporarily writes the sandbox config. Neither can overlap.
+    # Startup/frames, bag drags, and fallbacks temporarily writes the sandbox config.
     mall_save_tasks(result)
     if jobs == 1 or len(selected) == 1:
         for func in (gift_recharge, vip, items, play_behaviors, fallbacks, extra_behaviors):
@@ -805,16 +803,6 @@ def execute(launcher, variant, selected, jobs=1, *, interactive=False):
         if drag:
             result.rows.update(run_isolated_group(variant, game, drag, play_behaviors))
         fallbacks(result)
-    if result.should(*HD_CASES):
-        if interactive:
-            from background_desktop import foreground_desktop_ready
-            if foreground_desktop_ready():
-                from window_checks import hd_window
-                hd_window(result, launcher)
-            else:
-                result.not_run(HD_CASES, "高清阶段没有已解锁的前台桌面，未发送系统输入")
-        else:
-            result.not_run(HD_CASES, HD_NOT_RUN)
     return {"版本":game,"SHA256":digest,"检查":result.rows,"合计":dict(Counter(
         row["状态"] for row in result.rows.values()))}
 
@@ -826,9 +814,7 @@ def run():
                         default=min(4, max(1, (os.cpu_count() or 1) // 3)),
                         help="独立功能组的并发上限，每 3 个逻辑处理器一组，最多 4 组。1 为原串行顺序")
     parser.add_argument("--case",action="append",default=[],help="只运行指定编号，可以多次使用")
-    parser.add_argument("--interactive", action="store_true",
-                        help="明确授权前台显示及高清系统输入。请先停止桌面操作和日常游戏")
-    parser.add_argument("--manual",choices=("native","hd"),help="仅打开有声音的隔离档，供人工操作")
+    parser.add_argument("--manual",choices=("native",),help="仅打开有声音的隔离档，供人工操作")
     parser.add_argument("--list",action="store_true",help="只列映射和可运行编号")
     args=parser.parse_args()
     with CASE_FILE.open(encoding="utf-8-sig",newline="") as f:
@@ -850,13 +836,11 @@ def run():
             console.parent.mkdir(exist_ok=True)
             sys.stdout = sys.stderr = console.open("x", encoding="utf-8", buffering=1)
         try:
-            if args.interactive or args.manual:
+            if args.manual:
                 from background_desktop import foreground_desktop_ready
                 if not foreground_desktop_ready():
-                    if args.manual:
-                        print("人工检查需要已解锁的前台桌面", file=sys.stderr)
-                        return 2
-                    return record_unexecuted(args, rows, automated, "前台桌面不可用或已锁定")
+                    print("人工检查需要已解锁的前台桌面", file=sys.stderr)
+                    return 2
                 return perform(args, rows, automated, (args.version,))
             return background_run(args, rows, automated)
         finally:
@@ -901,8 +885,6 @@ def record_unexecuted(args, rows, automated, reason, *, out=None, protected=None
 def background_run(args, rows, automated):
     from background_desktop import PREFIX, run_on_private_desktop
 
-    if (set(args.case) or automated) <= set(HD_CASES):
-        return record_unexecuted(args, rows, automated, HD_NOT_RUN)
     protected = protected_paths()
     out = new_report_path()
     out.parent.mkdir(exist_ok=True)
@@ -943,9 +925,6 @@ def perform(args, rows, automated, versions, *, report_path=None):
     protected = protected_paths()
     if args.manual:
         launcher = prepare()
-        from window_checks import use_disposable_magpie
-        if args.manual=="hd":
-            use_disposable_magpie(launcher)
         copy_build(launcher,args.version)
         name=profile()
         print("回归隔离档",name,flush=True)
@@ -959,7 +938,7 @@ def perform(args, rows, automated, versions, *, report_path=None):
             print("开始回归",v,flush=True)
             try:
                 launcher = prepare()
-                done=execute(launcher,v,set(args.case),args.jobs,interactive=args.interactive)
+                done=execute(launcher,v,set(args.case),args.jobs)
             except (OSError,ValueError,RuntimeError,subprocess.SubprocessError) as exc:
                 done={"检查":{c:{"状态":"阻塞","结果":str(exc)} for c in sorted(expected)},
                       "合计":{"阻塞":len(expected)}}

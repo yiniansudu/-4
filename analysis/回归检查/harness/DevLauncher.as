@@ -271,6 +271,18 @@ package
          }
          return null;
       }
+
+      private function findAny(node:DisplayObject, name:String):DisplayObject
+      {
+         if(!node) return null;
+         if(node.name == name || getQualifiedClassName(node) == name) return node;
+         var group:DisplayObjectContainer = node as DisplayObjectContainer;
+         if(group) for(var i:int=0;i<group.numChildren;i++) {
+            var found:DisplayObject = findAny(group.getChildAt(i),name);
+            if(found) return found;
+         }
+         return null;
+      }
       
       private function walk(node:DisplayObject, name:String, result:Array):void
       {
@@ -359,6 +371,46 @@ package
                   if(choice) choice.newDispatchEvent("click");
                }
             }
+         } else if(a[1] == "refine-page-probe") {
+            var refineBag:DisplayObject = findAny(stage,"modules.refine.view::BagView");
+            var pageControl:Object = findAny(refineBag,"org.moon.sun::McNextPrevNumBar");
+            if(!refineBag || !pageControl) throw new Error("Refine bag page control unavailable bag=" + Boolean(refineBag));
+            var numberLabels:Array = [];
+            walk(pageControl as DisplayObject,"label",numberLabels);
+            var labelRects:Array = [];
+            for each(var pageLabel:TextField in numberLabels) {
+               var labelBounds:Rectangle = pageLabel.getBounds(stage);
+               labelRects.push({text:pageLabel.text,x:labelBounds.x,y:labelBounds.y,
+                  width:labelBounds.width,height:labelBounds.height});
+            }
+            var barBounds:Rectangle = (pageControl as DisplayObject).getBounds(stage);
+            if((pageControl as DisplayObjectContainer).numChildren < 7)
+               throw new Error("Refine page arrows unavailable");
+            data.before = pageControl.getCurrentPaget();
+            data.visible = refineBag.visible && (pageControl as DisplayObject).visible;
+            data.labels = labelRects;
+            data.controlBounds = [barBounds.x,barBounds.y,barBounds.width,barBounds.height];
+            var nextArrow:DisplayObject = DisplayObjectContainer(pageControl).getChildAt(1);
+            for(var pageStep:int = 0; pageStep < 19; pageStep++) {
+               nextArrow.dispatchEvent(new MouseEvent("mouseDown",true,false,1,1));
+               nextArrow.dispatchEvent(new MouseEvent("mouseUp",true,false,1,1));
+               nextArrow.dispatchEvent(new MouseEvent("click",true,false,1,1));
+            }
+            data.last = pageControl.getCurrentPaget();
+            var lastLabels:Array = [];
+            walk(pageControl as DisplayObject,"label",lastLabels);
+            data.lastLabels = [];
+            for each(var lastLabel:TextField in lastLabels) data.lastLabels.push(lastLabel.text);
+            var previousArrow:DisplayObject = DisplayObjectContainer(pageControl).getChildAt(0);
+            previousArrow.dispatchEvent(new MouseEvent("mouseDown",true,false,1,1));
+            previousArrow.dispatchEvent(new MouseEvent("mouseUp",true,false,1,1));
+            previousArrow.dispatchEvent(new MouseEvent("click",true,false,1,1));
+            data.previous = pageControl.getCurrentPaget();
+            data.moduleTab = Object(find(stage,"modules.refine::RefineModule")).tabBarIndex;
+         } else if(a[1] == "refine-pages-fixture") {
+            var refineUser:Object = domain.getDefinition("models.managers.UserModelManager")["getIns"]();
+            refineUser.getCurretPlayerInfo().itemsBag.itemCount = 500;
+            fileHandler.note("refine isolated capacity set to 500 slots");
          }
          dump("obs-" + a[2] + ".json",JSON.stringify(data));
       }
@@ -555,7 +607,8 @@ package
             (stage.focus || this.game).dispatchEvent(new KeyboardEvent(a[2],true,true,0,a[3]));
          }
          if(a[1] == "low-vip" || a[1] == "vip-page" || a[1] == "alpaca-probe" ||
-            a[1] == "special-open" || a[1] == "special-panel") extraProbe(a);
+            a[1] == "special-open" || a[1] == "special-panel" ||
+            a[1] == "refine-page-probe" || a[1] == "refine-pages-fixture") extraProbe(a);
          if(a[1] == "bag-probe") {
             var live:Object = find(stage,"modules.backPack::BackPackModule");
             if(live) recordBag(live,a[2]);
