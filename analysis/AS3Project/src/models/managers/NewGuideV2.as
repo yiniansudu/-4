@@ -550,6 +550,7 @@ package models.managers
       private function saveGuideStep(param1:int) : void
       {
          SimpleTextLog.getIns().log("saveGuideStep=",param1);
+         _data = GameData.systemData.readSo();
          _data.guideStep = param1;
          GameData.systemData.writeSo(_data);
       }

@@ -3,6 +3,7 @@ package modules.createRole
    import flash.display.SimpleButton;
    import flash.events.Event;
    import flash.events.MouseEvent;
+   import models.GameData;
    import models.constants.Const;
    import models.managers.ModuleManager;
    import models.managers.RecordNewManager;
@@ -109,7 +110,7 @@ package modules.createRole
       {
          UserModelManager.getIns().getRecord()[UserModelManager.getIns().rootRecordIndex]._id = param1.record._id;
          RecordNewManager.getIns().setRid(param1.record._id);
-         Unify.sendNotification(Const.CMD_GAME_SOUND_CHANGE,1);
+         Unify.sendNotification(Const.CMD_GAME_SOUND_CHANGE,GameData.systemData.readSo().gameSound);
          _viewer.createCartoon();
          _viewer.cartoonmc.addEventListener("click",onNextCartoon);
       }

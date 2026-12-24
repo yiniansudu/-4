@@ -103,7 +103,11 @@ package modules.utils.prop
          {
             icon = MaterialManager.getIns().getBitmap("load_prop_icon");
             this.addChild(icon);
-            if(String(ID).substr(0,1) == "6")
+            if(ID == 162300021 && !File.applicationDirectory.resolvePath("assets/icon/prop/162300021.png").exists)
+            {
+               AssetManager.getIns().loadAsset(AssetsURL.getPetHeadUrl("2002041.png"),"pic",onComplete);
+            }
+            else if(String(ID).substr(0,1) == "6")
             {
                AssetManager.getIns().loadAsset(AssetsURL.getWingUrl(_loc1_),"pic",onComplete);
             }

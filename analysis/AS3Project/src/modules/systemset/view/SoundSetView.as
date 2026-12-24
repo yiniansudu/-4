@@ -88,10 +88,6 @@ package modules.systemset.view
          else
          {
             this.newDispatchEvent("event-up",_loc2_);
-            if(btnSound.currentPage == 0)
-            {
-               this.openSound();
-            }
          }
       }
       

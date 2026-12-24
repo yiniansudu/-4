@@ -43,16 +43,46 @@ package controllers
          }
          else
          {
+            var settingsOwner:Object = requestvo.route == "scene.playerHandler.saveClientStore" ? LocalServerMethod.curSave : null;
             setTimeout(function():*
             {
                var response:Object;
-               if(requestvo.route == OfflineRechargeRewards.CLAIM_ROUTE)
+               if(requestvo.route == "scene.playerHandler.saveClientStore" && requestvo.param.key == "SYS_SET")
+               {
+                  // Keep the keyed store expected by RecordNewManager. Never replace unrelated keys.
+                  if(!settingsOwner || settingsOwner !== LocalServerMethod.curSave) return;
+                  if(!settingsOwner.clientStore) settingsOwner.clientStore = {};
+                  settingsOwner.clientStore.SYS_SET = requestvo.param.value;
+                  response = {code:200};
+               }
+               else if(requestvo.route == "scene.itemHandler.generalShop")
+               {
+                  response = OfflinePetShop.buy(requestvo.param);
+               }
+               else if(requestvo.route == "scene.playerHandler.useItem1")
+               {
+                  response = LocalServerAnimalHandler.hatchRewardEgg(requestvo.param);
+               }
+               else if(requestvo.route == "scene.equipHandler.equip1")
+               {
+                  response = OfflineFashion.equip(requestvo.param);
+               }
+               else if(requestvo.route == "scene.equipHandler.isShowFashion")
+               {
+                  response = OfflineFashion.visibility(requestvo.param);
+               }
+               if(response == null && requestvo.route == OfflineRechargeRewards.CLAIM_ROUTE)
                {
                   response = OfflineRechargeRewards.claim(requestvo.param);
                }
-               else
+               else if(response == null)
                {
                   response = LocalServerMethod.getReceive(requestvo);
+                  if(requestvo.route == "scene.playerHandler.enterScene" && response && response.code == 200)
+                  {
+                     OfflineFashion.recoverBag(response.curRecord);
+                     OfflinePetShop.refreshWeek(response.curRecord);
+                  }
                   if(requestvo.route == OfflineRechargeRewards.INFO_ROUTE && response && response.code == 200)
                   {
                      response.rechargeAdd = OfflineRechargeRewards.forDisplay(response.rechargeAdd);

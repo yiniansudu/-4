@@ -7,6 +7,11 @@ package viewers.container.uis
    import flash.display.MovieClip;
    import flash.display.SimpleButton;
    import flash.geom.Point;
+   import flash.display.Sprite;
+   import flash.events.MouseEvent;
+   import flash.text.TextField;
+   import flash.text.TextFormat;
+   import models.managers.BattleModelManager;
    import flash.utils.Dictionary;
    import models.GameData;
    import models.configs.CommonConfig;
@@ -131,6 +136,92 @@ package viewers.container.uis
       private var fightDaily:SecondLevelMenu;
       
       private var btnMore:McMoreButton;
+
+      // Only the offline Xumi toolbar uses these groups. Keep all original unlock gates.
+      private static const UNAVAILABLE:Array = [
+         "btn_lm","btn_tjlm","btn_sgzc","btn_slz","btn_xcbn","yuanXiao","redPacketTwo",
+         "yearMin","redPacket","doubleNinthDay","petCollect","horseCollect","fishingPlay","fishing","mail"
+      ];
+      private static const PINNED:Array = ["btn_sj","btn_tq","btn_sc","btn_czlb","btn_xswj","together"];
+      private static const GROUPS:Array = [
+         [], ["btn_mg","btn_xmts","btn_jsj","btn_nspk","fightGm","fightZn","fightMonkey","cloudLadder","diZangZhiYuan","btn_sssl","soulMap"],
+         ["btn_qxqq","midAutumnMc","btn_ghg","btn_fkwsj","panTao","treeDay","summerSurfing","btn_rnsdj","btn_hhxb"],
+         ["btn_smsd","btn_zqsd","btn_wsjsd","btn_nssd"]
+      ];
+      private static const LABELS:Array = ["收起","挑战","节庆","商店","福利"];
+      private var townTabs:Array = [];
+      private var selected:int = 0;
+      private var categories:Array;
+
+      private function filterTownButtons() : void
+      {
+         categories = null;
+         if(!BattleModelManager.getIns().levelInfo || BattleModelManager.getIns().levelInfo.id != 1004)
+         {
+            selected = 0;
+            return;
+         }
+         var available:Array = topBtnnames.concat(bottomBtnnames);
+         topBtnnames = [];
+         categories = [[],[],[],[],[]];
+         for each(var key:String in PINNED)
+         {
+            if(available.indexOf(key) >= 0 && (key != "together" || containerBtnnames.length))
+               topBtnnames.push(key);
+         }
+         for each(var entry:String in available)
+         {
+            if(PINNED.indexOf(entry) >= 0 || UNAVAILABLE.indexOf(entry) >= 0) continue;
+            var group:int = 1;
+            while(group < GROUPS.length && GROUPS[group].indexOf(entry) < 0) group++;
+            categories[group].push(entry);
+         }
+         if(!categories[selected].length) selected = 0;
+         bottomBtnnames = categories[selected];
+      }
+
+      private function drawTownTabs() : void
+      {
+         if(!categories) return;
+         var position:int = 0;
+         for(var i:int = 0; i < LABELS.length; i++)
+         {
+            if(i && !categories[i].length) continue;
+            var tab:Sprite = townTabs[i];
+            if(!tab)
+            {
+               tab = new Sprite();
+               townTabs[i] = tab;
+               tab.name = "townTab" + i;
+               tab.mouseChildren = false;
+               tab.buttonMode = true;
+               tab.addEventListener(MouseEvent.CLICK,selectTownGroup);
+               var label:TextField = new TextField();
+               label.defaultTextFormat = new TextFormat("Microsoft YaHei",14,0xffedb4,true,null,null,null,null,"center");
+               label.width = 80;
+               label.height = 25;
+               label.selectable = false;
+               label.text = LABELS[i];
+               tab.addChild(label);
+               _mc1.addChild(tab);
+            }
+            tab.x = 1 + 84 * position++;
+            tab.y = 72;
+            tab.graphics.clear();
+            tab.graphics.lineStyle(1,0xf6c76c);
+            tab.graphics.beginFill(selected == i ? 0xa44318 : 0x35211b,0.96);
+            tab.graphics.drawRoundRect(0,0,80,25,10);
+            tab.graphics.endFill();
+            tab.visible = true;
+         }
+      }
+
+      private function selectTownGroup(event:MouseEvent) : void
+      {
+         var index:int = townTabs.indexOf(event.currentTarget);
+         selected = index == selected ? 0 : index;
+         updatebtn();
+      }
       
       public function ToolTopBarViewer()
       {
@@ -321,17 +412,18 @@ package viewers.container.uis
          }
          _loc5_ = lightDic[param1.type];
          _loc5_.name = param1.type;
+         _loc5_.mouseChildren = _loc5_.mouseEnabled = false;
          if(param1.state == "add")
          {
             _mc1.addChildAt(_loc5_,0);
-            lights.push(_loc5_);
+            if(lights.indexOf(_loc5_) < 0) lights.push(_loc5_);
          }
          else if(_mc1.contains(_loc5_))
          {
             _mc1.removeChild(_loc5_);
-            if(lights.indexOf(_loc5_) > 0)
+            if(lights.indexOf(_loc5_) >= 0)
             {
-               lights.slice(lights.indexOf(_loc5_),1);
+               lights.splice(lights.indexOf(_loc5_),1);
             }
          }
          updatebtn();
@@ -449,6 +541,7 @@ package viewers.container.uis
          var _loc2_:ShowTime = null;
          var _loc15_:MovieClip = null;
          setTopBottomBtnnames();
+         filterTownButtons();
          var _loc10_:int = 6;
          var _loc14_:int = 70;
          var _loc1_:int = 70;
@@ -480,7 +573,7 @@ package viewers.container.uis
          }
          var _loc6_:int = int(topBtnnames.length);
          _loc6_ = _loc6_ < 6 ? 6 : _loc6_;
-         _loc11_ = 70;
+         _loc11_ = categories ? 100 : 70;
          var _loc3_:int = _loc6_ - _loc10_;
          var _loc12_:Array = [];
          var _loc9_:Array = [];
@@ -537,6 +630,7 @@ package viewers.container.uis
                _loc2_ = showTimes[_loc5_];
                if(_loc13_.name == _loc2_.name.split("txt")[1])
                {
+                  _loc2_.enabledInMenu = _loc13_.visible;
                   _loc2_.x = _loc13_.x;
                   _loc2_.y = _loc13_.y + _loc1_ - 5;
                }
@@ -556,6 +650,7 @@ package viewers.container.uis
             _loc8_++;
          }
          fightDaily.resetButtonPos();
+         drawTownTabs();
       }
       
       private function setTopBottomBtnnames() : void
@@ -569,6 +664,7 @@ package viewers.container.uis
          var _loc1_:Array = [];
          topBtnnames = [];
          bottomBtnnames = [];
+         containerBtnnames = [];
          var _loc5_:Array = [];
          _loc8_ = 0;
          while(_loc8_ < btnnames.length)
@@ -660,6 +756,7 @@ class ShowTime extends Sprite
    
    private var text:TextField;
    
+   public var enabledInMenu:Boolean = true;
    private var remainTime:int;
    
    private var timer:Timer;
@@ -694,7 +791,7 @@ class ShowTime extends Sprite
          timer = null;
       }
       text.text = DateModelManager.getIns().getTimeFormatByNum(remainTime,":",2);
-      if(remainTime <= 0)
+      if(!enabledInMenu || remainTime <= 0)
       {
          this.visible = false;
       }

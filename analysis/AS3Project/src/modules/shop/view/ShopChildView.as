@@ -389,6 +389,8 @@ package modules.shop.view
          }
          for each(var _loc2_:Object in ShopModelManager.getIns().shopItemData)
          {
+            // Offline stallData also contains a numeric stallId metadata field.
+            if(!(_loc2_ is Object) || !_loc2_.hasOwnProperty("stallId")) continue;
             _loc1_ = shopItemVos[int(_loc2_.stallId) - 1];
             _loc1_.setData(ShopModelManager.getIns().getShopItemVoById(int(_loc2_.goodsId)),1);
          }

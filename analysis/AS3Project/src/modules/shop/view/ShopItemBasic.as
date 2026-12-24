@@ -217,7 +217,7 @@ package modules.shop.view
          var _loc4_:Object = null;
          var _loc1_:int = 0;
          var _loc3_:int = 0;
-         mainPanel.btn_gm.visible = true;
+         mainPanel.btn_gm.visible = !(vo.type == 6 && int(vo.changeID) > 0);
          if(vo.weekPurchaseMaxNum > 0 || vo.purchaseMaxNum > 0)
          {
             if(vo.weekPurchaseMaxNum > 0)

@@ -274,6 +274,11 @@ class ShopItem extends ShopItemBasic
       var name:String;
       var e:MouseEvent = param1;
       var num:int = int(mainPanel.txt_sl.text);
+      if(vo.type == 6 && limitTxt.text == "0")
+      {
+         CreateComponent.createAutoWarnBar("本期限购已用完");
+         return;
+      }
       if(num <= 0)
       {
          alert(0,"请输入正确的数值");
@@ -349,7 +354,7 @@ class ShopItem extends ShopItemBasic
       if(int(vo.changeID) > 0)
       {
          itemVo = UserModelManager.getIns().getCurretPlayerInfo().itemsBag.hasItemById(int(vo.changeID));
-         if(itemVo && int(vo.purchaseNum) > itemVo.count)
+         if(!itemVo || int(vo.purchaseNum) * num > itemVo.count)
          {
             name = ItemVoManager.getIns().getPropName(int(vo.changeID));
             CreateComponent.createAutoWarnBar(name + "数量不足");
@@ -428,6 +433,14 @@ class ShopItem extends ShopItemBasic
          mainPanel.btn_gm.visible = false;
          mainPanel.btn_dh.visible = true;
          priceTxt.text = ItemVoManager.getIns().getPropName(int(vo.changeID)) + "x" + vo.purchaseNum;
+         if(vo.type == 6)
+         {
+            if(vo.itemId == 196400062) nameTxt.text = "珍券·八选一";
+            if(vo.itemId == 196400055) nameTxt.text = "金券·七选一";
+            if(vo.itemId == 196400048) nameTxt.text = "普券·六选一";
+            if(vo.itemId == 196400062 || vo.itemId == 196400055 || vo.itemId == 196400048)
+               priceTxt.text = priceTxt.text.replace("满天赋宠物兑换","满天赋宠物");
+         }
       }
       if(mcNumberBar)
       {

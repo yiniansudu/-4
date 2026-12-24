@@ -584,7 +584,35 @@ package
          return ret;
       }
       
-      public static function addPet(id:int) : *
+      // Reward ids in 196400062 resolve to these eight guaranteed max-talent eggs.
+      public static function hatchRewardEgg(request:Object) : Object
+      {
+         var id:int;
+         switch(int(request.itemId))
+         {
+            case 162300021: id = 2002041; break;
+            case 162300020: id = 2002011; break;
+            case 162300017: id = 2012111; break;
+            case 162300009: id = 2001101; break;
+            case 162300011: id = 2001201; break;
+            case 162300014: id = 2011911; break;
+            case 162300012: id = 2011311; break;
+            case 162300015: id = 2012011; break;
+            default: return null;
+         }
+         var save:Object = LocalServerMethod.curSave;
+         var list:Object = save.petList;
+         if(!list || !list.pets || list.pets.length >= int(list.itemCount))
+            return {code:500,error:"宠物栏已满，请先腾出位置"};
+         var egg:Object = LocalServerPlayerHandler.getObjFromArrayById("id",request.itemId,save.itemsBag.items,false);
+         if(!egg || int(egg.count) < 1 || !ManModelManager.getIns().getManById(id,""))
+            return {code:500,error:"未找到对应的宠物蛋或宠物配置"};
+         var pet:Object = addPet(id,true);
+         LocalServerEquipHandler.addItem(request.itemId,-1);
+         return {code:200,pNum:request.pNum == 2 ? 2 : 1,itemId:request.itemId,name:"",items:[],pet:pet};
+      }
+
+      public static function addPet(id:int, maxTalent:Boolean = false) : *
       {
          var curSave:Object = LocalServerMethod.curSave;
          LocalHold.showMsg("添加宠物");
@@ -603,7 +631,7 @@ package
          }
          LocalHold.show("修改 潜力 根骨 灵力");
          var petZZArr:Array = ["capacity","bone","wakan"];
-         var isMax:Boolean = Math.random() > 0.5 ? true : false;
+         var isMax:Boolean = maxTalent || Math.random() > 0.5;
          i = 0;
          while(i < petZZArr.length)
          {

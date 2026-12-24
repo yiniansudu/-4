@@ -206,8 +206,36 @@ package modules.shop.model
             }
             _loc3_++;
          }
+         if(param1 == SHOP_DCSD) filterPetOffers();
       }
-      
+
+      private function filterPetOffers() : void
+      {
+         // Only compare already available offers. Different currencies are distinct ways to obtain an item.
+         var offers:Object = {};
+         var result:Vector.<ShopVo> = new Vector.<ShopVo>();
+         for each(var row:ShopVo in newShopVos)
+         {
+            var key:String = [row.itemType,row.itemId,row.changeID,row.petjjcMoney > 0,
+               row.consumeSpirit > 0,row.consumeYB > 0].join(":");
+            if(!offers.hasOwnProperty(key))
+            {
+               offers[key] = result.length;
+               result.push(row);
+               continue;
+            }
+            var index:int = offers[key];
+            var old:ShopVo = result[index];
+            if(row.num > old.num || (row.num == old.num && row.id < old.id)) result[index] = row;
+         }
+         // Put the three ticket exchanges together on page one, rare ticket first.
+         newShopVos = new Vector.<ShopVo>();
+         for each(var ticket:int in [105300032,105300030,105300027])
+            for each(row in result) if(int(row.changeID) == ticket) newShopVos.push(row);
+         for each(row in result)
+            if([105300032,105300030,105300027].indexOf(int(row.changeID)) < 0) newShopVos.push(row);
+      }
+
       private function hasDungeon(param1:ShopVo) : Boolean
       {
          var _loc3_:LevelConfigVO = null;

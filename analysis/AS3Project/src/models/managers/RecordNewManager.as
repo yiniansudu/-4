@@ -124,8 +124,7 @@ package models.managers
          if(NewGuidManager.getIns().isVer2)
          {
             NewGuidManager.rid = param1.rid;
-            _clientStore = param1.clientStore;
-            NewGuidManager.clientStore = param1.clientStore;
+            NewGuidManager.clientStore = _clientStore;
             NewGuidManager.getIns()._guide.setDataNull();
             NewGuidManager.getIns().enter();
          }
@@ -180,9 +179,9 @@ package models.managers
                {
                   petKongsanggu = _clientStore.petKongsanggu;
                }
-               initSetData();
             }
          }
+         initSetData();
          if(_loc2_.hasOwnProperty("shopBuyNum"))
          {
             _shopBuyNum = _loc2_.shopBuyNum;
@@ -557,12 +556,16 @@ package models.managers
          var _loc2_:Object = {};
          if(clientStore)
          {
+            // Earlier offline saves stored SystemVo fields at the root of clientStore.
+            _loc2_ = clientStore;
+            if(clientStore.SYS_SET is Object && !(clientStore.SYS_SET is String)) return clientStore.SYS_SET;
             _loc1_ = clientStore["SYS_SET"];
             if(_loc1_)
             {
                try
                {
-                  _loc2_ = JSON.parse(_loc1_);
+                  var decoded:Object = JSON.parse(_loc1_);
+                  if(decoded) _loc2_ = decoded;
                }
                catch(e:*)
                {

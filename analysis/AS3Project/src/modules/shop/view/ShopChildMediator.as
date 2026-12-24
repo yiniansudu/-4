@@ -168,6 +168,8 @@ package modules.shop.view
          var _loc3_:Array = [];
          for each(var _loc4_:Object in _loc5_)
          {
+            // Offline stallData also contains a numeric stallId metadata field.
+            if(!(_loc4_ is Object) || !_loc4_.hasOwnProperty("stallId")) continue;
             _loc3_.push(int(_loc4_.stallId) - 1);
          }
          _loc3_.sort(16);

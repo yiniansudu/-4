@@ -30,8 +30,6 @@ package models.managers
       
       private var _soundEffectDict:Dictionary = new Dictionary();
       
-      private var systemVo:SystemVo;
-      
       private var _currentUrl:String;
       
       public function MusicManager()
@@ -59,7 +57,7 @@ package models.managers
          var _loc2_:AssetItem = rest[0];
          var _loc4_:Class = _loc2_.loaderInfo.applicationDomain.getDefinition("music") as Class;
          curBg = new _loc4_() as Sound;
-         curBgChannel = curBg.play(0,9999);
+         curBgChannel = curBg.play(0,9999,new SoundTransform(backgroundVolume));
          this.setBgVom(this.curBgVom);
          _currentUrl = _loc2_.url;
       }
@@ -154,6 +152,16 @@ package models.managers
          }
       }
       
+      public function get backgroundVolume() : Number
+      {
+         return _isCloseVom ? 0 : curBgVom;
+      }
+
+      public function get effectVolume() : Number
+      {
+         return _isCloseVom ? 0 : curEffectVom;
+      }
+
       public function get isCloseVom() : Boolean
       {
          return _isCloseVom;
@@ -166,7 +174,6 @@ package models.managers
             return;
          }
          _isCloseVom = param1;
-         systemVo = GameData.systemData.readSo();
          if(param1)
          {
             this.setVom(curBgChannel,0);
@@ -177,7 +184,6 @@ package models.managers
             this.setVom(curBgChannel,this.curBgVom);
             this.setVom(curEffectChannel,this.curEffectVom);
          }
-         GameData.systemData.writeSo(systemVo);
       }
       
       public function removeSoud(param1:String) : void
@@ -208,7 +214,7 @@ package models.managers
                return null;
             }
             curEffect = new _loc4_() as Sound;
-            curEffectChannel = curEffect.play();
+            curEffectChannel = curEffect.play(0,0,new SoundTransform(effectVolume));
             this.setEffectVom(this.curEffectVom);
             return curEffectChannel;
          }
