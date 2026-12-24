@@ -96,6 +96,11 @@ package modules.wing.view
          }
          else if(type == "6")
          {
+            if(prop.featherVo.resolveNum <= 0)
+            {
+               CreateComponent.createAutoWarnBar("该羽毛不可分解");
+               return;
+            }
             data = {
                "eId":prop.itemVo.entityId,
                "quality":prop.featherVo.quality

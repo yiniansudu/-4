@@ -42,6 +42,7 @@ package modules.wing.view
          _viewer.newAddEventListener("change",selectItemVo);
          washSure = new EquipWashSureView("wing");
          washSure.newAddEventListener("event-click",backFun3);
+         washSure.newAddEventListener("keep-feather",keepFeather);
          washSure.setTextPosition(new Point(335,293),new Point(500,293));
       }
       
@@ -122,6 +123,11 @@ package modules.wing.view
          washSure.setData(oldEquip,newEquip);
       }
       
+      private function keepFeather(event:MoonEvent) : void
+      {
+         facade.sendNotification("cmdRequestServer",new RequestVO("scene.equipSecondHandler.confirmResetFeather",{isReplace:0}));
+      }
+
       private function backFun3(param1:MoonEvent) : void
       {
          var _loc2_:RequestVO = new RequestVO("scene.equipSecondHandler.confirmResetFeather",param1.data,backFun4);

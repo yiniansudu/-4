@@ -55,6 +55,10 @@ package controllers
                   settingsOwner.clientStore.SYS_SET = requestvo.param.value;
                   response = {code:200};
                }
+               else if(requestvo.route.indexOf("scene.equipSecondHandler.") == 0)
+               {
+                  response = OfflineFeathers.handle(requestvo.route.split(".").pop(),requestvo.param);
+               }
                else if(requestvo.route == "scene.itemHandler.generalShop")
                {
                   response = OfflinePetShop.buy(requestvo.param);

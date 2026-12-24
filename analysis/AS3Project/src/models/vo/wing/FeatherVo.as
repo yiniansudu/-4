@@ -8,6 +8,10 @@ package models.vo.wing
       public var attributeNum:int;
       
       public var attributeDetails:String;
+
+      public var attributeNum2:int;
+
+      public var attributeDetails2:String;
       
       public var washItemId:int;
       

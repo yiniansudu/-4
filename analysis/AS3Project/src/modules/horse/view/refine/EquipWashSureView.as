@@ -103,6 +103,13 @@ package modules.horse.view.refine
          _loc17_.buildFromObject(param2);
          var _loc12_:Array = AttributeValue.getNameValues(_loc8_,_loc14_);
          var _loc9_:Array = AttributeValue.getNameValues(_loc17_,_loc14_);
+         // Older saves can have fewer affixes than the new roll.
+         if(isFeather(_loc11_))
+         {
+            for each(var before:Object in _loc12_) txtOld.htmlText += setTextColor(before);
+            for each(var after:Object in _loc9_) txtNew.htmlText += setTextColor(after);
+            return;
+         }
          var _loc7_:int = int(_loc12_.length);
          _loc10_ = 0;
          while(_loc10_ < _loc7_)
@@ -111,19 +118,11 @@ package modules.horse.view.refine
             _loc16_ = _loc18_.num.split("(")[0];
             _loc3_ = _loc16_.search("%") == -1 ? Unify.roundFdInt(Number(_loc16_)) : _loc16_;
             _loc15_ = _loc18_.name + _loc18_.sign + _loc3_ + "\n";
-            if(isFeather(_loc11_))
-            {
-               _loc15_ = setTextColor(_loc18_);
-            }
             txtOld.htmlText += _loc15_;
             _loc6_ = _loc9_[_loc10_];
             _loc5_ = _loc6_.num.split("(")[0];
             _loc13_ = _loc5_.search("%") == -1 ? Unify.roundFdInt(Number(_loc5_)) : _loc5_;
             _loc15_ = _loc6_.name + _loc6_.sign + _loc13_ + "\n";
-            if(isFeather(_loc11_))
-            {
-               _loc15_ = setTextColor(_loc6_);
-            }
             txtNew.htmlText += _loc15_;
             if(arrows.length > 0)
             {
@@ -159,6 +158,10 @@ package modules.horse.view.refine
          if(param1.target == btnNew)
          {
             this.newDispatchEvent("event-click",{"isReplace":1});
+         }
+         else if(this.moduleName == "wing")
+         {
+            this.newDispatchEvent("keep-feather");
          }
          this.removeFromParent();
       }
