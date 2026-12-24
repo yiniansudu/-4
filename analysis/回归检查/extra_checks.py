@@ -117,7 +117,7 @@ def extra_behaviors(r):
     for case, test in (("ALPACA", alpaca), ("ITEM-BATCH-SPECIAL", special_box),
                        ("BAG-VIP", low_vip), ("REFINE-PAGE", refine_page),
                        ("WORLD-XUMI", world_xumi), ("NEW-NEZHA", new_nezha),
-                       ("GIFT-NINE", gift_nine), ("REFINE-ICONS", refine_icons)):
+                       ("GIFT-NINE", gift_nine), ("R3-WEAR", wear), ("R3-SOUND", sound), ("R3-PET", pet), ("R3-EGGS", reward_eggs), ("R3-SHOP", pet_shop), ("R3-TOWN", town), ("REFINE-ICONS", refine_icons)):
         if r.should(case):
             test(r)
 
@@ -167,7 +167,7 @@ def gift_nine(result):
     name = profile()
     steps = BASE + [click(11400, "btn_hd"), [14000, "card", 258, 250], [16100, "giftlist"],
                     nth(16500, GIFT_VIEW, "btn_next"), nth(17400, GIFT_VIEW, "btn_next"),
-                    [18300, "probe", "third"], state(19000, "before", ids), nth(19600, GIFT_VIEW, "btn_gm", 2),
+                    [18300, "probe", "third"], [18600, "shot"], state(19000, "before", ids), nth(19600, GIFT_VIEW, "btn_gm", 2),
                     nth(20400, WARN, "sure"), state(21500, "bought", ids), nth(22000, GIFT_VIEW, "btn_close"),
                     click(22900, "btn_bb"), [24300, "bag-tab", "btn_dj"], [25300, "consume", ids[0]],
                     state(26700, "used", ids), [28000, "exit"]]
@@ -177,6 +177,8 @@ def gift_nine(result):
     def check():
         healthy(dest)
         healthy(again)
+        kept = [item["id"] for item in load(dest / "gifts.json")["kept"]]
+        assert len(kept) == 53 and kept.count(12323) == 1 and 12419 not in kept and 12946 not in kept, kept
         assert [item["id"] for item in goods(probes(dest)["third"])] == [10763, 11924, 12323]
         before = get_state(dest, "before")
         for label in ("bought", "used", "reload"):
@@ -237,3 +239,181 @@ def refine_page(r):
         return "合成与打造的右侧背包分页仅显示 5 个页码，箭头可到第 20 页并退回第 19 页，控件位于 940×590 舞台内"
 
     r.add("REFINE-PAGE", check, dest)
+
+def wear(r):
+    sessions = []
+    for index, char_id in [(1, 2001), (7, 20002)]:
+        ids = [301000001 + index*10000, 302000001 + index*10000]
+
+        def seed(f):
+            record = f[0]["data"]
+            items = [dict(id=i, entityId="fashion-"+str(i), time=-1, part=part, itemType="fashion", count=1)
+                     for i, part in zip(ids, ("suit", "fashionWeapon"))]
+            # Simulate a previous login where the weapon was sent to the ordinary bag.
+            record["fashionsBag"]["items"] = items[:1]
+            record["equipsBag"]["items"].append(items[1])
+            record["p1"].update(level=80, charID=char_id, showFashion=2)
+
+        name = profile(seed)
+        dest = native(r.game,name,BASE+[click(11400,"btn_bb"),[13200,"bag-tab","btn_sz"],
+            [14200,"shot"],[14700,"r3-wear","suit",ids[0]],[16200,"r3-wear","weapon",ids[1]],
+            [17800,"r3-state","after"],[18300,"shot"],[18900,"exit"]])
+        again = native(r.game,name,BASE+[click(11400,"btn_bb"),[13200,"bag-tab","btn_sz"],
+            [14100,"r3-state","reload"],[14500,"shot"],[15200,"exit"]])
+        sessions.extend([(dest,"after",ids,char_id), (again,"reload",ids,char_id)])
+
+    def check():
+        for d,k,ids,char_id in sessions:
+            healthy(d)
+            v=get_obs(d,k)
+            assert v["charID"] == char_id and v["bag"] and v["worn"]==v["saved"]==ids and v["show"]==[2,2], v
+            assert not v["items"] and not set(v["worn"]).intersection(v["equips"])
+        return "两职业错放幻兵归包、时装幻兵穿戴及外显重启一致，无重复物品"
+    r.add("R3-WEAR",check,*(entry[0] for entry in sessions))
+
+
+def sound(r):
+    name=profile(lambda f:f[0]["data"]["p1"].update(level=80))
+    dest=native(r.game,name,BASE+[[11200,"notify","CMD_CREATE_SYSTEMSET"],[12800,"notify","OPEN_SOUND_SET"],
+        [13600,"r3-sound","background",0.23],[14000,"r3-sound","effect",0.37],
+        [14400,"r3-sound","openClose",0],[14900,"r3-state","muted"],[15400,"r3-sound","openClose",1],
+        [15900,"r3-sound","setNewOldSound",0],nth(16600,"modules.systemset.view::SoundSetView","btn_close"),
+        nth(17300,"modules.systemset::SystemSetModule","btn_close"),click(18200,"btn_bb"),
+        [20000,"r3-state","bag"],[20600,"shot"],nth(21100,BAG,"btn_close"),[21800,"r3-state","closed"],
+        click(22500,"btn_sj"),click(24500,"st2"),[31200,"r3-state","scene"],[31800,"shot"],[32500,"exit"]])
+    again=native(r.game,name,BASE+[[11500,"r3-state","reload"],[12000,"notify","CMD_CREATE_SYSTEMSET"],
+        [13500,"notify","OPEN_SOUND_SET"],[14600,"shot"],[15200,"exit"]])
+    def check():
+        healthy(dest)
+        healthy(again)
+        assert get_obs(dest,"muted")["sound"]==[0.23,0.37,0,1,True]
+        assert get_obs(dest,"muted")["volume"]==[0,0]
+        assert get_obs(dest,"bag")["bag"]
+        assert not get_obs(dest,"closed")["bag"] and not get_obs(dest,"bag")["settings"]
+        assert '"mid":1004' in log(dest) and "::TownBattleMap " in (dest/"31800.txt").read_text("utf8")
+        for d,k in [(dest,"bag"),(dest,"closed"),(dest,"scene"),(again,"reload")]:
+            v=get_obs(d,k)
+            assert v["sound"]==[0.23,0.37,1,0,False] and v["volume"]==[0.23,0.37],v
+        return "声音设置、静音恢复、背包与重启"
+    r.add("R3-SOUND",check,dest,again)
+
+
+def pet(r):
+    from run import TOTAL, RECHARGE
+    box, ticket, bag, egg = ids = [196400065,105300032,196400062,162300021]
+    panel = "modules.backPack.view::SelectPropBoxView"
+    def seed(f):
+        f[0]["data"]["itemsBag"]["items"]=[]
+    name=profile(seed)
+    dest=native(r.game,name,BASE+[click(11400,"btn_czhk"),nth(13800,TOTAL,"btn_lq",4),
+        nth(15100,RECHARGE,"btn_lq_one",0),state(15900,"claimed",ids),
+        nth(16500,RECHARGE,"btn_close"),nth(17100,TOTAL,"btn_close"),click(18000,"btn_bb"),
+        [19600,"bag-tab","btn_dj"],[20500,"special-open","box",box],
+        [21600,"special-panel","choose",ticket],[22100,"shot"],nth(22500,panel,"btn_sure"),
+        state(23700,"ticket",ids),[24400,"special-open","redeem",ticket],
+        [27000,"r3-shop","list",bag,False],[27400,"shot"],[27900,"r3-shop","buy",bag,True],
+        state(29000,"bought",ids),nth(29800,"modules.shop.view::ShopPetView","btn_close"),
+        click(30800,"btn_bb"),[32500,"bag-tab","btn_dj"],[33200,"special-open","open",bag],
+        [34200,"special-panel","choice",egg],[34800,"shot"],nth(35200,panel,"btn_sure"),
+        state(36500,"egg",ids),[37100,"special-open","hatch",egg],
+        state(38500,"after",ids),[38900,"r3-state","pet"],[39300,"shot"],[40000,"exit"]])
+    again=native(r.game,name,BASE+[[11600,"r3-state","reload"],state(12000,"reload",ids),[12700,"exit"]])
+    def check():
+        healthy(dest)
+        healthy(again)
+        for n,k in enumerate(("claimed","ticket","bought","egg","after")):
+            v=[count(get_state(dest,k),i) for i in ids]
+            assert v==[(int(j==n),)*2 for j in range(4)], (k,v)
+        assert get_obs(dest,"list")["button"]=="btn_dh" and get_obs(dest,"list")["item"]==6094
+        assert all(count(get_state(again,"reload"),i)==(0,0) for i in ids)
+        for d,k in [(dest,"pet"),(again,"reload")]:
+            pets=get_obs(d,k)["pets"]
+            assert len(pets)==1 and pets[0]["id"]==2002041 and all(pets[0][a]==5 for a in ("capacity","bone","wakan")),pets
+        return "20000 档领盒、选珍券、从背包兑换、选啾啾蛋、孵化与重启三项天赋均 5"
+    r.add("R3-PET",check,dest,again)
+
+
+def reward_eggs(r):
+    eggs = {162300021:2002041, 162300020:2002011, 162300017:2012111, 162300009:2001101,
+            162300011:2001201, 162300014:2011911, 162300012:2011311, 162300015:2012011}
+
+    def seed(f):
+        f[0]["data"]["itemsBag"]["items"] = [dict(id=i, count=1) for i in eggs]
+
+    steps = BASE + [click(11400,"btn_bb"), [13200,"bag-tab","btn_dj"]]
+    for j, egg in enumerate(eggs):
+        steps.append([14600+j*1600,"special-open","egg"+str(j),egg])
+    dest = native(r.game, profile(seed), steps + [[28400,"r3-state","all"],state(28800,"all",list(eggs)),
+                                                [29400,"shot"],[30000,"exit"]])
+
+    def check():
+        healthy(dest)
+        pets = get_obs(dest,"all")["pets"]
+        assert sorted(p["id"] for p in pets) == sorted(eggs.values()), pets
+        assert all(p[k] == 5 for p in pets for k in ("capacity","bone","wakan"))
+        assert all(count(get_state(dest,"all"),i)==(0,0) for i in eggs)
+        return "八枚满天赋蛋各消耗一次，宠物编号全部匹配，三项天赋均为 5"
+
+    r.add("R3-EGGS",check,dest)
+
+
+def pet_shop(r):
+    from run import HERE
+    expected=load(HERE/"fixtures/斗宠商店.json")
+    item=143300013
+    def seed(f):
+        f[0]["data"].update(petArenaCoin=1500,shopBuyNum={"6024":9})
+        f[0]["data"]["itemsBag"]["items"]=[]
+    name=profile(seed)
+    dest=native(r.game,name,BASE+[[11400,"notify","CMD_CREATE_SHOP",6],
+        [13600,"r3-shop","noTicket",196400062,True],[14300,"shot"],
+        [15200,"r3-shop","first",item,True],[16400,"r3-shop","again",item,True],
+        [17200,"r3-state","shop"],state(17600,"shop",[item,196400062]),[18000,"shot"],[18600,"exit"]])
+    again=native(r.game,name,BASE+[[11500,"r3-state","reload"],state(11900,"reload",[item,196400062]),[12500,"exit"]])
+    def check():
+        assert get_obs(dest,"noTicket")["goods"]==expected
+        assert get_obs(dest,"first")["button"]=="btn_gm"
+        for d,k in [(dest,"shop"),(again,"reload")]:
+            healthy(d)
+            v=get_obs(d,k)
+            assert v["coins"]==[1000,1000] and v["stock"]["6024"]==10,v
+            assert count(get_state(d,k),item)==(1,1) and count(get_state(d,k),196400062)==(0,0)
+        return f"{len(expected)} 条顺序价格与限购吻合，缺券不发货，扣 500 积分，达到限购后不再扣款，重启一致"
+    r.add("R3-SHOP",check,dest,again)
+
+
+def town(r):
+    groups = [
+        set(),
+        set("btn_mg btn_xmts btn_jsj btn_nspk fightGm fightZn fightMonkey cloudLadder diZangZhiYuan".split()),
+        set("btn_qxqq midAutumnMc btn_ghg btn_fkwsj panTao treeDay summerSurfing btn_rnsdj".split()),
+        set("btn_smsd btn_zqsd btn_wsjsd btn_nssd".split()),
+        set("levelBag btn_xsrq double11 thank_day_2 zmYear10".split()),
+    ]
+    pinned = set("btn_sj btn_tq btn_xswj btn_czlb btn_sc together".split()) | {f"townTab{i}" for i in range(5)}
+    steps = BASE + [click(14500, "btn_sj"), click(17100, "st2"), [23900, "shot"]]
+    stages = [0, 1, 2, 3, 4, 0, 3, 0, 3]
+    for i, group in enumerate(stages):
+        when = 24500 + i * 800
+        target = "btn_smsd" if i == len(stages)-1 else "townTab"+str(3 if i == 6 else stages[i+1])
+        steps += [[when, "r3-town", "group"+str(i), target], [when+410, "shot"]]
+    dest = native(r.game, profile(lambda f:f[0]["data"]["p1"].update(level=80)),
+                  steps + [[32800, "shot"], [33600, "exit"]])
+
+    def check():
+        healthy(dest)
+        assert '"mid":1004' in log(dest)
+        for i, group in enumerate(stages):
+            v = get_obs(dest, "group"+str(i))
+            names = [row[0] for row in v["entries"]]
+            assert "target" in v and len(names) == len(set(names)), v
+            assert set(names) == pinned | groups[group], (group, set(names) ^ (pinned | groups[group]))
+            for index, (name,x,y,w,h) in enumerate(v["entries"]):
+                assert 0 <= x < x+w <= 940 and 0 <= y < y+h <= 250, (name,x,y,w,h)
+                for other,a,b,c,d in v["entries"][:index]:
+                    assert x+w <= a or a+c <= x or y+h <= b or b+d <= y, (name, other)
+        assert "scene.itemHandler.enterSecretShop" in log(dest)
+        assert "::ShopChildView " in (dest/"32800.txt").read_text("utf8")
+        return "须弥山常驻 6 项、4 组逐项比对、收起与再次展开、神秘商店打开"
+
+    r.add("R3-TOWN", check, dest)

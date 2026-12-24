@@ -40,7 +40,10 @@ package
       private function recordClick(e:MouseEvent):void {
          fileHandler.note("physical-click " + e.stageX + " " + e.stageY);
          var itemBag:Object = find(stage,"modules.backPack::BackPackModule");
-         if(itemBag) setTimeout(function():void { recordBag(itemBag); },45);
+         if(itemBag) setTimeout(function():void {
+            // Closing destroys the tab bar before this deferred observation.
+            if(itemBag.stage && itemBag.stage == stage) recordBag(itemBag);
+         },45);
       }
 
       private function recordBag(bag:Object,label:String = null):void {
@@ -486,6 +489,93 @@ package
          if(clip) for(var child:int = 0; child < clip.numChildren; child++) mapFrames(clip.getChildAt(child),depth+1,rows);
       }
 
+      private var menuWait:int = 0;
+
+      private function roundThree(a:Array):void {
+         var save:Object = domain.getDefinition("LocalServerMethod")["curSave"];
+         var user:Object = domain.getDefinition("models.managers.UserModelManager")["getIns"]().getCurretPlayerInfo();
+         var role:Object = user.currentUserVo;
+         var data:Object = {};
+         var bag:Object = find(stage,"modules.backPack::BackPackModule");
+         if(a[1]=="r3-town") {
+            var top:Object = find(stage,"viewers.container.uis::ToolTopBarViewer");
+            if(!top) throw new Error("Missing town toolbar");
+            var bar:DisplayObjectContainer = top.topTool;
+            data.entries=[];
+            for(var k:int=0;k<bar.numChildren;k++) {
+               var b:DisplayObject=bar.getChildAt(k);
+               if(!b.visible || b.alpha==0 || !(b is flash.display.SimpleButton || b.name.indexOf("townTab")==0 || b==top.getMc("btn_xswj") || b==top.getMc("btn_tq"))) continue;
+               var bounds:Object=b.getBounds(stage);
+               data.entries.push([b.name,bounds.x,bounds.y,bounds.width,bounds.height]);
+               if(b.name==a[3]) data.target=k;
+            }
+            dump("obs-"+a[2]+".json",JSON.stringify(data));
+            if(a[3] && data.hasOwnProperty("target")) bar.getChildAt(data.target).dispatchEvent(new MouseEvent("click",true));
+            return;
+         }
+         if(a[1]=="r3-wear") {
+            var slot:Object = findBagSlot(bag as DisplayObject,a[3]);
+            if(!slot) throw new Error("Missing fashion " + a[3]);
+            slot.newDispatchEvent("click");
+            var menu:DisplayObjectContainer = find(stage,"::BackpackMenu") as DisplayObjectContainer;
+            var wear:Object = menu ? menu.getChildByName("1") : null;
+            if(!wear) throw new Error("No wear action");
+            wear.newDispatchEvent("event-up");
+            return;
+         }
+         if(a[1]=="r3-sound") {
+            var panel:Object = find(stage,"modules.systemset.view::SoundSetView");
+            if(!panel) throw new Error("Missing sound panel");
+            panel.newDispatchEvent("event-up",{type:a[2],value:a[3]});
+            return;
+         }
+         if(a[1]=="r3-shop") {
+            var shop:Object = domain.getDefinition("modules.shop.model.ShopModelManager")["getIns"]();
+            var view:DisplayObject = find(stage,"modules.shop.view::ShopPetView");
+            if(!view) throw new Error("Missing pet shop");
+            data.goods = [];
+            var index:int = -1;
+            for each(var row:Object in shop.newShopVos) {
+               if(row.itemId==a[3] && index<0) index=data.goods.length;
+               data.goods.push([row.id,row.itemId,row.num,row.changeID,row.purchaseNum,row.petjjcMoney,row.consumeSpirit,row.purchaseMaxNum,row.weekPurchaseMaxNum,row.consumeYB]);
+            }
+            if(index>=0) {
+               var tabs:Object = find(view,"org.moon.sun::McTabBar");
+               tabs.tabbarIndex = int(index/9);
+               var item:Object = find(view,"item_"+(index%9+1));
+               data.item = item.vo.id;
+               var btn:DisplayObject = find(item as DisplayObject,item.vo.changeID=="-1" ? "btn_gm" : "btn_dh");
+               data.button = btn && btn.visible ? btn.name : "";
+               if(a[4] && btn) btn.dispatchEvent(new MouseEvent("click",true));
+            }
+         } else {
+            var sys:Object=domain.getDefinition("models.GameData")["systemData"].readSo();
+            var music:Object=domain.getDefinition("models.managers.MusicManager")["getIns"]();
+            data.sound = [sys.soundBackground,sys.soundEffect,sys.gameSound,sys.gameSoundNewOld,music.isCloseVom];
+            data.volume=[music.backgroundVolume,music.effectVolume];
+            data.charID=role.charID;
+            data.settings=Boolean(find(stage,"modules.systemset::SystemSetModule"));
+            data.store=save.clientStore;
+            data.bag=Boolean(bag);
+            data.worn=[];
+            data.saved=[];
+            for each(var part:String in ["suit","fashionWeapon"]) {
+               var live:Object=role.equipments[part], stored:Object=save.p1.equipments[part];
+               data.worn.push(live ? live.id : 0);
+               data.saved.push(stored && stored!=-1 ? stored.id : 0);
+            }
+            data.show=[role.showFashion,save.p1.showFashion];
+            data.items=[];
+            for each(var inv:Object in save.fashionsBag.items) data.items.push(inv.id);
+            data.equips=[];
+            for each(inv in save.equipsBag.items) data.equips.push(inv.id);
+            data.pets=save.petList.pets;
+            data.stock=save.shopBuyNum;
+            data.coins=[user.petArenaCoin,save.petArenaCoin];
+         }
+         dump("obs-"+a[2]+".json",JSON.stringify(data));
+      }
+
       private function tick() : void
       {
          var a:Array = null;
@@ -508,6 +598,15 @@ package
          {
             return;
          }
+         // Slow asset loads can outlast the nominal start time. Keep relative test intervals.
+         if(script[0][1]=="click" && script[0][2]=="btn_start" && ready>=0) {
+            if(!find(stage,"btn_start") && menuWait<10000) {
+               menuWait+=100;
+               ready+=100;
+               return;
+            }
+            ready=getTimer()-script[0][0];
+         }
          a = this.script.shift();
          if(a[1] == "exit")
          {
@@ -518,6 +617,7 @@ package
          {
             return;
          }
+         if(String(a[1]).indexOf("r3-")==0) roundThree(a);
          if(a[1] == "recipe-icons") recipeIcons(a[2]);
          if(a[1] == "map-frames") {
             var mapSamples:Array = [];

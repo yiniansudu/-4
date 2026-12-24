@@ -362,7 +362,7 @@ def shop_evidence(r,dest):
 
 
 def gift_page_evidence(r,dest):
-    want=load(HERE/"fixtures"/"礼包54.json")
+    want=load(HERE/"fixtures"/"礼包53.json")
     r.add("GIFT-PAGES",lambda:require(
         [[x["id"] for x in goods(probes(dest)[t])] for t in ("first","second","back")] ==
         [want[:3],want[3:6],want[:3]],"活动打开礼包店并前后翻页"),dest)
@@ -469,7 +469,7 @@ def gift_recharge(r):
     dest=native(r.game,name,steps)
     r.add("ACTIVITY",lambda:require([v["id"] for v in load(dest/"activities.json")]==[18,478],
                                      "活动栏只有超值礼包和羊驼跑酷"),dest)
-    want=load(HERE/"fixtures"/"礼包54.json")
+    want=load(HERE/"fixtures"/"礼包53.json")
     r.add("GIFT-ORDER",lambda:require([v["id"] for v in load(dest/"gifts.json")["kept"]]==want,
                                       f"可见 {len(want)} 条，编号和顺序逐条匹配"),dest)
     gift_page_evidence(r,dest)
@@ -773,7 +773,7 @@ def run_independent(result, jobs, play_behaviors, extra_behaviors):
         (("ALPACA",), extra_behaviors),
         (("REFINE-PAGE",), extra_behaviors),
         (("REFINE-ICONS",), extra_behaviors),
-        (("WORLD-XUMI", "NEW-NEZHA", "GIFT-NINE"), extra_behaviors),
+        (("WORLD-XUMI", "NEW-NEZHA", "GIFT-NINE", "R3-WEAR", "R3-SOUND", "R3-PET", "R3-EGGS", "R3-SHOP", "R3-TOWN"), extra_behaviors),
     )
     with ThreadPoolExecutor(max_workers=jobs, thread_name_prefix="air-check") as pool:
         futures = []
