@@ -10,6 +10,7 @@ EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MINIMIZEEND = 0x0016, 0x0017
 EVENT_SYSTEM_FOREGROUND = 0x0003
 TITLE = '造梦西游4 · 探索版'
 CLASS = 'ZaomengExplorerCaption'
+WM_MOUSEACTIVATE, MA_NOACTIVATE = 0x0021, 3
 WM_TIMER, WM_NCHITTEST, WM_SYSCOMMAND = 0x0113, 0x0084, 0x0112
 SWP_ASYNCWINDOWPOS = 0x4000
 
@@ -23,7 +24,13 @@ class WindowClass(c.Structure):
 
 
 class WindowBar:
-    def __init__(self, win, source, game, magpie, scaled_window, capture_window):
+    def __init__(self, win, source, game, magpie, scaled_window, capture_window, *, explore=False):
+        self.explore = explore
+        self.activation = dict(attempts=0, refused=0, modal=0, caption=0)
+        self.enabled = win('IsWindowEnabled', w.BOOL, w.HWND)
+        self.visible = win('IsWindowVisible', w.BOOL, w.HWND)
+        self.popup = win('GetLastActivePopup', w.HWND, w.HWND)
+        self.owner = win('GetWindow', w.HWND, w.HWND, w.UINT)
         self.win, self.source = win, source
         self.game, self.magpie, self.scaled_window = game, magpie, scaled_window
         self.capture_window = capture_window
@@ -106,7 +113,32 @@ class WindowBar:
         if (not self.drag and time.monotonic() >= self.minimize_sent
                 and self.game.poll() is None and not self.iconic(self.source)
                 and self.get_prop(scaled, 'Magpie.Windowed') and self.foreground() == scaled):
-            self.focus(self.source)
+            self.return_focus(scaled)
+
+    def return_focus(self, origin):
+        if not self.explore:
+            return self.focus(self.source)
+        if (not origin or self.drag or self.game.poll() is not None or self.iconic(self.source)
+                or time.monotonic() < self.minimize_sent):
+            return False
+        target = self.source
+        if not self.enabled(target):
+            # A disabled AIR owner must not be raised over its own dialog.
+            target = self.popup(self.source)
+            pid = w.DWORD()
+            if not target or self.owner(target, 4) != self.source:
+                return False
+            self.get_pid(target, c.byref(pid))
+            if pid.value != self.game.pid or not self.enabled(target) or not self.visible(target):
+                return False
+            self.activation['modal'] += 1
+        if self.foreground() != origin:
+            return False
+        self.activation['attempts'] += 1
+        if not self.focus(target):
+            self.activation['refused'] += 1
+            return False
+        return True
 
     def on_restore_event(self, hook, event, hwnd, obj, child, thread, timestamp):
         if hwnd != self.source or obj or child:
@@ -171,7 +203,7 @@ class WindowBar:
         if self.restore_pending:
             if foreground in (self.caption, scaled) and foreground:
                 # Only hand back activation from windows belonging to this session.
-                self.focus(self.source)
+                self.return_focus(foreground)
                 foreground = self.foreground()
             if scaled:
                 self.restore_pending = False
@@ -198,8 +230,11 @@ class WindowBar:
         if scaled and self.get_prop(scaled, 'Magpie.Windowed') and active and self.get_rect(scaled, c.byref(rect)):
             dpi = self.dpi(scaled)
             frame = self.metric(33, dpi) + self.metric(92, dpi)
-            top = rect.top - self.metric(4, dpi) - frame
-            placement = (rect.left, top, rect.right - rect.left, rect.top - top + frame)
+            # Windows enforces the native minimum height, including both frames.
+            # Move the whole caption above the output instead of clipping its buttons.
+            height = self.metric(4, dpi) + 2 * frame
+            top = rect.top - height + (0 if self.explore else frame)
+            placement = (rect.left, top, rect.right - rect.left, height)
             if not self.shown or self.placement != placement:
                 self.move(self.caption, w.HWND(-1), *placement, 0x0050)
                 self.shown, self.placement = True, placement
@@ -210,6 +245,14 @@ class WindowBar:
         if message == WM_TIMER:
             self.follow()
             return 0
+        if message == WM_MOUSEACTIVATE and self.explore:
+            # A physical press on the title belongs to the strip. Keep non-client
+            # button handling and dragging native, without activating the strip.
+            if (lp & 0xffff) == 2 and not self.drag and self.enabled(self.source):
+                self.activation['caption'] += 1
+                if self.foreground() != self.source and not self.iconic(self.source):
+                    self.focus(self.source)
+            return MA_NOACTIVATE
         if message == WM_NCHITTEST:
             hit = self.default(hwnd, message, wp, lp)
             if hit in (10, 11, 12, 13, 14, 15, 16, 17):
@@ -249,7 +292,7 @@ class WindowBar:
             self.drag = None
             self.placement = None
             if self.foreground() == hwnd:
-                self.focus(self.source)
+                self.return_focus(hwnd)
         return self.default(hwnd, message, wp, lp)
 
     def dispose(self):

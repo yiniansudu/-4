@@ -257,7 +257,10 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
                 if state['capture']:
                     try:
                         from window_bar import WindowBar
-                        controls = WindowBar(api, hwnd, game, magpie, scaled_window, capture_window)
+                        controls = WindowBar(api, hwnd, game, magpie, scaled_window, capture_window,
+                                             explore=version == 'explore')
+                        if version == 'explore':
+                            state['activation'] = controls.activation
                         state['controls'] = True
                         write_json(report, state)
                         state['game_exit'] = controls.wait()
