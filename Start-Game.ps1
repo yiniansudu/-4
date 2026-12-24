@@ -1,6 +1,6 @@
-param(
+﻿param(
     [switch]$Smoke,
-    [string]$GameFile = 'game-f8cb5205db64823b.swf'
+    [string]$GameFile = 'game-a8094f3a99e03941.swf'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -35,6 +35,10 @@ try {
     if ($Smoke) {
         $profileName = 'test'
         $inputScript = '[[3000,"shot"],[7000,"exit"]]'
+        # Windows PowerShell 5.1 strips unescaped JSON quotes when invoking adl.exe.
+        if ($PSVersionTable.PSVersion.Major -eq 5) {
+            $inputScript = $inputScript.Replace('"', '\"')
+        }
     }
 
     $arguments = @(
