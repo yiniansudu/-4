@@ -1,6 +1,10 @@
 ﻿# 造梦西游4回归检查
 
-这里把[项目进展报告](../../项目进展报告.md)和会话里已记录的修复转换为可重复的检查。[检查项目录.csv](检查项目录.csv)按问题列出编号、出处、历史复现依据和验证边界。[本轮实测](本轮实测.md)记录本轮正式版的逐项结果。一个历史问题可以有多条窄检查，例如礼包购买分为限购、余额和即时入包。
+这里把[项目进展报告](../../项目进展报告.md)和会话里已记录的修复转换为可重复的检查。[检查项目录.csv](检查项目录.csv)按问题列出编号、出处、历史复现依据和验证边界。[本轮实测](本轮实测.md)保留历次验收记录。一个历史问题可以有多条窄检查，例如礼包购买分为限购、余额和即时入包。
+
+## 当前正式版验收
+
+2026-12-24 第三轮探索版转正。正式版和探索版共用 `game-a8094f3a99e03941.swf`。发布验收使用 `python -B -X utf8 analysis/回归检查/run.py --version stable --jobs 1`，在私有桌面串行执行全部 58 项。报告中的启动规则应为 `stable`，并核对 SWF 完整哈希及保护路径。
 
 ## 探索版第三轮验收
 
@@ -13,30 +17,29 @@
 日常回归默认静默。已打开终端时，在项目根目录执行下列命令。第一条等待完成并显示摘要。下方 `Start-Process` 示例用本机 Python 3.10 的 `pythonw.exe` 启动，不创建控制台，退出后可查看 `sandbox/reports/` 下的报告、工作进程日志和控制器日志。
 
 ```powershell
-py -3.10 -B -X utf8 ".\analysis\回归检查\run.py" --version stable
+py -3.10 -B -X utf8 ".\analysis\回归检查\run.py" --version stable --jobs 1
 $run = (Resolve-Path -LiteralPath '.\analysis\回归检查\run.py').Path
-Start-Process -FilePath 'D:\python\pythonw.exe' -ArgumentList ('-B -X utf8 "{0}" --version stable' -f $run) -WindowStyle Hidden
+Start-Process -FilePath 'D:\python\pythonw.exe' -ArgumentList ('-B -X utf8 "{0}" --version stable --jobs 1' -f $run) -WindowStyle Hidden
 .\analysis\回归检查\运行回归.cmd --list
 ```
 
 - 静默模式在本轮专用的 Windows 私有桌面启动 AIR。桌面从不切换到屏幕。自动步骤通过程序内部的事件触发，系统鼠标和键盘留给用户。私有桌面不可用则报告阻塞，不降级到前台。
-- 默认检查探索版。传 `--version stable` 检查正式版。`--case` 可多次传入。保留 48 个自动编号。5 个需要前台窗口或系统输入的高清用例已退役，不计入通过率，也不会由回归启动。退出码 `0` 代表所选项全部通过，`1` 代表失败、阻塞或保护路径变化，`2` 代表有未执行项，且其余所选项无失败或阻塞。
+- 默认检查探索版。传 `--version stable` 检查正式版。`--case` 可多次传入。当前共有 58 个自动编号。5 个需要前台窗口或系统输入的高清用例已退役，不计入通过率，也不会由回归启动。退出码 `0` 代表所选项全部通过，`1` 代表失败、阻塞或保护路径变化，`2` 代表有未执行项，且其余所选项无失败或阻塞。
 - JSON 记录逐项结果和会话，证据在 `sandbox/造梦西游4/sessions/`。无控制台启动会留下 `.controller.log`，其中记录 JSON 路径和是否完成清理。私有工作进程最多等 30 分钟，超时会关闭本轮进程树并返回结果。不会因用户操作输入而排队等待。
 - 正常桌面上的游戏和 Magpie 不需要为**静默**检查退出。静默检查仍会使用本机 CPU、内存和磁盘，工作进程为较低优先级。日常存档守卫观测到路径变化时会报非零，报告只列哈希变化，不判定是谁写入。
 - `运行回归.cmd` 若从资源管理器双击，Windows 可能显示控制台。需要无控制台时使用上面的 `pythonw.exe` 命令。
 
 ### 前台窗口检查已退役
 
-按用户要求，HD-CAPTURE、HD-DRAG、HD-SWITCH、HD-EXIT、HD-BAG-RESTORE 已从自动回归退役。旧的 `--interactive` 和 `--manual hd` 入口已移除，运行回归不会启动 Magpie、切换用户桌面或发送系统输入。历史报告仍保留，不能与本轮 47 项自动回归通过数相加。窗口、高清和返回窗口模式可由玩家自行使用日常入口体验，检查目录中的退役项不再运行。
+按用户要求，HD-CAPTURE、HD-DRAG、HD-SWITCH、HD-EXIT、HD-BAG-RESTORE 已从自动回归退役。旧的 `--interactive` 和 `--manual hd` 入口已移除，运行回归不会启动 Magpie、切换用户桌面或发送系统输入。历史报告仍保留，退役项不计入本轮 58 项自动检查。窗口、高清和返回窗口模式可由玩家自行使用日常入口体验，检查目录中的退役项不再运行。
 
 `--manual native` 仅用于明确要求打开隔离原画窗口的人工操作，不属于默认自动回归。不要在用户正常使用电脑时运行该选项。
 
 ## 并发与串行复核
 
-默认每 3 个逻辑处理器允许 1 个独立功能组并发，最少 1 组、最多 4 组。机器繁忙或内存紧张时可以指定 `--jobs 2`。要按原顺序排查，用 `--jobs 1`。单个 `--case` 保持串行。以下示例对正式版做完整检查。
+默认每 3 个逻辑处理器允许 1 个独立功能组并发，最少 1 组、最多 4 组。机器繁忙或内存紧张时可以指定 `--jobs 2`。正式验收用 `--jobs 1` 串行执行，避免并发干扰。单个 `--case` 保持串行。以下示例对正式版做完整检查。
 
 ```powershell
-py -3.10 -B -X utf8 ".\analysis\回归检查\run.py" --version stable
 py -3.10 -B -X utf8 ".\analysis\回归检查\run.py" --version stable --jobs 1
 ```
 
@@ -46,7 +49,7 @@ py -3.10 -B -X utf8 ".\analysis\回归检查\run.py" --version stable --jobs 1
 
 ## 三项隔离检查
 
-目录共 64 个编号，其中自动 48 项、已退役 5 项、人工 8 项、尚未固化 2 项、已替换 1 项。可在项目根目录单独运行下面这组检查，无需操作系统鼠标。
+目录共 74 个编号，其中自动 58 项、已退役 5 项、人工 8 项、尚未固化 2 项、已替换 1 项。可在项目根目录单独运行下面这组检查，无需操作系统鼠标。
 
 ```powershell
 py -3.10 -B -X utf8 ".\analysis\回归检查\run.py" --version stable --case ALPACA --case BAG-VIP --case ITEM-BATCH-SPECIAL
