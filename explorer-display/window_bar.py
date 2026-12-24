@@ -23,6 +23,33 @@ class WindowClass(c.Structure):
                 ('small_icon', w.HANDLE)]
 
 
+def session_command(win, game, source, magpie, command):
+    """Dispatch Magpie's own shortcut command synchronously, only for this AIR."""
+    find = win('FindWindowExW', w.HWND, w.HWND, w.HWND, w.LPCWSTR, w.LPCWSTR)
+    pid_of = win('GetWindowThreadProcessId', w.DWORD, w.HWND, c.POINTER(w.DWORD))
+    foreground = win('GetForegroundWindow', w.HWND)
+    enabled = win('IsWindowEnabled', w.BOOL, w.HWND)
+    iconic = win('IsIconic', w.BOOL, w.HWND)
+    send = win('SendMessageTimeoutW', c.c_size_t, w.HWND, w.UINT, w.WPARAM,
+               w.LPARAM, w.UINT, w.UINT, c.POINTER(c.c_size_t))
+    hwnd = None
+    while magpie.poll() is None and game.poll() is None:
+        hwnd = find(w.HWND(-3), hwnd, 'Magpie_Hotkey', None)
+        if not hwnd:
+            return False
+        pid = w.DWORD()
+        pid_of(hwnd, c.byref(pid))
+        if pid.value != magpie.pid:
+            continue
+        pid_of(source, c.byref(pid))
+        if pid.value != game.pid or not enabled(source) or iconic(source) or foreground() != source:
+            return False
+        result = c.c_size_t()
+        # WM_HOTKEY is the Magpie control channel. No input injection or global shortcut.
+        return bool(send(hwnd, 0x0312, command, 0, 2, 500, c.byref(result)))
+    return False
+
+
 class WindowBar:
     def __init__(self, win, source, game, magpie, scaled_window, capture_window, *, explore=False):
         self.explore = explore
@@ -42,6 +69,20 @@ class WindowBar:
         self.foreground_hook = None
         self.caption = None
         self.timer = 0
+        self.full = False
+        self.collapsed = True
+        self.strip_until = 0.0
+        self.await_leave = False
+        self.foreign_since = None
+        self.obstruction = None
+        self.suspend_time = 0.0
+        self.suspended = None
+        self.f10 = False
+        self.frame_inset = 0
+        self.key = win('GetAsyncKeyState', c.c_short, w.INT)
+        self.pointer = win('GetCursorPos', w.BOOL, c.POINTER(w.POINT))
+        self.frame_bounds = c.WinDLL('dwmapi').DwmGetWindowAttribute
+        self.frame_bounds.argtypes = [w.HWND, w.DWORD, c.c_void_p, w.DWORD]
         self.drag = None
         self.placement = None
         self.shown = False
@@ -162,6 +203,8 @@ class WindowBar:
             self.send_hotkey(0)
 
     def send_hotkey(self, command):
+        if self.explore:
+            return session_command(self.win, self.game, self.source, self.magpie, command)
         # This message-only window belongs to the Magpie instance that we started.
         hwnd = None
         while self.magpie.poll() is None:
@@ -172,6 +215,113 @@ class WindowBar:
             self.get_pid(hwnd, c.byref(pid))
             if pid.value == self.magpie.pid:
                 return bool(self.post(hwnd, 0x0312, command, 0))
+
+    def bounds(self, hwnd):
+        rect = w.RECT()
+        if self.frame_bounds(hwnd, 9, c.byref(rect), c.sizeof(rect)) != 0:
+            if not self.get_rect(hwnd, c.byref(rect)):
+                return None
+        return rect
+
+    def blocked(self, foreground, scaled):
+        # When source and destination are differently occluded Magpie handles a
+        # press as activation only. Test both mapped rectangles, in screen pixels.
+        other = self.bounds(foreground)
+        if not other or not self.visible(foreground) or self.iconic(foreground):
+            return False
+        def rectangle(prefix):
+            return w.RECT(*(c.c_ssize_t(self.get_prop(scaled, 'Magpie.' + prefix + side) or 0).value
+                            for side in ('Left', 'Top', 'Right', 'Bottom')))
+        src, dest = rectangle('Src'), rectangle('Dest')
+        return (src.left < src.right and src.top < src.bottom and dest.left < dest.right
+                and dest.top < dest.bottom and other.left < src.right and other.right > src.left
+                and other.top < src.bottom and other.bottom > src.top
+                and (other.left > dest.left or other.right < dest.right or
+                     other.top > dest.top or other.bottom < dest.bottom))
+
+    def direct_input(self, foreground, scaled, now):
+        # Don't activate anything or forward a mouse message. Remove only our
+        # own conflicting scale surface. AIR receives both halves of the next
+        # physical press at native size before HD may resume.
+        if (not foreground or not scaled or self.suspended == scaled or self.drag
+                or self.iconic(self.source) or now < self.minimize_sent or
+                not self.enabled(self.source) or self.get_prop(scaled, 'Magpie.SrcHWND') != self.source
+                or any(self.key(k) & 0x8000 for k in (1, 2, 4))
+                or not self.get_prop(scaled, 'Magpie.Windowed') or not self.blocked(foreground, scaled)):
+            self.foreign_since = None
+            return
+        if self.foreign_since is None or self.obstruction != (foreground, scaled):
+            self.foreign_since = now
+            self.obstruction = (foreground, scaled)
+        elif (now - self.foreign_since >= .18 and self.capture_window() == scaled
+              and self.foreground() == foreground and self.post(scaled, 0x0010, 0, 0)):
+            self.suspend_time = now
+            self.suspended = scaled
+            self.restore_pending = True
+            self.ready_since = None
+            self.activation['direct'] = self.activation.get('direct', 0) + 1
+
+    def place(self, placement):
+        if not self.shown or self.placement != placement:
+            self.move(self.caption, w.HWND(-1), *placement, 0x0050)
+            self.shown, self.placement = True, placement
+
+    def toggle_strip(self):
+        # A hidden strip cannot receive another right click. The top edge
+        # reopens it on hover and F10 works even with a captured cursor.
+        self.collapsed = self.shown
+        self.await_leave = self.collapsed
+        self.strip_until = 0.0
+        if self.collapsed:
+            self.hide()
+
+    def display_strip(self, scaled, rect, windowed):
+        dpi = self.dpi(scaled)
+        frame = self.metric(33, dpi) + self.metric(92, dpi)
+        height = self.metric(4, dpi) + 2 * frame
+        if not self.explore:
+            self.place((rect.left, rect.top - height + frame, rect.right - rect.left, height))
+            return
+        if self.full == windowed:
+            self.full, self.collapsed = not windowed, True
+            self.f10 = self.await_leave = False
+            self.strip_until = time.monotonic() + 1.5
+            self.placement = None
+        if self.full:
+            down = bool(self.key(0x79) & 0x8000)  # F10 in this session only
+            if down and not self.f10:
+                self.toggle_strip()
+            self.f10 = down
+            point = w.POINT()
+            width = min(rect.right - rect.left, 400 * dpi // 96)
+            left = (rect.left + rect.right - width) // 2
+            # Cursor can be in either Magpie's physical source or output coordinates.
+            top = c.c_ssize_t(self.get_prop(scaled, 'Magpie.SrcTop') or 0).value
+            now = time.monotonic()
+            at_top = self.pointer(c.byref(point)) and (
+                (left <= point.x < left + width and rect.top <= point.y <= rect.top + (height if self.shown else 4))
+                or (self.get_prop(scaled, 'Magpie.SrcBottom') and top <= point.y <= top + 3))
+            if not at_top:
+                self.await_leave = False
+            elif not self.await_leave:
+                self.strip_until = now + 1.2
+            if self.collapsed and now >= self.strip_until:
+                self.hide()
+            else:
+                self.place((left, rect.top, width, height))
+            return
+        # DWM includes an invisible sizing border in GetWindowRect. The visible
+        # bottom must touch the rendered destination, not the outer HWND.
+        y = c.c_ssize_t(self.get_prop(scaled, 'Magpie.DestTop') or 0).value
+        edge = y if self.get_prop(scaled, 'Magpie.DestBottom') and rect.top <= y < rect.bottom else rect.top
+        self.place((rect.left, edge - height + self.frame_inset, rect.right - rect.left, height))
+        outer, visible = w.RECT(), self.bounds(self.caption)
+        if visible and self.get_rect(self.caption, c.byref(outer)):
+            inset = outer.bottom - visible.bottom
+            if 0 <= inset <= frame and inset != self.frame_inset:
+                self.frame_inset = inset
+                self.place((rect.left, edge - height + inset, rect.right - rect.left, height))
+            self.activation['frameInset'] = self.frame_inset
 
     def follow(self):
         if self.game.poll() is not None:
@@ -200,14 +350,26 @@ class WindowBar:
         if scaled and foreground == scaled and not self.restore_pending:
             self.activate_source(scaled)
             foreground = self.foreground()
-        if self.restore_pending:
+        if self.explore and self.suspended:
+            if self.capture_window() != self.suspended:
+                self.suspended = None
+            elif now - self.suspend_time >= 2.0:
+                # A posted WM_CLOSE is not confirmation. Never toggle a live
+                # capture off or post further close requests to a hung surface.
+                self.activation['suspendTimeout'] = self.activation.get('suspendTimeout', 0) + 1
+                self.restore_pending = False
+                self.suspended = None
+                self.foreign_since = now + 8
+        if self.restore_pending and not self.suspended:
             if foreground in (self.caption, scaled) and foreground:
                 # Only hand back activation from windows belonging to this session.
                 self.return_focus(foreground)
                 foreground = self.foreground()
             if scaled:
                 self.restore_pending = False
-            elif foreground == self.source and not self.capture_window():
+            elif (foreground == self.source and not self.capture_window() and
+                  (not self.explore or (self.enabled(self.source) and
+                   not any(self.key(k) & 0x8000 for k in (1, 2, 4))))):
                 if self.ready_since is None:
                     self.ready_since = now
                 elif now - self.ready_since >= 0.65:
@@ -217,7 +379,9 @@ class WindowBar:
                     if (self.send_timeout(self.source, 0, 0, 0, 2, 100, c.byref(result))
                             and self.foreground() == self.source and not self.capture_window()):
                         self.restore_pending = False
-                        self.send_hotkey(1)
+                        sent = self.send_hotkey(1)
+                        if self.explore:
+                            self.activation['restoreSent'] = bool(sent)
             else:
                 self.ready_since = None
         pid = w.DWORD()
@@ -227,19 +391,21 @@ class WindowBar:
         if active:
             self.last_active = now
         active = now - self.last_active < 0.45
-        if scaled and self.get_prop(scaled, 'Magpie.Windowed') and active and self.get_rect(scaled, c.byref(rect)):
-            dpi = self.dpi(scaled)
-            frame = self.metric(33, dpi) + self.metric(92, dpi)
-            # Windows enforces the native minimum height, including both frames.
-            # Move the whole caption above the output instead of clipping its buttons.
-            height = self.metric(4, dpi) + 2 * frame
-            top = rect.top - height + (0 if self.explore else frame)
-            placement = (rect.left, top, rect.right - rect.left, height)
-            if not self.shown or self.placement != placement:
-                self.move(self.caption, w.HWND(-1), *placement, 0x0050)
-                self.shown, self.placement = True, placement
-        else:
-            self.hide()
+        if self.explore:
+            if foreground not in (self.source, self.caption, scaled) and pid.value not in (self.game.pid, self.magpie.pid):
+                self.direct_input(foreground, scaled, now)
+                self.hide()
+                return
+            self.foreign_since = None
+            if not self.enabled(self.source) or foreground not in (self.source, scaled, self.caption):
+                self.hide()
+                return
+        if scaled and active and self.get_rect(scaled, c.byref(rect)):
+            windowed = bool(self.get_prop(scaled, 'Magpie.Windowed'))
+            if self.explore or windowed:
+                self.display_strip(scaled, rect, windowed)
+                return
+        self.hide()
 
     def on_message(self, hwnd, message, wp, lp):
         if message == WM_TIMER:
@@ -253,15 +419,29 @@ class WindowBar:
                 if self.foreground() != self.source and not self.iconic(self.source):
                     self.focus(self.source)
             return MA_NOACTIVATE
+        if self.explore and self.full and message in (0x00A4, 0x0204, 0x00A5, 0x0205):
+            if message in (0x00A5, 0x0205):
+                self.toggle_strip()
+            return 0
         if message == WM_NCHITTEST:
             hit = self.default(hwnd, message, wp, lp)
+            if self.explore and self.frame_inset and not self.full:
+                y = c.c_short(lp >> 16).value
+                if self.placement and y >= self.placement[1] + self.placement[3] - self.frame_inset:
+                    return -1
             if hit in (10, 11, 12, 13, 14, 15, 16, 17):
                 return 2  # The strip moves, while Magpie manages game resizing.
             return hit
         if message == WM_SYSCOMMAND:
             action = wp & 0xFFF0
+            if self.explore and (self.game.poll() is not None or not self.enabled(self.source)):
+                return 0
             if action == 0xF030:  # Maximize the capture.
-                self.fullscreen()
+                if self.explore and self.full:
+                    if self.foreground() == self.source and self.enabled(self.source):
+                        self.send_hotkey(1)
+                else:
+                    self.fullscreen()
                 return 0
             if action == 0xF020:
                 # The caption can be the foreground during a native button press.
@@ -272,6 +452,8 @@ class WindowBar:
                 return 0
             if action == 0xF060:
                 self.post(self.source, WM_SYSCOMMAND, action, 0)
+                return 0
+            if self.explore and self.full and action == 0xF010:
                 return 0
             if action == 0xF000:  # The system menu must not resize the strip.
                 return 0

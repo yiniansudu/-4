@@ -39,6 +39,7 @@ def measure(name):
         for explore in (False, True):
             bar = WindowBar(api, source, proc, proc, lambda: output, lambda: output, explore=explore)
             try:
+                bar.foreground = lambda: source  # private desktops may have no active window
                 bar.last_active = time.monotonic()
                 bar.follow()
                 rect = w.RECT()
@@ -47,11 +48,51 @@ def measure(name):
                 checked(bar.get_rect(output, c.byref(target)))
                 report["explore" if explore else "baseline"] = dict(
                     dpi=bar.dpi(output), top=rect.top, bottom=rect.bottom, output=target.top,
+                    visibleBottom=bar.bounds(bar.caption).bottom, inset=bar.frame_inset,
                     overlap=rect.bottom-target.top, width=rect.right-rect.left, shown=bool(bar.visible(bar.caption)))
+                if explore:
+                    # Real Windows geometry and hit-testing. The foreground and
+                    # Magpie HWND properties are supplied by this isolated test.
+                    other = checked(create(0x08000000, "STATIC", "other", 0x80000000,
+                                           110, 150, 450, 700, None, None, None, None))
+                    handles.append(other)
+                    bar.show(other, 4)
+                    checked(prop(output, "Magpie.SrcHWND", source))
+                    for key, values in (("Src",(90,130,1030,720)), ("Dest",(10,131,1202,879))):
+                        for edge, value in zip(("Left","Top","Right","Bottom"), values):
+                            checked(prop(output,"Magpie."+key+edge,value))
+                    bar.move(output,None,10,130,1192,749,0x14)
+                    bar.follow()
+                    out = report["explore"]
+                    out["hdVisibleBottom"] = bar.bounds(bar.caption).bottom
+                    out["hdWidth"] = bar.placement[2]
+                    out["partial"] = bar.blocked(other,output)
+                    bar.move(other,None,0,0,1300,950,0x14)
+                    out["total"] = bar.blocked(other,output)
+                    bar.move(other,None,1220,10,200,200,0x14)
+                    out["outside"] = bar.blocked(other,output)
+                    remove(output,"Magpie.Windowed")
+                    bar.follow()
+                    out["fullscreen"] = bar.full and bar.shown
+                    bar.on_message(bar.caption,0x00A5,0,0)
+                    out["folded"] = not bar.shown
+                    bar.key = lambda k: 0x8000 if k == 0x79 else 0
+                    bar.follow()
+                    out["reopened"] = bar.shown
+                    # WM_CLOSE is posted only to a dummy window in this process.
+                    checked(prop(output,"Magpie.Windowed",1))
+                    bar.move(other,None,110,150,450,700,0x14)
+                    bar.foreground = lambda: other
+                    bar.direct_input(other,output,10)
+                    bar.direct_input(other,output,11)
+                    msg = w.MSG()
+                    peek = api("PeekMessageW",w.BOOL,c.POINTER(w.MSG),w.HWND,w.UINT,w.UINT,w.UINT)
+                    out["pausePosted"] = bool(peek(c.byref(msg),output,0x10,0x10,1))
+                    out["activation"] = bar.activation
             finally:
                 bar.dispose()
     finally:
-        if len(handles) == 2:
+        if len(handles) >= 2:
             remove(handles[1], "Magpie.Windowed")
         for window in reversed(handles):
             destroy(window)
@@ -69,7 +110,12 @@ if __name__ == "__main__":
             path.write_text(json.dumps(result), encoding="utf8")
             current = result["explore"]
             assert current["shown"] and current["width"] == 940
-            assert current["top"] < current["bottom"] == current["output"]
+            assert current["top"] < current["bottom"] == current["output"] + current["inset"]
+            assert current["visibleBottom"] == current["output"]
+            assert current["hdVisibleBottom"] == 131 and current["hdWidth"] == 1192
+            assert current["partial"] and not current["total"] and not current["outside"]
+            assert current["fullscreen"] and current["folded"] and current["reopened"]
+            assert current["pausePosted"] and current["activation"]["attempts"] == 0
         except Exception:
             path.with_suffix(".log").write_text(traceback.format_exc(), encoding="utf8")
             raise

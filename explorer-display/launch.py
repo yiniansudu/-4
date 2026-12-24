@@ -116,16 +116,20 @@ def existing_magpie():
     return b'"magpie.exe"' in result.stdout.lower()
 
 
-def configure_magpie(run):
+def configure_magpie(run, explore=False):
     source = PROJECT / 'explorer-display/magpie-hd.default.json'
     custom = source.with_name('magpie-hd.local.json')
     config = read_json(custom if custom.is_file() else source)
     for profile in config['profiles']:
         profile['screenshotsDir'] = str(run)
     config['profiles'][1]['pathRule'] = str(AIR_ENTRY)
+    if explore:
+        # Magpie otherwise starts scaling on a foreground transition every
+        # 50 ms, possibly between the user's physical mouse down and up.
+        config['profiles'][1]['autoScale'] = 0
     for profile in config['profiles']:
         profile['windowedInitialToolbarState'] = 0  # The launcher supplies its own title bar.
-        profile['fullscreenInitialToolbarState'] = 2  # AutoHide to keep the game visible.
+        profile['fullscreenInitialToolbarState'] = 0 if explore else 2  # Explorer uses its AIR-owned strip.
     write_json(MAGPIE / 'config/config.json', config)
 
 
@@ -217,7 +221,7 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
                                 raise RuntimeError('游戏窗口暂未响应，无法接入高清。')
                             if existing_magpie():
                                 raise RuntimeError('已运行其他 Magpie，请正常关闭它后重启本入口。')
-                            configure_magpie(session)
+                            configure_magpie(session, version == 'explore')
                             magpie = subprocess.Popen([str(MAGPIE / 'Magpie.exe'), '-t'], cwd=MAGPIE,
                                                       creationflags=subprocess.CREATE_NO_WINDOW)
 
@@ -232,6 +236,17 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
                                 if target and visible(target):
                                     return target
 
+                            if version == 'explore':
+                                from window_bar import session_command
+                                key = api('GetAsyncKeyState', c.c_short, w.INT)
+                                ready_at = time.monotonic() + .75
+                                def start_capture():
+                                    if capture_window():
+                                        return True
+                                    if time.monotonic() < ready_at or any(key(k) & 0x8000 for k in (1,2,4)):
+                                        return False
+                                    return session_command(api, game, hwnd, magpie, 1)
+                                state['startCommand'] = bool(await_value(start_capture, 8, game))
                             scaled = await_value(scaled_window, 12, game)
                             if scaled:
                                 state['capture_attempts'] = attempt + 1

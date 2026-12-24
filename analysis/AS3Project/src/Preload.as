@@ -20,6 +20,7 @@ package
    import flash.ui.ContextMenu;
    import flash.ui.ContextMenuItem;
    import flash.utils.getTimer;
+   import flash.utils.getQualifiedClassName;
    import models.GameData;
    import models.TestUserManager;
    import models.managers.PlatformManager;
@@ -200,6 +201,48 @@ package
          {
          });
          setHold(new LocalHold());
+         // Observe the first sequence after a focus transition without changing
+         // focus, dispatching UI events or collecting key/text content.
+         stage.addEventListener(Event.ACTIVATE,observeFocus);
+         stage.addEventListener(Event.DEACTIVATE,observeFocus);
+         if(stage.nativeWindow)
+         {
+            stage.nativeWindow.addEventListener(Event.ACTIVATE,observeFocus);
+            stage.nativeWindow.addEventListener(Event.DEACTIVATE,observeFocus);
+         }
+      }
+
+      private var inputBudget:int;
+
+      private function observeFocus(event:Event) : void
+      {
+         if(!stage) return;
+         inputBudget = 4;
+         stage.addEventListener(MouseEvent.MOUSE_DOWN,observePointer,true,1000);
+         stage.addEventListener(MouseEvent.MOUSE_UP,observePointer,true,1000);
+         stage.addEventListener(MouseEvent.CLICK,observePointer,true,1000);
+         noteInput((event.currentTarget == stage ? "stage " : "window ") + event.type);
+      }
+
+      private function observePointer(event:MouseEvent) : void
+      {
+         noteInput(event.type + " " + getQualifiedClassName(event.target));
+         if(--inputBudget <= 0 || event.type == MouseEvent.CLICK)
+         {
+            stage.removeEventListener(MouseEvent.MOUSE_DOWN,observePointer,true);
+            stage.removeEventListener(MouseEvent.MOUSE_UP,observePointer,true);
+            stage.removeEventListener(MouseEvent.CLICK,observePointer,true);
+         }
+      }
+
+      private function noteInput(message:String) : void
+      {
+         try
+         {
+            LocalHold.fileHandler.note("air-input " + getTimer() + " " + message +
+               " mouseChildren=" + stage.mouseChildren);
+         }
+         catch(ignored:Error) {}
       }
       
       public function rcvdFmJS(param1:*) : void

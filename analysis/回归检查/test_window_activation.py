@@ -25,6 +25,7 @@ class WindowActivation(unittest.TestCase):
         self.bar.owner = Mock(return_value=10)
         self.bar.game.pid = 101
         self.bar.get_pid = lambda hwnd, ptr: setattr(ptr._obj, 'value', 101)
+        self.bar.key = Mock(return_value=0)
         self.bar.drag = None
         self.bar.minimize_sent = 0
         self.bar.focus = Mock()
@@ -95,3 +96,148 @@ class WindowActivation(unittest.TestCase):
         self.bar.foreground.return_value = 40
         self.activate()
         self.bar.focus.assert_called_once_with(10)
+
+    def obstruction(self):
+        from ctypes.wintypes import RECT
+        b = self.bar
+        b.foreground.return_value = 40
+        b.suspended = b.foreign_since = None
+        b.capture_window = Mock(return_value=30)
+        b.post = Mock(return_value=True)
+        props = {"Magpie.Windowed": 1, "Magpie.SrcHWND": 10}
+        for key, values in (("Src", (130, 80, 1070, 670)), ("Dest", (4, 1, 1196, 749))):
+            for side, value in zip(("Left","Top","Right","Bottom"),values):
+                props["Magpie." + key + side] = value
+        b.get_prop.side_effect = lambda hwnd, key: props.get(key)
+        b.bounds = Mock(return_value=RECT(20, 50, 400, 610))
+        return props
+
+    def test_partial_occlusion_switches_once_and_never_activates(self):
+        self.obstruction()
+        b = self.bar
+        b.direct_input(40,30,1)
+        b.direct_input(40,30,1.15)
+        b.post.assert_not_called()
+        b.direct_input(40,30,1.2)
+        b.direct_input(40,30,2)
+        b.post.assert_called_once_with(30,0x10,0,0)
+        self.assertTrue(b.restore_pending)
+        b.focus.assert_not_called()
+
+    def test_unobstructed_and_fully_hidden(self):
+        from ctypes.wintypes import RECT
+        self.obstruction()
+        b = self.bar
+        for rect in (RECT(-3,-2,1200,800), RECT(0,0,125,700), RECT(1110,0,1660,700)):
+            b.bounds.return_value = rect
+            self.assertFalse(b.blocked(40,30))
+
+    def test_no_suspend_on_modal_drag_or_capture_replacement(self):
+        props = self.obstruction()
+        b = self.bar
+        for attr, state in (("enabled",False),("iconic",True),("capture_window",31),("foreground",41)):
+            callback = getattr(b,attr)
+            previous = callback.return_value
+            callback.return_value = state
+            b.direct_input(40,30,1)
+            b.direct_input(40,30,2)
+            callback.return_value = previous
+        b.drag = (1,2)
+        b.direct_input(40,30,3)
+        b.direct_input(40,30,4)
+        b.drag = None
+        props["Magpie.SrcHWND"] = 99
+        b.direct_input(40,30,5)
+        b.direct_input(40,30,6)
+        b.post.assert_not_called()
+
+    def test_foreign_drag_never_resizes_under_pointer(self):
+        self.obstruction()
+        b = self.bar
+        b.direct_input(40, 30, 1)
+        b.key.return_value = 0x8000
+        b.direct_input(40, 30, 1.5)
+        b.key.return_value = 0
+        b.direct_input(40, 30, 2)
+        b.post.assert_not_called()
+        b.direct_input(40, 30, 2.2)
+        b.post.assert_called_once_with(30, 0x0010, 0, 0)
+        b.focus.assert_not_called()
+
+    def test_restore_only_when_released_and_no_output(self):
+        from unittest.mock import patch
+        self.obstruction()
+        b = self.bar
+        b.was_minimized = False
+        b.restore_pending = True
+        b.foreground.return_value = b.source
+        b.capture_window.return_value = b.scaled_window.return_value = None
+        b.shown = False
+        b.magpie = Mock()
+        b.key = Mock(return_value=0x8000)
+        b.send_timeout = Mock(return_value=1)
+        b.send_hotkey = Mock()
+        with patch("window_bar.time.monotonic", side_effect=[1,2,3,3.2,4]):
+            b.follow()
+            b.follow()
+            b.key.return_value = 0
+            b.follow()
+            b.follow()
+            b.send_hotkey.assert_not_called()
+            b.follow()
+        b.send_hotkey.assert_called_once_with(1)
+        b.focus.assert_not_called()
+
+    def test_full_controls_only_own_game(self):
+        b = self.bar
+        b.full = b.shown = True
+        b.post, b.show, b.send_hotkey = Mock(), Mock(), Mock()
+        b.foreground.return_value = b.source
+        b.on_message(20,0x00A5,0,0)
+        self.assertTrue(b.collapsed and b.await_leave and not b.shown)
+        b.toggle_strip()
+        self.assertFalse(b.collapsed)
+        b.on_message(20,0x112,0xF030,0)
+        b.send_hotkey.assert_called_once_with(1)
+        b.on_message(20,0x112,0xF020,0)
+        b.post.assert_called_once_with(10,0x112,0xF020,0)
+        b.post.reset_mock()
+        b.on_message(20,0x112,0xF060,0)
+        b.post.assert_called_once_with(10,0x112,0xF060,0)
+
+    def test_session_command_pid_and_foreground(self):
+        from window_bar import session_command
+        from types import SimpleNamespace
+        magpie = SimpleNamespace(pid=202, poll=lambda:None)
+        api = {"FindWindowExW": Mock(side_effect=[91,92,92,92]),
+               "GetWindowThreadProcessId": lambda hwnd, out: setattr(out._obj, "value", {10:101,91:200,92:202}[hwnd]),
+               "GetForegroundWindow": Mock(return_value=10),
+               "IsWindowEnabled": Mock(return_value=True), "IsIconic": Mock(return_value=False),
+               "SendMessageTimeoutW": Mock(return_value=1)}
+        def command():
+            return session_command(lambda name,*args:api[name], self.bar.game,10,magpie,1)
+        self.assertTrue(command())
+        send = api["SendMessageTimeoutW"]
+        self.assertEqual(send.call_args.args[:3],(92,0x312,1))
+        api["GetForegroundWindow"].return_value=40
+        self.assertFalse(command())
+        api["GetForegroundWindow"].return_value=10
+        self.bar.game.pid=999
+        self.assertFalse(command())
+        self.assertEqual(send.call_count,1)
+
+    def test_configuration_separates_stable_and_exploration(self):
+        import launch
+        from unittest.mock import patch
+        template = launch.PROJECT / "explorer-display/magpie-hd.default.json"
+        read_template = launch.read_json
+        with patch.object(launch, "read_json", side_effect=lambda _: read_template(template)), \
+             patch.object(launch, "write_json") as write:
+            launch.configure_magpie(Path("example"),False)
+            stable = write.call_args.args[1]["profiles"][1]
+            launch.configure_magpie(Path("example"),True)
+            explore = write.call_args.args[1]["profiles"][1]
+        self.assertEqual((stable["autoScale"],stable["fullscreenInitialToolbarState"]),(2,2))
+        self.assertEqual((explore["autoScale"],explore["fullscreenInitialToolbarState"]),(0,0))
+        for field in ("scalingMode","captureMethod","cropping","customInitialWindowedScaleFactor"):
+            self.assertEqual(stable[field],explore[field])
