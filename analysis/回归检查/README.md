@@ -2,15 +2,21 @@
 
 这里把[项目进展报告](../../项目进展报告.md)和会话里已记录的修复转换为可重复的检查。[检查项目录.csv](检查项目录.csv)按问题列出编号、出处、历史复现依据和验证边界。[本轮实测](本轮实测.md)保留历次验收记录。一个历史问题可以有多条窄检查，例如礼包购买分为限购、余额和即时入包。
 
-## 当前正式版验收
+## 第四轮探索版验收
 
-2026-12-24 第三轮探索版转正。正式版和探索版共用 `game-a8094f3a99e03941.swf`。发布验收使用 `python -B -X utf8 analysis/回归检查/run.py --version stable --jobs 1`，在私有桌面串行执行全部 58 项。报告中的启动规则应为 `stable`，并核对 SWF 完整哈希及保护路径。
+在项目根目录执行 `python -B -X utf8 analysis/回归检查/run.py --version explore --jobs 1`。保留 58 项，新增 7 项探索自动检查。R4-KEY 检查关卡快捷键，R4-SHOP 和 R4-BOX 检查重复兑换与五页图标，R4-SKILL 和 R4-FEED 检查技能格与连续培养，R4-RESOLVE 和 R4-WASH 检查分解、属性池及保留替换。正式版继续使用原 58 项与原斗宠商店夹具。解除礼包上下架限制后，去重回退样例从 2495/1604 变为 2811/1824，日常 53 项清单顺序仍逐项核对。
+
+游戏回归结束后单独运行 `python -B -X utf8 analysis/回归检查/air_activation.py`。此脚本复用沙盒锁，在新私有桌面运行隔离 AIR 和自建测试窗口。分别检查最小化还原、前后台切换和面板事件。仅当 `foregroundVerified` 为真时才证实前后台切换。退出码 0 表示还原及面板断言通过、保护路径无变化。它不会操作用户桌面的鼠标键盘。游戏内事件由测试驱动发送，物理点击仍须单独复验。
+
+## 正式版验收
+
+2026-12-24 第三轮探索版转正。转正时正式版和探索版共用 `game-a8094f3a99e03941.swf`。发布验收使用 `python -B -X utf8 analysis/回归检查/run.py --version stable --jobs 1`，在私有桌面串行执行全部 58 项。报告中的启动规则应为 `stable`，并核对 SWF 完整哈希及保护路径。
 
 ## 探索版第三轮验收
 
 在项目根目录执行 `python -B -X utf8 analysis/回归检查/run.py --version explore --jobs 1`。保留 52 项，增加 R3-WEAR、R3-SOUND、R3-PET、R3-EGGS、R3-SHOP、R3-TOWN 六项。版本从 Start-Game.cs 获取。按编号查看报告的会话目录，obs-*.json 为观察结果，数字命名的 PNG 和 TXT 为舞台截图与显示树。
 
-另用 `python -B -X utf8 analysis/回归检查/caption_bounds.py` 在独立私有桌面创建两个测试窗口，核对原生标题栏与画面的边界。用 `python -B -X utf8 -m unittest discover -s analysis/回归检查 -p test_window_activation.py` 检查焦点条件。两项均不启动 Magpie，不发送系统输入，不计入游戏 58 项。真实切回首击仍需人工复验。
+另用 `python -B -X utf8 analysis/回归检查/caption_bounds.py` 在独立私有桌面创建测试窗口，核对原生标题栏与画面的边界。用 `python -B -X utf8 -m unittest discover -s analysis/回归检查 -p test_window_activation.py` 检查焦点条件。两项均不启动 Magpie，不发送系统输入，不计入游戏检查。真实切回首击仍需人工复验。
 
 ## 怎么运行
 
@@ -24,14 +30,14 @@ Start-Process -FilePath 'D:\python\pythonw.exe' -ArgumentList ('-B -X utf8 "{0}"
 ```
 
 - 静默模式在本轮专用的 Windows 私有桌面启动 AIR。桌面从不切换到屏幕。自动步骤通过程序内部的事件触发，系统鼠标和键盘留给用户。私有桌面不可用则报告阻塞，不降级到前台。
-- 默认检查探索版。传 `--version stable` 检查正式版。`--case` 可多次传入。当前共有 58 个自动编号。5 个需要前台窗口或系统输入的高清用例已退役，不计入通过率，也不会由回归启动。退出码 `0` 代表所选项全部通过，`1` 代表失败、阻塞或保护路径变化，`2` 代表有未执行项，且其余所选项无失败或阻塞。
+- 默认检查探索版。传 `--version stable` 检查正式版。`--case` 可多次传入。当前探索版有 65 个自动编号，正式版有 58 个。5 个需要前台窗口或系统输入的高清用例已退役，不计入通过率，也不会由回归启动。退出码 `0` 代表所选项全部通过，`1` 代表失败、阻塞或保护路径变化，`2` 代表有未执行项，且其余所选项无失败或阻塞。
 - JSON 记录逐项结果和会话，证据在 `sandbox/造梦西游4/sessions/`。无控制台启动会留下 `.controller.log`，其中记录 JSON 路径和是否完成清理。私有工作进程最多等 30 分钟，超时会关闭本轮进程树并返回结果。不会因用户操作输入而排队等待。
 - 正常桌面上的游戏和 Magpie 不需要为**静默**检查退出。静默检查仍会使用本机 CPU、内存和磁盘，工作进程为较低优先级。日常存档守卫观测到路径变化时会报非零，报告只列哈希变化，不判定是谁写入。
 - `运行回归.cmd` 若从资源管理器双击，Windows 可能显示控制台。需要无控制台时使用上面的 `pythonw.exe` 命令。
 
 ### 前台窗口检查已退役
 
-按用户要求，HD-CAPTURE、HD-DRAG、HD-SWITCH、HD-EXIT、HD-BAG-RESTORE 已从自动回归退役。旧的 `--interactive` 和 `--manual hd` 入口已移除，运行回归不会启动 Magpie、切换用户桌面或发送系统输入。历史报告仍保留，退役项不计入本轮 58 项自动检查。窗口、高清和返回窗口模式可由玩家自行使用日常入口体验，检查目录中的退役项不再运行。
+按用户要求，HD-CAPTURE、HD-DRAG、HD-SWITCH、HD-EXIT、HD-BAG-RESTORE 已从自动回归退役。旧的 `--interactive` 和 `--manual hd` 入口已移除，运行回归不会启动 Magpie、切换用户桌面或发送系统输入。历史报告仍保留，退役项不计入两版的自动检查。窗口、高清和返回窗口模式可由玩家自行使用日常入口体验，检查目录中的退役项不再运行。
 
 `--manual native` 仅用于明确要求打开隔离原画窗口的人工操作，不属于默认自动回归。不要在用户正常使用电脑时运行该选项。
 
@@ -49,7 +55,7 @@ py -3.10 -B -X utf8 ".\analysis\回归检查\run.py" --version stable --jobs 1
 
 ## 三项隔离检查
 
-目录共 74 个编号，其中自动 58 项、已退役 5 项、人工 8 项、尚未固化 2 项、已替换 1 项。可在项目根目录单独运行下面这组检查，无需操作系统鼠标。
+目录共 81 个编号，其中通用自动 58 项、探索自动 7 项、已退役 5 项、人工 8 项、尚未固化 2 项、已替换 1 项。可在项目根目录单独运行下面这组检查，无需操作系统鼠标。
 
 ```powershell
 py -3.10 -B -X utf8 ".\analysis\回归检查\run.py" --version stable --case ALPACA --case BAG-VIP --case ITEM-BATCH-SPECIAL
