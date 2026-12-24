@@ -13,6 +13,7 @@ package viewers.container.uis
    import models.managers.UserModelManager;
    import models.vo.UserVO;
    import modules.MediatorBasic;
+   import modules.systemset.SystemSetMediator;
    import modules.skill.model.SkillUpgradeModel;
    import org.puremvc.as3.interfaces.INotification;
    import org.puremvc.as3.patterns.mediator.Mediator;
@@ -95,7 +96,7 @@ package viewers.container.uis
          {
             return;
          }
-         if(GameData.playerIsInTown == true)
+         if(GameData.playerIsInTown == true || !BattleModelManager.getIns().levelInfo)
          {
             return;
          }
@@ -116,9 +117,20 @@ package viewers.container.uis
          {
             return;
          }
+         var settingsKey:Boolean = _loc4_ == 27 || _loc4_ == 13;
+         if(settingsKey)
+         {
+            if(param1.altKey || param1.ctrlKey || param1.shiftKey || !GameData.stage.mouseChildren) return;
+            for each(_loc2_ in ModuleManager.getIns().module)
+            {
+               if(_loc2_.moduleName != "SystemSetMediator") return;
+            }
+         }
          var panelName:String;
          switch(_loc4_)
          {
+            case 27: panelName = "SystemSetMediator"; break;
+            case 13: panelName = ""; break;
             case 67: panelName = "BackPackMediator"; break;
             case 86: panelName = "SkillMediator"; break;
             case 66: panelName = "PetMediator"; break;
@@ -144,6 +156,12 @@ package viewers.container.uis
          }
          switch(_loc4_)
          {
+            case 27:
+               onSZClick(param1);
+               break;
+            case 13:
+               SystemSetMediator.returnToMap();
+               break;
             case 67:
                openPack();
                break;

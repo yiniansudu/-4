@@ -103,7 +103,11 @@ package modules.utils.prop
          {
             icon = MaterialManager.getIns().getBitmap("load_prop_icon");
             this.addChild(icon);
-            if(ID == 162300021 && !File.applicationDirectory.resolvePath("assets/icon/prop/162300021.png").exists)
+            if((ID == 139300022 || ID == 139300023) && !File.applicationDirectory.resolvePath("assets/icon/prop/" + _loc1_).exists)
+            {
+               AssetManager.getIns().loadAsset(AssetsURL.PATH + "assets/icon/horseHead/" + (ID == 139300022 ? "1005200.png" : "1005400.png"),"pic",onComplete);
+            }
+            else if(ID == 162300021 && !File.applicationDirectory.resolvePath("assets/icon/prop/162300021.png").exists)
             {
                AssetManager.getIns().loadAsset(AssetsURL.getPetHeadUrl("2002041.png"),"pic",onComplete);
             }
@@ -163,6 +167,13 @@ package modules.utils.prop
             loaded.bitmapData.colorTransform(loaded.bitmapData.rect,fireworkTint);
          }
          loaded.smoothing = true;
+         if((ID == 162300021 || ID == 139300022 || ID == 139300023) && (loaded.width != 50 || loaded.height != 50))
+         {
+            var tile:flash.display.BitmapData = new flash.display.BitmapData(50,50,true,0);
+            var ratio:Number = Math.min(50 / loaded.width,50 / loaded.height);
+            tile.draw(loaded,new flash.geom.Matrix(ratio,0,0,ratio,(50 - loaded.width * ratio) / 2,(50 - loaded.height * ratio) / 2),null,null,null,true);
+            loaded = new Bitmap(tile);
+         }
          PropList.data[ID] = loaded;
          addIcon();
       }

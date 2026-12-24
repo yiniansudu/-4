@@ -77,6 +77,18 @@ package models.vo.module
       
       public var tipId:int;
       
+      override public function buildFormXML(xml:XML) : void
+      {
+         super.buildFormXML(xml);
+         // Normalize every catalog load, including lazy lookups and activity stores.
+         if(name && /礼包|礼袋|礼盒|百变宝?袋/.test(name))
+         {
+            shelfTime = underTime = "-1";
+            purchaseMaxNum = -1;
+            weekPurchaseMaxNum = -1;
+         }
+      }
+
       public function ShopVo()
       {
          super();

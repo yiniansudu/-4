@@ -7,6 +7,7 @@ package modules.systemset
    import models.managers.BattleModelManager;
    import models.vo.RequestVO;
    import modules.MediatorBasic;
+   import modules.ApplicationFacade;
    import modules.systemset.view.DetailSetMediator;
    import modules.systemset.view.SoundSetMediator;
    import org.puremvc.as3.interfaces.INotification;
@@ -69,8 +70,14 @@ package modules.systemset
       
       private function gotoTown(param1:Boolean) : void
       {
+         returnToMap(param1);
+      }
+
+      public static function returnToMap(param1:Boolean = false) : void
+      {
+         var facade:Object = ApplicationFacade.getInstance();
          GoToTownCmd.gotoMenu = param1;
-         facade.removeMediator(NAME);
+         if(facade.hasMediator("SystemSetMediator")) facade.removeMediator("SystemSetMediator");
          if(!(BattleModelManager.getIns().levelInfo && BattleModelManager.getIns().levelInfo.isQC()))
          {
             facade.sendNotification(Const.CMD_SYNC_DROP,{
