@@ -24,7 +24,7 @@ def main():
             args = argparse.Namespace(**json.loads(payload))
             with run.CASE_FILE.open(encoding="utf-8-sig", newline="") as f:
                 rows = list(csv.DictReader(f))
-            automated = {r["编号"] for r in rows if r["方式"] == "自动"}
+            rows, automated = run.automatic_cases(rows, args.version)
             if (args.manual or args.version not in ("stable", "explore")
                     or not 1 <= args.jobs <= 4 or set(args.case) - automated):
                 raise RuntimeError("私有桌面只接受自动回归")

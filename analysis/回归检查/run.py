@@ -205,7 +205,7 @@ def profile(update=None):
     return name
 
 
-def native(game, name, steps, measure_start=False):
+def native(game, name, steps, measure_start=False, observer=None):
     # Same shipped game bytes. Only the AIR wrapper is instrumented.
     tag = "run-" + uuid.uuid4().hex[:12]
     dest = APP / "sessions" / tag
@@ -219,6 +219,8 @@ def native(game, name, steps, measure_start=False):
         proc = subprocess.Popen(args, cwd=APP, stdout=out, stderr=subprocess.STDOUT,
                                 creationflags=subprocess.CREATE_NO_WINDOW)
         try:
+            if observer is not None:
+                observer(proc, dest)
             if measure_start:
                 from window_checks import startup_sample
                 try:
@@ -645,7 +647,8 @@ def fallbacks(r):
         on=native(r.game,profile(),BASE+[[10900,"fixture"]]+enter[len(BASE):]+[[16500,"giftlist"],[17400,"exit"]])
         def dedup():
             d=load(off/"gifts.json")
-            assert len(d["raw"])==2495 and len(d["kept"])==1604,(len(d["raw"]),len(d["kept"]))
+            expected=(2811,1824) if r.variant=="explore" else (2495,1604)
+            assert (len(d["raw"]),len(d["kept"]))==expected,(len(d["raw"]),len(d["kept"]))
             return {"原条数":len(d["raw"]),"去商城重复后":len(d["kept"])}
         def unknown():
             first,last=[load(v/"gifts.json") for v in (off,on)]
@@ -805,8 +808,18 @@ def execute(launcher, variant, selected, jobs=1):
         if drag:
             result.rows.update(run_isolated_group(variant, game, drag, play_behaviors))
         fallbacks(result)
+    if variant == "explore":
+        from round_four import round_four
+        round_four(result)
     return {"版本":game,"SHA256":digest,"检查":result.rows,"合计":dict(Counter(
         row["状态"] for row in result.rows.values()))}
+
+
+def automatic_cases(rows, version):
+    if version == "stable":
+        rows=[x for x in rows if x["方式"] != "探索自动"]
+    automated={x["编号"] for x in rows if x["方式"] in ("自动","探索自动")}
+    return rows, automated
 
 
 def run():
@@ -825,7 +838,7 @@ def run():
         for x in rows:
             print(x["编号"],x["方式"],x["问题"])
         return 0
-    automated={x["编号"] for x in rows if x["方式"]=="自动"}
+    rows, automated = automatic_cases(rows, args.version)
     if set(args.case)-automated:
         parser.error("指定了未知编号或非自动项目")
     if args.manual and args.case:
@@ -856,7 +869,7 @@ def new_report_path():
 
 def report_header(args, rows):
     return {"启动规则": args.version, "检查筛选": args.case, "版本结果": {},
-            "非自动": dict(Counter(x["方式"] for x in rows if x["方式"] != "自动"))}
+            "非自动": dict(Counter(x["方式"] for x in rows if x["方式"] not in ("自动","探索自动")))}
 
 
 def check_protection(report, protected):

@@ -1,4 +1,4 @@
-﻿"""窄场景静默回归。只向私有桌面中的临时 AIR 会话输入样例，不控制用户桌面或系统输入。"""
+"""窄场景静默回归。只向私有桌面中的临时 AIR 会话输入样例，不控制用户桌面或系统输入。"""
 import json
 import re
 import uuid
@@ -359,7 +359,7 @@ def reward_eggs(r):
 
 def pet_shop(r):
     from run import HERE
-    expected=load(HERE/"fixtures/斗宠商店.json")
+    expected=load(HERE/"fixtures"/("探索斗宠商店.json" if r.variant=="explore" else "斗宠商店.json"))
     item=143300013
     def seed(f):
         f[0]["data"].update(petArenaCoin=1500,shopBuyNum={"6024":9})

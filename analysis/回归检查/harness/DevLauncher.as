@@ -11,29 +11,29 @@ package
    import flash.net.URLRequest;
    import flash.system.*; import flash.text.TextField;
    import flash.utils.*;
-   
+
    [SWF(width="940",height="590",backgroundColor="#000000",frameRate="30")]
    public class DevLauncher extends Sprite
    {
-      
+
       private var loader:Loader = new Loader();
-      
+
       private var run:File;
-      
+
       private var errors:int = 0;
-      
+
       private var game:MovieClip;
-      
+
       private var script:Array;
-      
+
       private var test:Boolean;
-      
+
       private var start:int;
-      
+
       private var domain:ApplicationDomain = new ApplicationDomain(ApplicationDomain.currentDomain);
-      
+
       private var ready:int = -1;
-      
+
       private var earlySave:Boolean = false;
       private var frames:Array = [];
       private var lastFrame:int;
@@ -79,13 +79,13 @@ package
          if(lastFrame && frames.length < 3600) frames.push([now,now-lastFrame]);
          lastFrame=now;
       }
-      
+
       public function DevLauncher()
       {
          super();
          NativeApplication.nativeApplication.addEventListener(InvokeEvent.INVOKE,this.invoke);
       }
-      
+
       private function invoke(param1:InvokeEvent) : void
       {
          if(this.run)
@@ -133,13 +133,13 @@ package
          fileHandler.note("AIR " + NativeApplication.nativeApplication.runtimeVersion + " " + stage.stageWidth + "x" + stage.stageHeight);
          this.loader.load(new URLRequest(File.applicationDirectory.resolvePath(_loc3_[1]).url),new LoaderContext(false,this.domain));
       }
-      
+
       private function io(param1:Event) : void
       {
          ++this.errors;
          fileHandler.note(String(param1));
       }
-      
+
       private function failure(param1:UncaughtErrorEvent) : void
       {
          var _loc3_:Object = null;
@@ -162,7 +162,7 @@ package
             }
          }
       }
-      
+
       private function loaded(param1:Event) : void
       {
          this.game = this.loader.content as MovieClip;
@@ -171,7 +171,7 @@ package
          this.game.play();
          fileHandler.note("on stage");
       }
-      
+
       private function finish(param1:Event = null) : void
       {
          var _loc2_:Array = [];
@@ -195,7 +195,7 @@ package
             NativeApplication.nativeApplication.exit(this.errors ? 2 : 0);
          }
       }
-      
+
       private function dump(param1:String, param2:*) : void
       {
          var name:String = param1;
@@ -218,7 +218,7 @@ package
             f.close();
          }
       }
-      
+
       private function tree(param1:DisplayObject, param2:int = 0) : String
       {
          var _loc5_:Rectangle = null;
@@ -245,7 +245,7 @@ package
          }
          return _loc3_;
       }
-      
+
       private function find(param1:DisplayObject, param2:String, param3:String = "") : DisplayObject
       {
          var _loc5_:int = 0;
@@ -286,7 +286,7 @@ package
          }
          return null;
       }
-      
+
       private function walk(node:DisplayObject, name:String, result:Array):void
       {
          if(!node || !node.visible || node.alpha == 0) return;
@@ -497,6 +497,85 @@ package
          var role:Object = user.currentUserVo;
          var data:Object = {};
          var bag:Object = find(stage,"modules.backPack::BackPackModule");
+         if(a[1]=="r3-probe") {
+            data.pets=save.petList.pets;
+            data.material=user.itemsBag.getItemNumById(172300001);
+            data.wings=save.wingList.p1;
+            data.feathers=save.featherBag.items;
+            data.live=[];
+            for each(var feather:Object in user.featherBag.itemVos) data.live.push(feather.entityId);
+            var cancel:Object=find(stage,"modules.utils::CancelButtonView");
+            data.cancel=Boolean(cancel);
+            data.modules=[];
+            for(var mod:String in domain.getDefinition("models.managers.ModuleManager")["getIns"]().module) data.modules.push(mod);
+            var slots:Array=[];
+            var skills:Array=[];
+            walk(stage,"modules.utils.propskill::PropBodySkill",slots);
+            for each(var cell:Object in slots) {
+               var area:Rectangle=cell.getBounds(stage);
+               skills.push([cell.prop ? cell.prop.ID : 0,Boolean(cell.lock),Boolean(cell.learnBtn),area.right,area.bottom,
+                            cell.prop && cell.prop.numChildren ? cell.prop.getChildAt(0).width : 0]);
+            }
+            data.skills=skills;
+            slots=[];
+            walk(find(stage,"modules.backPack.view::SelectPropBoxView"),"modules.utils.prop::PropBody",slots);
+            data.icons=[];
+            for each(cell in slots) if(cell.prop) data.icons.push([cell.prop.ID,cell.prop.hasIcon,cell.prop.itemVo.count]);
+            if(a[3]=="cancel" && cancel) {
+               var cancelTarget:DisplayObject=cancel.getChildAt(cancel.numChildren-1);
+               for each(var phase:String in ["rollOver","mouseDown","mouseUp","click"])
+                  cancelTarget.dispatchEvent(new MouseEvent(phase,true,false,1,1));
+            }
+            if(a[3]=="batch") {
+               var dialog:Object=find(stage,"ItemAgainSure") || find(stage,"::ItemAgainSure");
+               data.dialog=Boolean(dialog);
+               slots=[];
+               walk(dialog as DisplayObject,"Item",slots);
+               walk(dialog as DisplayObject,"::Item",slots);
+               data.selected=[];
+               for each(cell in slots) if(a[4].indexOf(cell.quality)>=0) {
+                  cell.dispatchEvent(new MouseEvent("click",true));
+                  if(cell.hasSelect) data.selected.push(cell.quality);
+               }
+               if(dialog && data.selected.length) dialog.newDispatchEvent("event-click",true);
+            }
+            if(a[3]=="single") {
+               var wingBag:Object=find(stage,"modules.wing.view::WingBagView");
+               data.wingBag=Boolean(wingBag);
+               if(wingBag) wingBag.newDispatchEvent("RESOLVE",{eId:a[4],quality:1});
+            }
+            if(a[3]=="selectWing") {
+               var chosenWing:Object=domain.getDefinition("models.vo.module.ItemVoManager")["getIns"]().getWingVoById(a[4]);
+               domain.getDefinition("modules.ApplicationFacade")["getInstance"]().sendNotification("SELECT_WING",chosenWing);
+            }
+            if(a[3]=="wash") {
+               var washPanel:Object=find(stage,"modules.wing.view::FeatherWashView");
+               if(!washPanel) throw new Error("Missing feather view");
+               washPanel.newDispatchEvent("event-click",a[4]);
+            }
+            if(a[3]=="compare") {
+               var comparison:DisplayObject=find(stage,"modules.horse.view.refine::EquipWashSureView");
+               if(!comparison) throw new Error("No feather comparison");
+               data.text=collectText(comparison);
+            }
+            if(a[3]=="request") {
+               var req:Class=domain.getDefinition("models.vo.RequestVO") as Class;
+               var cb:Function=function(reply:Object):void {
+                  dump("obs-"+a[2]+"-reply.json",JSON.stringify(reply));
+               };
+               var query:Object=new req("scene.equipSecondHandler."+a[4],a[5],cb);
+               query.allwayCallBack=cb;
+               query.noShowError=true;
+               domain.getDefinition("modules.ApplicationFacade")["getInstance"]().sendNotification("cmdRequestServer",query);
+            }
+            if(a[3]=="catalog") {
+               var goods:Object=domain.getDefinition("modules.shop.model.ShopModelManager")["getIns"]().getShopVoById(6094);
+               var m:Object=domain.getDefinition("modules.mall.model.MallModelManager")["getIns"]().getMallVoById(12323);
+               data.limits=[goods.shelfTime,goods.underTime,goods.purchaseMaxNum,goods.weekPurchaseMaxNum,m.shelfTime,m.underTime,m.purchaseMaxNum];
+            }
+            dump("obs-"+a[2]+".json",JSON.stringify(data));
+            return;
+         }
          if(a[1]=="r3-town") {
             var top:Object = find(stage,"viewers.container.uis::ToolTopBarViewer");
             if(!top) throw new Error("Missing town toolbar");
@@ -884,4 +963,3 @@ package
       }
    }
 }
-
