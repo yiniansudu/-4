@@ -62,8 +62,11 @@ package modules.pet.view
       protected function createPropSkillMessage() : void
       {
          propMessage = new PropMessage(MaterialManager.getIns().getClass("min_body"),onePageNum,6,5,5);
-         propMessage.x = 488;
-         propMessage.y = 375;
+         // The 17-slot grid uses the same 6-column skin as the small panel.
+         // Keep every learned skill, open space and lock inside the right pane.
+         propMessage.scaleX = propMessage.scaleY = Math.min(1,300 / propMessage.width,138 / propMessage.height);
+         propMessage.x = 498;
+         propMessage.y = 364;
          this.addChild(propMessage);
       }
       
@@ -76,6 +79,7 @@ package modules.pet.view
          while(_loc2_ < onePageNum)
          {
             _loc1_ = propMessage.propBodys[_loc2_];
+            _loc1_.removeLearnBtn();
             _loc1_.addLock(MaterialManager.getIns().getBitmap("min_lock"));
             _loc1_.removeEvent();
             _loc1_.newRemoveEventListener("click",onMouseHandler);

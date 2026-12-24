@@ -644,6 +644,7 @@ package
             i++;
          }
          pet.fosters = [0,0,0];
+         pet.fosterList = [0,0,0];
          pet = LocalServerEquipHandler.cloneObject(pet);
          curSave.petList.pets.push(pet);
          return pet;
@@ -1048,6 +1049,19 @@ package
             ret.error = "未查询到相关宠物!";
             return ret;
          }
+         var channel:int = [166200001,167300001,167300002,167300003].indexOf(int(param.itemId));
+         if(channel >= 0)
+         {
+            var stock:Object = LocalServerPlayerHandler.getObjFromArrayById("id",param.itemId,curSave.itemsBag.items,false);
+            if(!stock || int(stock.count) < 1) return {code:500,error:"培养道具不足"};
+            if(!pet.fosters) pet.fosters = [0,0,0];
+            var available:Array = [];
+            for each(var axis:int in [0,1,1,2])
+            {
+               if((channel == 0 || channel == axis + 1) && int(pet.fosters[axis]) < 5) available.push(axis);
+            }
+            if(!available.length) return {code:500,error:"培养进度已满"};
+         }
          ret.pet = pet;
          LocalHold.show("添加培养进度");
          if(!pet.fosterList)
@@ -1058,7 +1072,7 @@ package
          {
             case 166200001:
                LocalHold.show("使用三仙果,随机加10培养进度");
-               var round:int = Math.round(Math.random() * 2);
+               var round:int = available[int(Math.random() * available.length)];
                pet.fosterList[round] += 10;
                checkFosterList(pet);
                break;

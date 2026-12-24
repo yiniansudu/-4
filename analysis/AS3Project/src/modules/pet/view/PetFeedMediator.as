@@ -117,6 +117,7 @@ package modules.pet.view
          _loc2_.type = 3;
          _loc2_.data = param1.pet;
          facade.sendNotification("CMD_UPDATE_PETLIST",_loc2_);
+         if(!_viewer || !_viewer.stage || !PetModelManager.getIns().currentPet) return;
          _viewer.update();
          if(param1.type && param1.type == 1)
          {

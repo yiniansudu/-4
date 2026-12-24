@@ -50,10 +50,8 @@ package models.vo.pet
          capacityMin = capacity;
          boneMin = bone;
          wakanMin = wakan;
-         if(!fosters)
-         {
-            return;
-         }
+         if(!fosters) fosters = [0,0,0];
+         if(!fosterList) fosterList = [0,0,0];
          capacity += fosters[0];
          bone += fosters[1];
          wakan += fosters[2];

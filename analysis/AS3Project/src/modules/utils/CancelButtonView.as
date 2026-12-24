@@ -72,6 +72,12 @@ package modules.utils
          }
       }
       
+      public function allowPanelInput() : void
+      {
+         cover.mouseEnabled = cover.mouseChildren = false;
+         mouseEnabled = false;
+      }
+
       public function addStage() : void
       {
          GameData.stage.addChild(this);
