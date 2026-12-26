@@ -27,17 +27,17 @@ python -B -X utf8 "$tools/summary.py"
 
 ## 重建同工具链两版
 
-用 `git archive` 取补齐缺失源文件后的 A0 版本。其后性能驱动与生产代码独立。下例不切换当前检出，输出仅进入忽略目录。新产物的时间戳、编译顺序或元数据可能导致哈希不同。保存本次编译的日志、链接定义、完整哈希与路径。不要按修改时间自动挑一个 SWF。
+用 `git archive` 取补齐缺失源文件后的 A0 版本。保留仓库根目录的 .gitattributes 对文件的处理。指定提交后用空格再写路径，直接把子树作为归档根会在部分 Windows 环境改变 .as 的换行。其后性能驱动与生产代码独立。下例不切换当前检出，输出仅进入忽略目录。新产物的时间戳、编译顺序或元数据可能导致哈希不同。保存本次编译的日志、链接定义、完整哈希与路径。不要按修改时间自动挑一个 SWF。
 
 ```powershell
 $work = "analysis/AS3Project/builds/baseline-$([guid]::NewGuid().ToString('N'))"
 New-Item -ItemType Directory -Path $work | Out-Null
-git archive --format=zip --output="$work/source.zip" f86acad9:analysis/AS3Project
+git archive --format=zip --output="$work/source.zip" f86acad9 analysis/AS3Project
 if ($LASTEXITCODE) { throw '基线归档失败' }
 Expand-Archive -LiteralPath "$work/source.zip" -DestinationPath "$work/A0"
-pwsh -NoProfile -File "$work/A0/Build-Swf.ps1"
+pwsh -NoProfile -File "$work/A0/analysis/AS3Project/Build-Swf.ps1"
 if ($LASTEXITCODE) { throw '基线构建失败' }
-$a = @(Get-ChildItem "$work/A0/builds/*/game-*.swf")
+$a = @(Get-ChildItem "$work/A0/analysis/AS3Project/builds/*/game-*.swf")
 if ($a.Count -ne 1) { throw '需要唯一的新构建' }
 $baseline = $a[0].FullName
 Get-FileHash -LiteralPath $baseline
@@ -144,3 +144,9 @@ python -B -X utf8 "$tools/check_frames.py" --fallback --quick --check @prefixes
 ### 升级与装备属性诊断
 
 `level_trace.py` 在独立副本记录死亡和掉落、加经验、等级变化、角色与装备属性刷新、状态快照、场景 BUFF、HUD 和五种通知。单独构建后，依次测该文件的 smoke、battle、upgrade 和需要的 gear 或 field，使用 `summary.py --detail` 核对。trace.json 内 updateExp 末两项为角色 ID 和等级差，levelNotice 为通知名和当次观察者副本长度。入口时间包含下级调用，不可相加。核实同一帧的 rewards 和写入记录，区分生命变化、经验、实际升级和重载。不要把诊断版当作性能计时轮。
+
+### 回图和离线响应
+
+执行 `python -B -X utf8 "$tools/return_trace.py"` 只在新建的诊断副本计时。用该副本先冒烟，再运行 first、firstDense、battle、dense 或 cross，检查 trace.json。在 marks.json 找到 keyUp 13 的实发时刻和已记录间隔数 i。frames.json 以 0 为首下标时，第 i、i+1 项为下一次、下两次应用帧。取每条时间范围和 saves.json 中 [首戳, 末戳] 的交集。
+
+town.command 包含关卡清理、移除战斗和城镇通知。destroy 与 unload 记录素材键和同步调用。receiver 为 nfGoToTown 各订阅者，notice 为整个通知。service.local、service.callback、service.save 依次观察本地请求、响应处理和 LocalHold.saveDataAll 总调用，末项已包含测试壳文件写入。观察点并非互斥，不可把嵌套时间相加。计时边界外的剩余间隔不能直接归为 GC、GPU 或硬盘。
