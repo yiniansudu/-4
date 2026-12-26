@@ -86,7 +86,7 @@ package com.game.engine.utils
          return _loc6_;
       }
       
-      public static function drawMcToBitmapdatas(param1:MovieClip, param2:Boolean, param3:Boolean, param4:Number, param5:Number, param6:Boolean = false, param7:Array = null, param8:Boolean = false) : Array
+      public static function drawMcToBitmapdatas(param1:MovieClip, param2:Boolean, param3:Boolean, param4:Number, param5:Number, param6:Boolean = false, param7:Array = null, param8:Boolean = false, repeats:String = null) : Array
       {
          var _loc15_:Array = null;
          var _loc14_:BitmapData = null;
@@ -112,6 +112,10 @@ package com.game.engine.utils
          if(param1.keyFrames)
          {
             _loc15_ = param1.keyFrames;
+         }
+         if(repeats && (repeats.length != _loc12_ || param2 || !param3 || param6 || param7 || _loc15_ || param8))
+         {
+            repeats = null;
          }
          var _loc22_:Rectangle = new Rectangle();
          var _loc24_:Sprite = new Sprite();
@@ -248,6 +252,13 @@ package com.game.engine.utils
                if(_loc22_.height <= 0)
                {
                   _loc22_.height = 1;
+               }
+               // 时间轴和矩形照常推进。克隆保留独立所有权，后面的原生比较仍决定去重和释放。
+               if(repeats && _loc19_ > 0 && repeats.charAt(_loc19_) == "1" && _loc22_.equals(_loc25_[_loc19_ - 1]))
+               {
+                  _loc14_ = _loc14_.clone();
+                  _loc23_.push(_loc14_);
+                  continue;
                }
                try
                {

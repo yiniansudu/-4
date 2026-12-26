@@ -23,14 +23,14 @@ package com.game.engine.textures
          _bd = param1;
       }
       
-      public static function drawMcToTextures(param1:MovieClip, param2:Boolean = true, param3:Number = 1, param4:Number = 1, param5:Boolean = false, param6:Array = null, param7:Boolean = false) : Vector.<Texture>
+      public static function drawMcToTextures(param1:MovieClip, param2:Boolean = true, param3:Number = 1, param4:Number = 1, param5:Boolean = false, param6:Array = null, param7:Boolean = false, repeats:String = null) : Vector.<Texture>
       {
          var _loc10_:Texture = null;
          var _loc13_:BitmapData = null;
          var _loc12_:Rectangle = null;
          var _loc11_:int = 0;
          var _loc8_:Vector.<Texture> = new Vector.<Texture>();
-         var _loc9_:Array = BitmapUtils.drawMcToBitmapdatas(param1,param2,true,param3,param4,param5,param6,param7);
+         var _loc9_:Array = BitmapUtils.drawMcToBitmapdatas(param1,param2,true,param3,param4,param5,param6,param7,repeats);
          _loc11_ = 0;
          while(_loc11_ < _loc9_[0].length)
          {
