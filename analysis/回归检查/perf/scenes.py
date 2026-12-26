@@ -21,6 +21,51 @@ def key(t, code, length):
     return [[t, "key", "keyDown", code], [t + length, "key", "keyUp", code]]
 
 
+GEAR = [200001001, 201001001, 210001001, 211001001]
+
+
+def gear_seed(seed):
+    bag = seed[0]["data"]["equipsBag"]
+    items = [next(x for x in bag["items"] if x["id"] == key) for key in GEAR]
+    for item in items:
+        item["entityId"] = "gear-" + str(item["id"])
+    bag["items"] = items
+
+
+def gear(field=False):
+    steps = list(r.BASE)
+    if field:
+        steps.extend([r.click(11300, "s2"), [11600, "perf", True], r.obs(17000, "left", TOWN)])
+    t = 18100 if field else 11400
+
+    def open_bag(when):
+        return [when, "key", "keyUp", 67] if field else r.click(when, "btn_bb")
+
+    steps.extend([open_bag(t), [t + 1700, "gear-state", "start"]])
+    for i, index in enumerate([0, 1, 2, 3, 2, 3, 0, 1]):
+        when = t + 2200 + 1800 * i
+        item = GEAR[index]
+        steps.extend(
+            [
+                [when, "gear-off", item] if i in (4, 5) else [when, "r3-wear", str(i), item],
+                [when + 1500, "gear-state", str(i)],
+            ]
+        )
+    steps.extend(
+        [
+            r.nth(t + 17100, r.BAG, "btn_close"),
+            r.obs(t + 18600, "closed", r.BAG),
+            open_bag(t + 19300),
+            [t + 21100, "gear-state", "again"],
+            r.nth(t + 21800, r.BAG, "btn_close"),
+            r.obs(t + 23300, "closedAgain", r.BAG),
+        ]
+    )
+    if field:
+        steps.extend([[t + 24000, "key", "keyUp", 13], r.obs(t + 28700, "town", TOWN)])
+    return steps + [[t + (29900 if field else 24600), "exit"]]
+
+
 def battle(probe=True):
     return r.BASE + [
         r.click(11300, "s2"),

@@ -2,6 +2,7 @@
 
 import argparse
 import ctypes
+import json
 import os
 import platform
 import re
@@ -232,6 +233,89 @@ def session(game, profile, steps, kind, report):
     return log
 
 
+def gear_test(game, mode, report):
+    name = r.profile(scenes.gear_seed)
+    root = r.APP / "test-data" / (name + ".json")
+
+    def inventory():
+        data = r.load(root)[0]["data"]
+        gear = data["p1"]["equipments"]
+        return dict(
+            equipped=[
+                gear[p]["entityId"] if gear.get(p) not in (None, -1) else None
+                for p in ("weapon", "armor")
+            ],
+            items=sorted(x["entityId"] for x in data["equipsBag"]["items"] if x),
+            spirit=data["spirit"],
+            buffs=sorted(x["buffId"] for x in data["buffs"]),
+        )
+
+    start = inventory()
+    field = mode == "field"
+    log = session(game, name, scenes.gear(field), mode, report)
+    folder = r.APP / "sessions" / log["session"]
+    if field:
+        assert log["observations"]["town"] and not log["observations"]["left"]
+        live = stats.combat(list(stats.actors(folder / "actors.csv")))
+        assert live["levels"] == [2]
+    assert not log["observations"]["closed"] and not log["observations"]["closedAgain"]
+    end = inventory()
+    check = session(
+        game,
+        name,
+        r.BASE + [r.click(11500, "btn_bb"), [13500, "gear-state", "reload"], [14500, "exit"]],
+        "gearReload",
+        report,
+    )
+    rows = r.load(folder / "gear.json") + r.load(r.APP / "sessions" / check["session"] / "gear.json")
+    assert [x["label"] for x in rows] == ["start", *map(str, range(8)), "again", "reload"]
+    report["gear"] = rows
+    gear = [[k, "gear-" + str(k)] for k in scenes.GEAR]
+    a, b, c, d = gear
+    expected = [
+        [None, None],
+        [a, None],
+        [a, b],
+        [c, b],
+        [c, d],
+        [None, d],
+        [None, None],
+        [a, None],
+        [a, b],
+        [a, b],
+        [a, b],
+    ]
+
+    def powers(directory):
+        return [
+            json.loads(line[line.index("{") :])
+            for line in r.log(directory).splitlines()
+            if '"normalAtkpoint"' in line and "{" in line
+        ]
+
+    responses = powers(folder) + powers(r.APP / "sessions" / check["session"])
+    assert len(responses) == len(rows), "战力响应数量不符"
+    for seen, pair, response in zip(rows, expected, responses):
+        assert seen["powerIndex"] in (1, 2) and response["code"] == 200
+        key = "normalAtkpoint" if seen["powerIndex"] == 1 else "atkpoint"
+        assert seen["stats"][-1] == response[key] and response[key] > 0
+        assert seen["bag"] and seen["live"] == seen["stored"] == pair, seen
+        assert (
+            sorted(seen["items"])
+            == sorted(seen["savedItems"])
+            == sorted(x for x in gear if x not in pair)
+        ), seen
+        assert sorted(seen["buffs"]) == start["buffs"] and seen["spirit"] == start["spirit"]
+    assert end == inventory() == dict(start, equipped=[a[1], b[1]], items=sorted([c[1], d[1]]))
+    assert rows[0]["stats"] == rows[6]["stats"]
+    assert rows[0]["stats"][:5] == [4809, 753, 541, 110, 0]
+    assert rows[2]["stats"][:5] == [4858, 753, 549, 112, 0]
+    assert rows[4]["stats"][:5] == [4907, 753, 556, 114, 0]
+    assert rows[0]["stats"][-1] < rows[2]["stats"][-1] < rows[4]["stats"][-1]
+    assert all(rows[i]["stats"] == rows[2]["stats"] for i in [8, 9, 10])
+    assert all(rows[i]["equipmentBuffs"] == rows[2]["equipmentBuffs"] for i in [8, 9, 10])
+
+
 def run_scene(game, mode, report):
     def check(part):
         descriptor = r.APP / r.GROUP_DESCRIPTOR.get()
@@ -308,6 +392,8 @@ def run_scene(game, mode, report):
             session(game, r.profile(), scenes.cycles(10 if mode == "long" else 2), mode, report)
         elif mode in ("idle", "pages", "contact", "burst"):
             session(game, r.profile(), getattr(scenes, mode)(), mode, report)
+        elif mode in ("gear", "field"):
+            gear_test(game, mode, report)
         elif mode == "bag":
             profile = r.profile(scenes.equip_seed)
             log = session(game, profile, scenes.bag(), mode, report)
@@ -408,6 +494,8 @@ def main():
             "battle",
             "bare",
             "bag",
+            "gear",
+            "field",
             "reentry",
             "long",
             "idle",

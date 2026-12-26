@@ -14,6 +14,7 @@ private var statusRows:Array = [];
 private var controlRows:Array = [];
 private var previousControl:int = -1;
 private var rewards:Array = [];
+private var wardrobe:Array = [];
 private var lastLevel:int = -1;
 private var lastExp:int = -1;
 private var lastXp:int = -1;
@@ -24,6 +25,13 @@ private var overflow:Boolean;
 private function markStep(a:Array):void {
    marks.push([getTimer(), frames.length, a, fileHandler.writes]);
    if(a[1]!="pursue") clocks.push([getTimer(),new Date().time,getTimer()]);
+   if(a[1]=="gear-state") readGear(a[2]);
+   if(a[1]=="gear-off") {
+      var panel:DisplayObject=find(stage,"modules.backPack::BackPackModule");
+      var worn:Object=findBagSlot(panel,a[2]);
+      if(!worn) throw new Error("Missing equipped slot "+a[2]);
+      worn.newDispatchEvent("click");
+   }
    if(a[1]=="pursue") pursue(Boolean(a[2]),a.length<4 || Boolean(a[3]));
    if(a[1]=="perf") {
       recording = Boolean(a[2]);
@@ -32,6 +40,33 @@ private function markStep(a:Array):void {
          roleType = domain.getDefinition("viewers.entitys.man.RoleEntity") as Class;
       }
    }
+}
+
+private function readGear(label:String):void {
+   var save:Object=domain.getDefinition("LocalServerMethod")["curSave"];
+   var user:Object=domain.getDefinition("models.managers.UserModelManager")["getIns"]().getCurretPlayerInfo();
+   var role:Object=user.currentUserVo;
+   var power:Object=find(stage,"fightPower");
+   var data:Object={
+      label:label, time:getTimer(), bag:Boolean(find(stage,"modules.backPack::BackPackModule")),
+      stats:[role.hpMax,role.mpMax,role.atk,role.phyDef,role.magRes,power ? power.number : -1],
+      powerIndex:role.atkpointIndex,
+      live:[], stored:[], items:[], savedItems:[], buffs:[], equipmentBuffs:role.currEquipBuffs.concat(),
+      writes:fileHandler.writes, spirit:save.spirit
+   };
+   for each(var part:String in ["weapon","armor"]) {
+      var live:Object=role.equipments[part];
+      var stored:Object=save.p1.equipments[part];
+      data.live.push(live && live!=-1 ? [live.id,live.entityId] : null);
+      data.stored.push(stored && stored!=-1 ? [stored.id,stored.entityId] : null);
+   }
+   for each(var gear:Object in user.equipsBag.itemVos)
+      if(gear) data.items.push([gear.id,gear.entityId]);
+   for each(gear in save.equipsBag.items)
+      if(gear) data.savedItems.push([gear.id,gear.entityId]);
+   for each(var buff:Object in save.buffs)
+      if(buff) data.buffs.push(buff.buffId);
+   wardrobe.push(data);
 }
 
 private function sampleFrame(now:int):void {
@@ -108,6 +143,7 @@ private function flushPerf():void {
    }
    dump("saves.json",JSON.stringify({overflow:fileHandler.truncated,rows:fileHandler.saves}));
    if(inputs.length) dump("inputs.json",JSON.stringify(inputs));
+   if(wardrobe.length) dump("gear.json",JSON.stringify(wardrobe));
    dump("combat.json",JSON.stringify({terminal:terminal,status:statusRows,rewards:rewards,control:controlRows}));
    dump("marks.json",JSON.stringify({steps:marks,clocks:clocks,overflow:overflow,end:getTimer()}));
    if(count) dump("actors.csv",samples.slice(0,count).join(","));
