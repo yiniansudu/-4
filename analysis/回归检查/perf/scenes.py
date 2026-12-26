@@ -157,3 +157,23 @@ def visual():
         ]
     )
     return sorted(steps, key=lambda a: a[0])
+
+
+def contact():
+    return r.BASE + [
+        r.click(11300, "s2"),
+        [11600, "perf", True],
+        r.obs(16700, "left", TOWN),
+        *key(17600, 68, 3400),
+        [21700, "checkpoint"],
+        [42000, "checkpoint"],
+        [42500, "key", "keyUp", 13],
+        r.obs(47600, "back", TOWN),
+        [48300, "exit"],
+    ]
+
+
+def dense():
+    steps = battle()
+    steps[2] = r.click(11300, "s3")
+    return steps

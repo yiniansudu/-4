@@ -108,7 +108,7 @@ def session(game, profile, steps, kind, report):
     log["lowMiB"] = min(x[2] for x in active) / 1048576
     log["peakHandles"] = max(x[5] for x in usage)
     log["alignOffsetMs"] = offset
-    if kind in ("battle", "bare", "visual"):
+    if kind in ("battle", "bare", "visual", "dense", "upgrade"):
         log["entry"] = stats.metrics(frames, times[11300], times[17100])
         log["controls"] = stats.metrics(frames, times[18000], times[38300])
         log["return"] = stats.metrics(frames, times[42900], times[48700])
@@ -166,11 +166,17 @@ def session(game, profile, steps, kind, report):
         log["pages"] = dict(re.findall(r"\bbagpage (\w+) (\d+)", r.log(dest)))
         assert log["pages"] == dict(first="1", last="8", back="1") and not log["observations"]["closed"]
         log["turn"] = stats.metrics(frames, times[14000], times[21100])
-    if kind in ("battle", "finish", "visual"):
+    if kind in ("battle", "finish", "visual", "contact", "dense", "upgrade"):
         samples = list(stats.actors(dest / "actors.csv"))
         log["combat"] = stats.combat(samples)
         evidence = r.load(dest / "combat.json")
         log["combat"]["terminal"] = evidence["terminal"]
+        log["combat"]["rewards"] = evidence["rewards"]
+        if kind == "contact":
+            assert log["observations"] == dict(left=False, back=True)
+            assert log["combat"]["hurt"] and 5 in log["combat"]["states"]
+            assert log["combat"]["levels"] == [2] and not log["combat"]["spent"]
+            log["controls"] = stats.metrics(frames, times[21700], times[42000])
         log["combat"]["wushuang"] = any(a[3] for a in evidence["status"])
         log["combat"]["peakXp"] = max((a[2] for a in evidence["status"]), default=0)
         log["combat"]["peakLiving"] = max(sum(v[1] > 0 for v in a["enemies"].values()) for a in samples)
@@ -193,7 +199,24 @@ def run_scene(game, mode, report):
         descriptor = r.APP / r.GROUP_DESCRIPTOR.get()
         assert descriptor.resolve().parent == r.APP / "test-data"
         assert "local.codex.ZaomengRegression.parallel." in descriptor.read_text()
-        if mode == "items":
+        if mode == "upgrade":
+
+            def near_level(data):
+                assert data[0]["data"]["p1"]["level"] == 6
+                data[0]["data"]["p1"]["experience"] = 699
+
+            name = r.profile(near_level)
+            log = session(game, name, scenes.battle(), mode, report)
+            rewards = log["combat"]["rewards"]
+            assert rewards[0][2:4] == [6, 699] and rewards[-1][2] > 6 and log["observations"]["town"]
+            after = r.load(r.APP / "test-data" / (name + ".json"))[0]["data"]["p1"]
+            assert after["level"] == rewards[-1][2] and after["experience"] == rewards[-1][3]
+            session(
+                game, name, r.BASE + [r.state(11400, "reload", []), [12800, "exit"]], "check", report
+            )
+            state = r.get_state(r.APP / "sessions" / report["runs"][-1]["session"], "reload")
+            assert state["level"] == after["level"] and state["diskExp"] == after["experience"]
+        elif mode == "items":
 
             def launch(game, name, steps):
                 run = session(game, name, steps, "items" if len(steps) > 5 else "itemReload", report)
@@ -226,7 +249,7 @@ def run_scene(game, mode, report):
             assert reload["observations"]["back"] and report["after"] == report["reload"]
         elif mode in ("long", "reentry"):
             session(game, r.profile(), scenes.cycles(10 if mode == "long" else 2), mode, report)
-        elif mode in ("idle", "pages"):
+        elif mode in ("idle", "pages", "contact"):
             session(game, r.profile(), getattr(scenes, mode)(), mode, report)
         elif mode == "bag":
             profile = r.profile(scenes.equip_seed)
@@ -235,12 +258,16 @@ def run_scene(game, mode, report):
             assert reload["observations"]["open"]
             assert log["observations"] == dict(open=True, closed=False, reopen=True)
         else:
-            steps = scenes.visual() if mode == "visual" else scenes.battle(mode == "battle")
+            steps = (
+                getattr(scenes, mode)()
+                if mode in ("visual", "dense")
+                else scenes.battle(mode == "battle")
+            )
             log = session(game, r.profile(), steps, mode, report)
             assert log["observations"] == dict(left=False, bag=True, town=True)
-            if mode in ("battle", "visual"):
+            if mode in ("battle", "visual", "dense"):
                 fight = log["combat"]
-                assert fight["levels"] == [2] and fight["peakLiving"] > 0
+                assert fight["levels"] == ([3] if mode == "dense" else [2]) and fight["peakLiving"] > 0
                 assert (fight["hits"] or fight["terminal"]) and fight["combo"] and fight["spent"], (
                     "缺少命中或耗蓝"
                 )
@@ -328,6 +355,9 @@ def main():
             "long",
             "idle",
             "pages",
+            "contact",
+            "dense",
+            "upgrade",
             "items",
             "finish",
             "visual",

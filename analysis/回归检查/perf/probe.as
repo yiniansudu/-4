@@ -10,6 +10,9 @@ private var previousUnits:Object = {};
 private var previousHp:Object = {};
 private var terminal:Array = [];
 private var statusRows:Array = [];
+private var rewards:Array = [];
+private var lastLevel:int = -1;
+private var lastExp:int = -1;
 private var lastXp:int = -1;
 private var lastWs:int = -1;
 private var samples:Vector.<int> = new Vector.<int>(1200000,true);
@@ -36,6 +39,13 @@ private function sampleFrame(now:int):void {
       if(actor is roleType) { player=actor; break; }
    }
    if(player) {
+      var lv:int=player.userVo.level;
+      var exp:int=player.userVo.experience;
+      if(lastLevel!=lv || lastExp!=exp) {
+         rewards.push([now,frames.length,lv,exp,fileHandler.writes]);
+         lastLevel=lv;
+         lastExp=exp;
+      }
       var xp:int = player.userVo.xp;
       var ws:int = int(player.userVo.isWuShuan);
       if(xp != lastXp || ws != lastWs) {
@@ -87,7 +97,7 @@ private function flushPerf():void {
       dump("trace.json",JSON.stringify({overflow:traceClass.overflow,rows:traceClass.data.slice(0,traceClass.cursor)}));
    }
    dump("saves.json",JSON.stringify({overflow:fileHandler.truncated,rows:fileHandler.saves}));
-   dump("combat.json",JSON.stringify({terminal:terminal,status:statusRows}));
+   dump("combat.json",JSON.stringify({terminal:terminal,status:statusRows,rewards:rewards}));
    dump("marks.json",JSON.stringify({steps:marks,overflow:overflow,end:getTimer()}));
    if(count) dump("actors.csv",samples.slice(0,count).join(","));
 }

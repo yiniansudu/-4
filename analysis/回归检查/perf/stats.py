@@ -7,13 +7,14 @@ def metrics(frames, start, end):
     if not frames or start >= end or frames[0][0] - frames[0][1] > start or frames[-1][0] < end:
         raise ValueError("采样未覆盖完整窗口")
     rows = [(t, dt) for t, dt in frames if start < t <= end]
-    if not rows or any(dt <= 0 for t, dt in rows):
+    if not rows or any(dt < 0 for t, dt in rows) or not any(dt for t, dt in rows):
         raise ValueError("无有效间隔")
     values = sorted(dt for t, dt in rows)
     n = len(values)
     total = sum(values)
     info = dict(
         n=n,
+        zero=values.count(0),
         ms=total,
         fps=round(1000 * n / total, 3),
         worst=max(values),
@@ -32,7 +33,9 @@ def metrics(frames, start, end):
 def validate(frames, marks, steps):
     if marks["overflow"] or not frames or len(frames) >= 54000:
         raise ValueError("采样缺失或截断")
-    if any(t - prev != dt for (prev, _), (t, dt) in zip(frames, frames[1:])):
+    if any(dt < 0 for t, dt in frames) or any(
+        t - prev != dt for (prev, _), (t, dt) in zip(frames, frames[1:])
+    ):
         raise ValueError("帧序列不连续")
     events = marks["steps"]
     if [x[2] for x in events] != steps or steps[-1][1] != "exit":

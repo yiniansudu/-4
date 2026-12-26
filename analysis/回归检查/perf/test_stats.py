@@ -25,6 +25,12 @@ class FrameTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             metrics(self.frames, 42, 208)
 
+    def test_same_millisecond(self):
+        m = metrics([[30, 30], [30, 0], [65, 35]], 0, 65)
+        self.assertEqual((m["n"], m["zero"], m["ms"]), (3, 1, 65))
+        with self.assertRaises(ValueError):
+            metrics([[30, 30], [29, -1], [65, 36]], 0, 65)
+
     def test_identity(self):
         with self.assertRaises(ValueError):
             combat([])
