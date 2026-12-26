@@ -1,6 +1,6 @@
 import unittest
 
-from perf.stats import combat, metrics, validate
+from perf.stats import align, combat, metrics, validate
 
 
 class FrameTest(unittest.TestCase):
@@ -30,6 +30,18 @@ class FrameTest(unittest.TestCase):
         self.assertEqual((m["n"], m["zero"], m["ms"]), (3, 1, 65))
         with self.assertRaises(ValueError):
             metrics([[30, 30], [29, -1], [65, 36]], 0, 65)
+
+    def test_common_clock(self):
+        created = 116444736000000000 + 10000 * 1000
+        self.assertEqual(align([[0, 1100, 0], [500, 1601, 502]], created), (-100, 0))
+        for rows in (
+            [],
+            [[0, 1100, 0]],
+            [[0, 1100, 0], [500, 2100, 500]],
+            [[0, 1100, 0], [0, 1100, 51]],
+        ):
+            with self.assertRaises(ValueError):
+                align(rows, created)
 
     def test_identity(self):
         with self.assertRaises(ValueError):

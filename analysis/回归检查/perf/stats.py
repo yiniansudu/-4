@@ -1,6 +1,19 @@
 """Frame intervals belong to their end point. Keep full boundary intervals."""
 
 import math
+from statistics import median
+
+
+def align(clocks, created):
+    """Return app ms minus ADL age ms using the same UTC wall clock."""
+    birth = (created - 116444736000000000) / 10000
+    if len(clocks) < 2 or any(hi < lo or hi - lo > 40 for lo, utc, hi in clocks):
+        raise ValueError("共同时间戳缺少或跨度过大")
+    offsets = [(lo + hi) / 2 - (utc - birth) for lo, utc, hi in clocks]
+    spread = max(offsets) - min(offsets)
+    if spread > 50:
+        raise ValueError("墙钟变化超过 50 ms，进程趋势无法可靠归窗")
+    return median(offsets), spread
 
 
 def metrics(frames, start, end):
@@ -38,8 +51,12 @@ def validate(frames, marks, steps):
     ):
         raise ValueError("帧序列不连续")
     events = marks["steps"]
-    if [x[2] for x in events] != steps or steps[-1][1] != "exit":
+    if not steps or [x[2] for x in events] != steps or steps[-1][1] != "exit":
         raise ValueError("步骤未执行完整")
+    if len({a[0] for a in steps}) != len(steps) or any(
+        y[0] < x[0] or y[1] < x[1] for x, y in zip(events, events[1:])
+    ):
+        raise ValueError("步骤时点重复或观测倒退")
     if frames[-1][0] < events[-1][0] - 200 or events[-1][1] != len(frames):
         raise ValueError("退出与帧计数不符")
     return {a[0]: t for t, index, a, writes in events}

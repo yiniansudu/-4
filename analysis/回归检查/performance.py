@@ -85,7 +85,9 @@ def session(game, profile, steps, kind, report):
     log["exit"] = r.load(dest / "process.json")["exit"]
     log["result"] = r.result_ok(dest)
     assert log["exit"] == 0 and log["result"]["configs"] == 225
-    usage = r.load(dest / "usage.json")["rows"]
+    sampled = r.load(dest / "usage.json")
+    assert sampled["pid"] == log["pid"]
+    usage = sampled["rows"]
     assert len(usage) >= 2
     idle, kernel, user = [b - a for a, b in zip(usage[0][6:], usage[-1][6:])]
     log["systemBusyPercent"] = round(100 * (1 - idle / (kernel + user)), 2)
@@ -103,8 +105,9 @@ def session(game, profile, steps, kind, report):
     marks = r.load(dest / "marks.json")
     times = stats.validate(frames, marks, steps)
     log["times"] = times
-    offset = frames[-1][0] - usage[-1][0]
-    active = [u for u in usage if u[0] + offset >= times[steps[2][0]]]
+    offset, spread = stats.align(marks["clocks"], sampled["created"])
+    log["clockSpreadMs"] = spread
+    active = [u for u in usage if times[steps[2][0]] <= u[0] + offset <= frames[-1][0]]
     log["lowMiB"] = min(x[2] for x in active) / 1048576
     log["peakHandles"] = max(x[5] for x in usage)
     log["alignOffsetMs"] = offset
@@ -131,8 +134,8 @@ def session(game, profile, steps, kind, report):
             span = [x for x in samples if a < x["t"] < b]
             fight = stats.combat(span)
             rest = [x["heap"] for x in samples if c < x["t"] <= d]
-            # Process age includes VM startup. Align the final sample with the last app frame.
-            trend = [x for x in usage if c < frames[-1][0] + x[0] - usage[-1][0] <= d]
+            trend = [x for x in active if c < x[0] + offset <= d]
+            assert len(trend) >= 10 and rest, "缺少静置样本"
             log["cycles"].append(
                 dict(
                     entry=stats.metrics(frames, a, times[t + 5200]),
@@ -142,6 +145,7 @@ def session(game, profile, steps, kind, report):
                     wsMiB=min(x[2] for x in trend) / 1048576,
                     privateMiB=min(x[3] for x in trend) / 1048576,
                     handles=min(x[5] for x in trend),
+                    restSamples=len(trend),
                 )
             )
             assert fight["levels"] == [2] and 72 in fight["states"] and fight["spent"]

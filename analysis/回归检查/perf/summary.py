@@ -51,9 +51,9 @@ def session(folder, log, detail):
         print("时间戳、帧号、计划操作、累计写档", marks)
         attribution(folder, origin, frames[-1][0])
     if len(usage) > 1:
-        # Coarse alignment only. The final process sample may precede or follow the final frame.
-        offset = frames[-1][0] - usage[-1][0]
-        window = [u for u in usage if u[0] + offset >= origin]
+        # Reports predating the common clock used the last process sample.
+        offset = log.get("alignOffsetMs", frames[-1][0] - usage[-1][0])
+        window = [u for u in usage if origin <= u[0] + offset <= frames[-1][0]]
         if window:
             print(
                 "工作集低点/峰值、私有提交峰值、句柄峰值",

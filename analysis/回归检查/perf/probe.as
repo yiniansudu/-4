@@ -1,5 +1,6 @@
 // Inserted only into the disposable performance harness. Buffers are flushed on exit.
 private var marks:Array = [];
+private var clocks:Array = [];
 private var manager:Object;
 private var roleType:Class;
 private var recording:Boolean;
@@ -22,6 +23,7 @@ private var overflow:Boolean;
 
 private function markStep(a:Array):void {
    marks.push([getTimer(), frames.length, a, fileHandler.writes]);
+   if(a[1]!="pursue") clocks.push([getTimer(),new Date().time,getTimer()]);
    if(a[1]=="pursue") pursue(Boolean(a[2]),a.length<4 || Boolean(a[3]));
    if(a[1]=="perf") {
       recording = Boolean(a[2]);
@@ -107,7 +109,7 @@ private function flushPerf():void {
    dump("saves.json",JSON.stringify({overflow:fileHandler.truncated,rows:fileHandler.saves}));
    if(inputs.length) dump("inputs.json",JSON.stringify(inputs));
    dump("combat.json",JSON.stringify({terminal:terminal,status:statusRows,rewards:rewards,control:controlRows}));
-   dump("marks.json",JSON.stringify({steps:marks,overflow:overflow,end:getTimer()}));
+   dump("marks.json",JSON.stringify({steps:marks,clocks:clocks,overflow:overflow,end:getTimer()}));
    if(count) dump("actors.csv",samples.slice(0,count).join(","));
 }
 
