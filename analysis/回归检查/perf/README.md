@@ -12,7 +12,7 @@ $bench = 'analysis/回归检查/performance.py'
 $tools = 'analysis/回归检查/perf'
 python -B -X utf8 "$tools/check_timelines.py"
 Push-Location analysis/回归检查
-try { python -B -X utf8 -m unittest perf.test_stats perf.test_compare perf.test_frames perf.test_gpu } finally { Pop-Location }
+try { python -B -X utf8 -m unittest perf.test_stats perf.test_compare perf.test_frames perf.test_gpu perf.test_encounters } finally { Pop-Location }
 python -B -X utf8 $bench smoke
 python -B -X utf8 $bench battle --repeat 2
 python -B -X utf8 "$tools/summary.py"
@@ -124,3 +124,12 @@ python -B -X utf8 "$tools/check_frames.py" --fallback --quick --check @prefixes
 
 - resource_trace.py --owners 在诊断副本记录构造数、弱引用可见数及 Juggler、BUFF、加载器等存量。运行该版本的 endurance 后检查 trace.json 中每个 inventory。弱键可见包含未被自然回收的对象。报告会给出有无持续增加的线索，不能只靠弱键或工作集认定泄漏。
 - performance.py battle --gpu 或 dense --gpu 单独观察 Windows GPU Engine 计数器，需要系统提供可读的 PDH 引擎实例。按本轮 ADL 进程句柄和创建时间定位，每秒采一次，按 PID 过滤，按适配器、引擎分别列值。不启动 ETW。gpu.json 各行为上次及本次采集的进程年龄毫秒、本次采集跨度毫秒、引擎百分比字典。仅统计完整落入窗口的相邻区间。计数缺失、覆盖不足或状态错误则缺测。成功时记录引擎数量，active 只列有非零样本的引擎及各自中位和峰值。该数据不代表显示器呈现。compare.py 拒收这种观察轮。
+
+## 从原始帧复核伤害和慢帧
+
+在仓库根目录运行 `python -B -X utf8 analysis/回归检查/perf/encounters.py 报告前缀1 报告前缀2`。只读同机已有会话。接受无额外观察的 battle、dense、burst、contact、upgrade 和 whiff，按顺序每场输出一行 JSON，自动略过升级后的重载段。检查人物帧和应用帧对齐、耗蓝时点、操作窗口、死亡前一帧身份和保护结果。
+
+- `targets` 按应用帧号和敌人实例去重。敌人仍在列表时的掉血，与对一帧前对象的死亡核对可能同时发生。这是观察到的受损目标次数，不能当作逻辑判定回调数或单个伤害数值。
+- `windows` 以操作段内的单目标受损帧、多目标受损帧、角色掉血帧为中心，各取前后 500 ms。按右端点计入整帧，同类重叠窗口取并集，三类之间可以重叠。events 是该类帧数，ms 和 n 是选中间隔的时长之和与条数，quantiles 为 p50/p95/p99/最大，counts 和 perMinute 为 ≥50 和 ≥100 数量、频率。无此类事件返回 null。
+- `U` 只看固定两次按键。从实际派发到动作 72 同时掉蓝，缺少记录为 null。around 从生效点前后各取 1.5 秒，targets 为生效后 1.5 秒内受损的不同对象数。时间相邻不证明某个技能造成这些伤害。追击时由脚本动态派发，另查 inputs.json。
+- `slow` 取操作段三个最慢间隔，按间隔开始前最后一步、帧末动作、活敌数、受损目标、连击和写档重叠毫秒定位。主动特效和回调细节需要分开跑诊断构建，不能从动作号猜测。

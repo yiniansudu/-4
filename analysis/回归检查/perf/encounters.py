@@ -1,0 +1,244 @@
+"""Offline inspection of combat callbacks. Reads only the named, completed, uninstrumented runs."""
+
+import argparse
+import json
+import math
+import re
+from collections import defaultdict
+
+if __package__:
+    from .compare import require
+    from .stats import actors, combat, metrics, validate
+    from .summary import ROOT, read
+else:
+    from compare import require
+    from stats import actors, combat, metrics, validate
+    from summary import ROOT, read
+
+
+WINDOWS = {
+    "battle": (18000, 38300),
+    "dense": (18000, 38300),
+    "upgrade": (18000, 38300),
+    "whiff": (18000, 38300),
+    "contact": (21700, 42000),
+    "burst": (17500, 204100),
+}
+
+
+def damage(rows, terminal, hits):
+    # One enemy may both lose HP in the current list and be marked dead by the one-frame lookback.
+    affected = defaultdict(set)
+    for now, frame, uid, role, hp, _ in terminal:
+        prev = rows[frame - 1]["enemies"].get(uid)
+        require(
+            hp > 0 and prev and prev[:2] == (role, hp) and rows[frame]["t"] == now,
+            "死亡和前一帧目标不匹配",
+        )
+        affected[frame].add(uid)
+    for now, frame, uid, *_ in hits:
+        require(rows[frame]["t"] == now, "伤害帧不匹配")
+        affected[frame].add(uid)
+    return affected
+
+
+def nearby(frames, times, radius):
+    # Merge event windows before selecting raw intervals. Identical end times are separate frames.
+    if not times:
+        return None
+    points = sorted(times)
+    require(
+        frames[0][0] - frames[0][1] <= points[0] - radius and frames[-1][0] >= points[-1] + radius,
+        "事件前后未完整采样",
+    )
+    index = 0
+    values = []
+    for when, dt in frames:
+        while index < len(points) and when > points[index] + radius:
+            index += 1
+        if index < len(points) and when > points[index] - radius:
+            values.append(dt)
+    values.sort()
+    n = len(values)
+    duration = sum(values)
+    require(duration > 0, "没有有效事件帧")
+    return dict(
+        events=len(points),
+        ms=duration,
+        n=n,
+        fps=round(1000 * n / duration, 3),
+        quantiles=[values[math.ceil(n * p / 100) - 1] for p in (50, 95, 99, 100)],
+        counts=[sum(v >= limit for v in values) for limit in (50, 100)],
+        perMinute=[round(sum(v >= limit for v in values) * 60000 / duration, 2) for limit in (50, 100)],
+    )
+
+
+def inspect(run, folder):
+    require(
+        run["exit"] == read(folder / "process.json")["exit"] == 0
+        and run["result"] == read(folder / "result.json"),
+        "进程或摘要不匹配",
+    )
+    result = run["result"]
+    require(
+        result["entry"] == "Preload"
+        and result["configs"] == 225
+        and not any(result[k] for k in ("denied", "blocked", "errors", "requests")),
+        "加载证据不符",
+    )
+    require(
+        not any((folder / name).exists() for name in ("gpu.json", "trace.json", "poses.json")),
+        "排除探针和截图轮",
+    )
+    require(not any(row[1] == "shot" for row in run["steps"]), "排除截图")
+    frames = read(folder / "frames.json")
+    marks = read(folder / "marks.json")
+    times = validate(frames, marks, run["steps"])
+    start, end = (times[x] for x in WINDOWS[run["kind"]])
+    summary = metrics(frames, start, end)
+    require(
+        {str(k): v for k, v in times.items()} == run["times"]
+        and all(
+            summary[k] == run["controls"][k]
+            for k in ("ms", "n", "p50", "p95", "p99", "worst", "over50", "over100")
+        ),
+        "操作窗口和原始帧不匹配",
+    )
+    samples = list(actors(folder / "actors.csv"))
+    rows = {r["frame"]: r for r in samples}
+    require(len(rows) == len(samples) and list(rows) == sorted(rows), "角色帧重复或倒退")
+    require(
+        all(1 <= i <= len(frames) and row["t"] == frames[i - 1][0] for i, row in rows.items()),
+        "角色和帧时钟不一致",
+    )
+    require(
+        all(i in rows for i, (t, dt) in enumerate(frames, 1) if start < t <= end), "操作段角色采样缺失"
+    )
+    events = combat(samples)
+    terminal = read(folder / "combat.json")["terminal"]
+    require(
+        all(events[k] == run["combat"][k] for k in ("hurt", "hits", "spent"))
+        and terminal == run["combat"]["terminal"],
+        "伤害记录不匹配",
+    )
+    targets = damage(rows, terminal, events["hits"])
+    outgoing = {i: ids for i, ids in targets.items() if start < rows[i]["t"] <= end}
+    if run["kind"] in ("battle", "dense", "upgrade", "burst"):
+        require(outgoing, "操作段内没有命中证据")
+    grouped = {
+        "single": [rows[i]["t"] for i, ids in outgoing.items() if len(ids) == 1],
+        "multiple": [rows[i]["t"] for i, ids in outgoing.items() if len(ids) > 1],
+        "hurt": [t for t, *_ in events["hurt"] if start < t <= end],
+    }
+    if run["kind"] == "contact":
+        require(grouped["hurt"] and not outgoing, "没有纯受击证据")
+    if run["kind"] == "whiff":
+        require(
+            not targets and not events["hurt"] and run["combat"]["peakLiving"] == 0, "出现活敌或伤害"
+        )
+    casts = []
+    for sent, index, step, _ in marks["steps"]:
+        if step[1:] != ["key", "keyDown", 85]:
+            continue
+        matches = [x for x in events["spent"] if sent <= x[0] < sent + 1500 and x[3] == 72 and x[2] > 0]
+        require(len(matches) <= 1, "同一施法出现多个耗蓝时点")
+        if not matches:
+            casts.append(None)
+            continue
+        now, frame, loss, _ = matches[0]
+        require(frame > index, "耗蓝发生在派发前或标记不符")
+        attacked = {
+            uid
+            for i, ids in outgoing.items()
+            if frame <= i and rows[i]["t"] <= now + 1500
+            for uid in ids
+        }
+        casts.append(
+            dict(
+                delay=now - sent,
+                frame=frame,
+                mp=loss,
+                targets=len(attacked),
+                around=nearby(frames, [now], 1500),
+            )
+        )
+    if run["kind"] in ("battle", "dense", "upgrade", "whiff"):
+        require(len(casts) == 2 and any(casts), "缺少计划施法或实际消耗")
+    saves = read(folder / "saves.json")
+    require(not saves["overflow"] and len(saves["rows"]) == run["result"]["writes"], "写入观测不完整")
+    slow = []
+    for i, (t, dt) in sorted(enumerate(frames, 1), key=lambda row: -row[1][1]):
+        if not start < t <= end:
+            continue
+        row = rows[i]
+        preceding = max((step for step in marks["steps"] if step[0] <= t - dt), key=lambda s: s[0])
+        overlap = sum(max(0, min(t, r[5]) - max(t - dt, r[0])) for r in saves["rows"])
+        slow.append(
+            dict(
+                frame=i,
+                begin=t - dt,
+                ms=dt,
+                step=preceding[2],
+                state=row["state"],
+                enemies=sum(e[1] > 0 for e in row["enemies"].values()),
+                targets=len(outgoing.get(i, ())),
+                combo=row["combo"],
+                saveMs=overlap,
+            )
+        )
+        if len(slow) == 3:
+            break
+    return dict(
+        session=run["session"],
+        targets=sum(map(len, outgoing.values())),
+        windows={key: nearby(frames, v, 500) for key, v in grouped.items()},
+        U=casts,
+        slow=slow,
+    )
+
+
+def reports(prefixes, root=ROOT):
+    seen = set()
+    for key in prefixes:
+        require(re.fullmatch("[0-9a-f]{4,32}", key), "报告前缀不合法")
+        (file,) = (root / "reports").glob("ZaomengRegression-" + key + "*.json")
+        data = read(file)
+        require(
+            data["ok"]
+            and not data.get("exit")
+            and not data.get("workerExit")
+            and not data.get("gpuProbe")
+            and data["保护检查"]["对比路径数"] > 0
+            and data["保护检查"]["变化路径"] == []
+            and data["mode"] in WINDOWS,
+            "模式或保护检查不符",
+        )
+        require(
+            data["runs"]
+            and re.fullmatch("[0-9a-f]{64}", data["sha256"])
+            and data["game"] == "game-" + data["sha256"][:16] + ".swf",
+            "构建标识不符",
+        )
+        for index, run in enumerate(data["runs"], 1):
+            if data["mode"] == "upgrade" and run["kind"] == "check" and index % 2 == 0:
+                continue
+            sid = run["session"]
+            require(
+                re.fullmatch(r"run-[0-9a-f]{12}", sid)
+                and sid not in seen
+                and run["kind"] == data["mode"],
+                "会话名重复或不符",
+            )
+            seen.add(sid)
+            result = inspect(run, root / "造梦西游4/sessions" / sid)
+            yield dict(
+                report=key + "." + str(index), mode=data["mode"], sha256=data["sha256"], **result
+            )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="按伤害帧合并前后 500 ms，复核固定 U 操作及最慢三帧")
+    parser.add_argument("prefixes", nargs="+")
+    args = parser.parse_args()
+    for row in reports(args.prefixes):
+        print(json.dumps(row, ensure_ascii=False))
