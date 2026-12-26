@@ -124,23 +124,14 @@ OVER = "modules.gameover::GameOverModule"
 
 def finish():
     steps = r.BASE + [r.click(11300, "s2"), [11600, "perf", True], r.obs(16800, "left", TOWN)]
-    for i in range(11):
-        t = 17500 + 4400 * i
-        steps.extend(
-            [
-                *key(t, 68, 1850),
-                *key(t + 2000, 85, 300),
-                *key(t + 2600, 74, 300),
-                *key(t + 3200, 89, 300),
-                *key(t + 3700, 32, 300),
-            ]
-        )
+    steps.extend([[t, "pursue", False] for t in range(17500, 158000, 225)])
     return steps + [
-        r.obs(69400, "victory", OVER),
-        [70100, "shot"],
-        r.nth(71500, OVER, "btn_fhdt"),
-        r.obs(76700, "back", TOWN),
-        [78200, "exit"],
+        [158600, "pursue", True],
+        r.obs(162000, "victory", OVER),
+        [162600, "shot"],
+        r.nth(164000, OVER, "btn_fhdt"),
+        r.obs(169500, "back", TOWN),
+        [171000, "exit"],
     ]
 
 

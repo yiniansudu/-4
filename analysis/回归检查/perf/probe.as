@@ -10,6 +10,8 @@ private var previousUnits:Object = {};
 private var previousHp:Object = {};
 private var terminal:Array = [];
 private var statusRows:Array = [];
+private var controlRows:Array = [];
+private var previousControl:int = -1;
 private var rewards:Array = [];
 private var lastLevel:int = -1;
 private var lastExp:int = -1;
@@ -20,6 +22,7 @@ private var overflow:Boolean;
 
 private function markStep(a:Array):void {
    marks.push([getTimer(), frames.length, a, fileHandler.writes]);
+   if(a[1]=="pursue") pursue(Boolean(a[2]));
    if(a[1]=="perf") {
       recording = Boolean(a[2]);
       if(recording && !manager) {
@@ -37,6 +40,11 @@ private function sampleFrame(now:int):void {
    var actor:Object;
    for each(actor in allies) {
       if(actor is roleType) { player=actor; break; }
+   }
+   var control:int = player ? int(player.canManipulate) : -1;
+   if(control!=previousControl) {
+      controlRows.push([now,frames.length,control]);
+      previousControl=control;
    }
    if(player) {
       var lv:int=player.userVo.level;
@@ -97,7 +105,71 @@ private function flushPerf():void {
       dump("trace.json",JSON.stringify({overflow:traceClass.overflow,rows:traceClass.data.slice(0,traceClass.cursor)}));
    }
    dump("saves.json",JSON.stringify({overflow:fileHandler.truncated,rows:fileHandler.saves}));
-   dump("combat.json",JSON.stringify({terminal:terminal,status:statusRows,rewards:rewards}));
+   if(inputs.length) dump("inputs.json",JSON.stringify(inputs));
+   dump("combat.json",JSON.stringify({terminal:terminal,status:statusRows,rewards:rewards,control:controlRows}));
    dump("marks.json",JSON.stringify({steps:marks,overflow:overflow,end:getTimer()}));
    if(count) dump("actors.csv",samples.slice(0,count).join(","));
+}
+
+private var heldDirection:int;
+private var heldAction:int;
+private var inputs:Array = [];
+private var decision:int;
+
+// Synthetic input stays inside this isolated Stage. Never set a game field.
+private function sendInput(code:int, down:Boolean):void {
+   if(!code) return;
+   inputs.push([getTimer(),frames.length,code,int(down)]);
+   (stage.focus || this.game).dispatchEvent(
+      new KeyboardEvent(down ? "keyDown" : "keyUp",true,true,0,code));
+}
+
+private function pursue(stop:Boolean):void {
+   var actor:Object;
+   var hero:Object;
+   var target:Object;
+   var dx:Number;
+   var dy:Number;
+   var nearest:Number=Number.MAX_VALUE;
+   var action:int=0;
+   var direction:int=0;
+   if(!stop) {
+      for each(actor in manager.getCamp1()) {
+         if(actor is roleType) {hero=actor; break;}
+      }
+   }
+   if(hero && hero.userVo.hp>0) {
+      for each(actor in manager.getCamp2()) {
+         if(!("userVo" in actor) || !actor.userVo || actor.userVo.hp<=0) continue;
+         var distance:Number=actor.userVo.x-hero.position.x;
+         if(Math.abs(distance)<nearest) {
+            nearest=Math.abs(distance);
+            dx=distance;
+            dy=actor.userVo.y-hero.position.y;
+            target=actor;
+         }
+      }
+      decision++;
+      if(hero.getInGateWay()) action=87;
+      else if(!target) {
+         direction=68;
+         if(decision%3==0 && hero.position.x>3300) action=83;
+      }
+      else {
+         if(nearest>48) direction=dx>0 ? 68 : 65;
+         if(hero.userVo.xp>=10000 && !hero.userVo.isWuShuan) action=32;
+         else if(nearest<135 && dy < -80 && decision%5==0) action=75;
+         else if(nearest<150 && decision%4==0 && hero.userVo.mp>50) action=73;
+         else if(nearest<155 && decision%2==1) action=74;
+         else if(nearest>180 && nearest<480 && Math.abs(dy)<85 && decision%6==0 && hero.userVo.mp>=19) action=85;
+      }
+   }
+   sendInput(heldAction,false);
+   if(direction!=heldDirection || (direction && decision%5==0)) {
+      sendInput(heldDirection,false);
+      sendInput(direction,true);
+      heldDirection=direction;
+   }
+   sendInput(action,true);
+   heldAction=action;
 }

@@ -115,8 +115,8 @@ def session(game, profile, steps, kind, report):
     log["all"] = stats.metrics(frames, times[steps[2][0]], frames[-1][0])
     log["windows"] = {
         t: stats.metrics(frames, times[t], times[t] + 1500)
-        for t in times
-        if t >= 11000 and times[t] + 1500 <= frames[-1][0]
+        for t, operation, *_ in steps
+        if operation != "pursue" and t >= 11000 and times[t] + 1500 <= frames[-1][0]
     }
     log["observations"] = {a[2]: r.get_obs(dest, a[2]) for a in steps if a[1] == "exists"}
     if kind in ("reentry", "long"):
@@ -172,6 +172,10 @@ def session(game, profile, steps, kind, report):
         evidence = r.load(dest / "combat.json")
         log["combat"]["terminal"] = evidence["terminal"]
         log["combat"]["rewards"] = evidence["rewards"]
+        log["combat"]["enabled"] = next((t for t, _, value in evidence["control"] if value == 1), None)
+        log["combat"]["firstEnemy"] = next(
+            (x["t"] for x in samples if any(unit[1] > 0 for unit in x["enemies"].values())), None
+        )
         if kind == "contact":
             assert log["observations"] == dict(left=False, back=True)
             assert log["combat"]["hurt"] and 5 in log["combat"]["states"]
@@ -233,7 +237,18 @@ def run_scene(game, mode, report):
 
             def persisted():
                 data = r.load(path)[0]["data"]
-                return [data["p1"]["level"], data["p1"]["experience"]]
+                return dict(
+                    level=data["p1"]["level"],
+                    exp=data["p1"]["experience"],
+                    spirit=data["spirit"],
+                    clears=sum(x["num"] for x in data["copyHistory"] if x["id"] == 2),
+                    inventory=sorted(
+                        [bag, x["id"], x.get("count", 1)]
+                        for bag in ("equipsBag", "itemsBag")
+                        for x in data[bag]["items"]
+                        if x
+                    ),
+                )
 
             report["before"] = persisted()
             session(game, name, scenes.finish(), mode, report)
@@ -241,11 +256,19 @@ def run_scene(game, mode, report):
             reload = session(
                 game,
                 name,
-                r.BASE + [r.obs(11400, "back", scenes.TOWN), [13500, "exit"]],
+                r.BASE
+                + [r.obs(11400, "back", scenes.TOWN), r.state(12100, "reload", []), [13500, "exit"]],
                 "check",
                 report,
             )
             report["reload"] = persisted()
+            assert report["after"]["clears"] == report["before"]["clears"] + 1
+            state = r.get_state(r.APP / "sessions" / reload["session"], "reload")
+            assert (state["level"], state["diskExp"], state["diskSpirit"]) == (
+                report["after"]["level"],
+                report["after"]["exp"],
+                report["after"]["spirit"],
+            )
             assert reload["observations"]["back"] and report["after"] == report["reload"]
         elif mode in ("long", "reentry"):
             session(game, r.profile(), scenes.cycles(10 if mode == "long" else 2), mode, report)
