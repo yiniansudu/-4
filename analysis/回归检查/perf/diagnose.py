@@ -109,40 +109,55 @@ def instrument(src):
         condition="this.hp != perfHp",
         prefix=" var perfHp:Number=this.hp;",
     )
-    wrap("viewers/container/SWBattleMap", "onKeyDown", "param1.keyCode")
-    wrap("viewers/container/SWBattleMap", "onKeyUp", "param1.keyCode")
-    wrap("viewers/container/SWBattleMap", "onEnter", tag="battle")
-    for tag, line in [
-        ("physics", "_physic.step();"),
-        ("collision", "checkCollide();"),
-        ("battleModel", "BattleModelManager.getIns().advanceTime(param1);"),
-        ("buff", "BuffModelManager.getIns().advanceTime(param1);"),
-        ("behavior", "BehaviorManager.getIns().advanceTime(param1);"),
-        ("user", "updateUservo(param1);"),
-    ]:
-        detail = "null,0"
-        before = after = ""
-        if tag == "collision":
-            before = " devlocal.BenchTrace.pairs=devlocal.BenchTrace.tests=devlocal.BenchTrace.hits=0;"
-            after = ' devlocal.BenchTrace.save("checks",pcollision,devlocal.BenchTrace.tests,devlocal.BenchTrace.hits);'
-            detail = "devlocal.BenchTrace.pairs,0"
-        change(
-            "viewers/container/SWBattleMap",
-            line,
-            before
-            + " var p"
-            + tag
-            + ":int=flash.utils.getTimer(); "
-            + line
-            + ' devlocal.BenchTrace.save("'
-            + tag
-            + '",p'
-            + tag
-            + ","
-            + detail
-            + ");"
-            + after,
-        )
+    wrap("viewers/entitys/man/RoleEntity", "handKey", "param1", "param2")
+    wrap("utils/Physics", "step", tag="physics")
+    for manager, tag in (
+        ("BattleModelManager", "battleModel"),
+        ("BuffModelManager", "buff"),
+        ("BehaviorManager", "behavior"),
+    ):
+        wrap("models/managers/" + manager, "advanceTime", tag=tag)
+    wrap(
+        "viewers/container/BattleMapBase",
+        "checkCollide",
+        "devlocal.BenchTrace.pairs",
+        tag="collision",
+        prefix=" devlocal.BenchTrace.pairs=devlocal.BenchTrace.tests=devlocal.BenchTrace.hits=0;",
+    )
+    change(
+        "viewers/container/BattleMapBase",
+        'devlocal.BenchTrace.save("collision",',
+        'devlocal.BenchTrace.save("checks",perfStart,devlocal.BenchTrace.tests,devlocal.BenchTrace.hits); devlocal.BenchTrace.save("collision",',
+    )
+    bitmap = "com/game/engine/utils/BitmapUtils"
+    change(
+        bitmap,
+        "var _loc24_:Sprite = new Sprite();",
+        "var boundsStart:int=flash.utils.getTimer(); var _loc24_:Sprite = new Sprite();",
+    )
+    change(
+        bitmap,
+        "var _loc11_:Object = {};",
+        'devlocal.BenchTrace.save("bounds",boundsStart,param1.name,_loc12_); var _loc11_:Object = {};',
+    )
+    change(
+        bitmap,
+        "_loc5_ = _loc4_.compare(_loc2_);",
+        """
+               var sameSize:Boolean=_loc4_.width==_loc2_.width && _loc4_.height==_loc2_.height;
+               var mismatch:Boolean=false;
+               var compareStart:int=flash.utils.getTimer();
+               if(sameSize) {
+                  var mx:int=_loc4_.width>>1;
+                  var my:int=_loc4_.height>>1;
+                  mismatch=_loc4_.getPixel32(mx,my)!=_loc2_.getPixel32(mx,my) ||
+                     _loc4_.getPixel32(mx>>1,my)!=_loc2_.getPixel32(mx>>1,my) ||
+                     _loc4_.getPixel32(mx,my>>1)!=_loc2_.getPixel32(mx,my>>1);
+               }
+               _loc5_ = _loc4_.compare(_loc2_);
+               var category:int= !sameSize ? 0 : (_loc5_ is BitmapData ? (mismatch ? 1 : 2) : (mismatch ? 3 : 4));
+               devlocal.BenchTrace.save("comparison",compareStart,category,_loc4_.width*_loc4_.height);""",
+    )
     for field, line in [
         ("pairs", "_loc5_ = param2[_loc6_];"),
         ("tests", "if(_loc4_.getCollidedWidth(_loc5_))"),
