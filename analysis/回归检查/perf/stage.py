@@ -13,7 +13,7 @@ def inject(path, edits):
     path.write_bytes(body.encode())
 
 
-def stage(here):
+def stage(here, *, poses=False):
     source = "sandbox/perf-" + uuid.uuid4().hex
     folder = shutil.copytree(here / "harness", here / source)
     probe = (here / "perf/probe.as").read_text(encoding="utf-8")
@@ -30,6 +30,21 @@ def stage(here):
             ("frames.length < 3600", "frames.length < 54000"),
         ],
     )
+    if poses:
+        inject(
+            folder / "DevLauncher.as",
+            [
+                (
+                    "      var lv:int=player.userVo.level;",
+                    "      samplePose(player,now);\n      var lv:int=player.userVo.level;",
+                ),
+                (
+                    "private function flushPerf():void {",
+                    (here / "perf/poses.as").read_text(encoding="utf-8")
+                    + "\nprivate function flushPerf():void {\n   dumpPoses();",
+                ),
+            ],
+        )
     # Leave validation, copies, readback and replacement unchanged, in the original order.
     stamps = [
         ("validate(text);", "var s0:int=getTimer();"),

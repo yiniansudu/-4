@@ -152,7 +152,7 @@ def cleanup_sandbox():
     return removed, size
 
 
-def prepare(performance=False):
+def prepare(performance=False, *, poses=False):
     if not (PROJECT / "Start-Game.cs").is_file() or SANDBOX.resolve().parent != HERE:
         raise RuntimeError("隔离目录或项目根目录不正确")
     APP.mkdir(parents=True, exist_ok=True)
@@ -185,7 +185,7 @@ def prepare(performance=False):
     source = "harness"
     if performance:
         from perf.stage import stage
-        source = stage(HERE)
+        source = stage(HERE, poses=poses)
     cmd = [str(JAVA), f"-Dapplication.home={SDK}", "-Dfile.encoding=UTF-8",
            "-Duser.language=en", "-jar", str(SDK / "lib/mxmlc.jar"), "-load-config=",
            f"-compiler.external-library-path={TOOLS / 'FFDec/flashlib/airglobal.swc'}",

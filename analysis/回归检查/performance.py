@@ -126,7 +126,7 @@ def session(game, profile, steps, kind, report):
     log["lowMiB"] = min(x[2] for x in active) / 1048576
     log["peakHandles"] = max(x[5] for x in usage)
     log["alignOffsetMs"] = offset
-    if kind in ("battle", "bare", "visual", "dense", "upgrade"):
+    if kind in ("battle", "bare", "visual", "poses", "dense", "upgrade"):
         log["entry"] = stats.metrics(frames, times[11300], times[17100])
         log["controls"] = stats.metrics(frames, times[18000], times[38300])
         log["return"] = stats.metrics(frames, times[42900], times[48700])
@@ -199,7 +199,17 @@ def session(game, profile, steps, kind, report):
         log["pages"] = dict(re.findall(r"\bbagpage (\w+) (\d+)", r.log(dest)))
         assert log["pages"] == dict(first="1", last="8", back="1") and not log["observations"]["closed"]
         log["turn"] = stats.metrics(frames, times[14000], times[21100])
-    if kind in ("battle", "finish", "defeat", "visual", "contact", "dense", "upgrade", "burst"):
+    if kind in (
+        "battle",
+        "finish",
+        "defeat",
+        "visual",
+        "poses",
+        "contact",
+        "dense",
+        "upgrade",
+        "burst",
+    ):
         samples = list(stats.actors(dest / "actors.csv"))
         log["combat"] = stats.combat(samples)
         evidence = r.load(dest / "combat.json")
@@ -217,6 +227,29 @@ def session(game, profile, steps, kind, report):
         log["combat"]["wushuang"] = any(a[3] for a in evidence["status"])
         log["combat"]["peakXp"] = max((a[2] for a in evidence["status"]), default=0)
         log["combat"]["peakLiving"] = max(sum(v[1] > 0 for v in a["enemies"].values()) for a in samples)
+        if kind == "poses":
+            log["poses"] = poses = r.load(dest / "poses.json")
+            by_frame = {row["frame"]: row for row in samples}
+            assert len({x[0] for x in poses}) == len(poses)
+            for label, now, frame, action, local, x, y, mp, combo in poses:
+                assert re.fullmatch(r"attack-\d+|skill-\d+|combo|recovery", label)
+                shot = dest / (label + ".png")
+                assert shot.is_file() and shot.stat().st_size > 0
+                row = by_frame[frame]
+                assert [row[k] for k in ("t", "state", "x", "y", "mp", "combo")] == [
+                    now,
+                    action,
+                    x,
+                    y,
+                    mp,
+                    combo,
+                ]
+                if "-" in label:
+                    assert local == int(label.split("-")[1])
+                    assert action == (41 if label.startswith("attack-") else 72)
+            assert sum(p[0].startswith("skill-") for p in poses) >= 3, "缺少技能关键帧"
+            assert any(p[0].startswith("attack-") for p in poses), "缺少普攻关键帧"
+            assert any(p[0] == "recovery" for p in poses), "缺少收招"
         if kind == "burst":
             assert log["observations"] == dict(left=False, back=True)
             assert log["combat"]["levels"] == [3] and log["combat"]["terminal"]
@@ -463,11 +496,11 @@ def run_scene(game, mode, report):
             steps = (
                 getattr(scenes, mode)()
                 if mode in ("visual", "dense")
-                else scenes.battle(mode == "battle")
+                else scenes.battle(mode in ("battle", "poses"))
             )
             log = session(game, r.profile(), steps, mode, report)
             assert log["observations"] == dict(left=False, bag=True, town=True)
-            if mode in ("battle", "visual", "dense"):
+            if mode in ("battle", "visual", "poses", "dense"):
                 fight = log["combat"]
                 assert fight["levels"] == ([3] if mode == "dense" else [2]) and fight["peakLiving"] > 0
                 assert (fight["hits"] or fight["terminal"]) and fight["combo"] and fight["spent"], (
@@ -512,7 +545,7 @@ def worker(name, path, mode, build, repeat, gpu):
     with path.with_suffix(".log").open("x", encoding="utf-8", buffering=1) as log:
         sys.stdout = sys.stderr = log
         try:
-            launcher = r.prepare(performance=mode != "smoke")
+            launcher = r.prepare(performance=mode != "smoke", poses=mode == "poses")
             game, digest = select(launcher, build)
             assert r.sha(r.APP / game) == digest
             report.update(
@@ -526,6 +559,7 @@ def worker(name, path, mode, build, repeat, gpu):
                         *sorted((r.HERE / "harness").rglob("*.as")),
                         r.HERE / "perf/stage.py",
                         r.HERE / "perf/probe.as",
+                        *([r.HERE / "perf/poses.as"] if mode == "poses" else []),
                     ]
                 }
                 if mode != "smoke"
@@ -578,6 +612,7 @@ def main():
             "finish",
             "defeat",
             "visual",
+            "poses",
         ],
     )
     parser.add_argument("--build", type=lambda p: str(Path(p).resolve(strict=True)))
