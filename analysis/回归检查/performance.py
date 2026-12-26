@@ -166,7 +166,7 @@ def session(game, profile, steps, kind, report):
         log["pages"] = dict(re.findall(r"\bbagpage (\w+) (\d+)", r.log(dest)))
         assert log["pages"] == dict(first="1", last="8", back="1") and not log["observations"]["closed"]
         log["turn"] = stats.metrics(frames, times[14000], times[21100])
-    if kind in ("battle", "finish", "visual", "contact", "dense", "upgrade"):
+    if kind in ("battle", "finish", "visual", "contact", "dense", "upgrade", "burst"):
         samples = list(stats.actors(dest / "actors.csv"))
         log["combat"] = stats.combat(samples)
         evidence = r.load(dest / "combat.json")
@@ -186,6 +186,36 @@ def session(game, profile, steps, kind, report):
         log["combat"]["peakLiving"] = max(sum(v[1] > 0 for v in a["enemies"].values()) for a in samples)
         if (dest / "trace.json").exists():
             assert not r.load(dest / "trace.json")["overflow"]
+        if kind == "burst":
+            assert log["observations"] == dict(left=False, back=True)
+            assert log["combat"]["levels"] == [3] and log["combat"]["terminal"]
+            assert log["combat"]["wushuang"] and log["combat"]["peakXp"] >= 10000
+            transitions = evidence["status"]
+            press = [x[0] for x in r.load(dest / "inputs.json") if x[2:] == [32, 1]]
+            releases = []
+            for i, (when, frame, xp, active, remaining) in enumerate(transitions):
+                if not active or i == 0 or transitions[i - 1][3]:
+                    continue
+                assert transitions[i - 1][2] >= 10000 and xp == 0 and remaining > 0
+                command = max(t for t in press if t <= when)
+                ended = next((x[0] for x in transitions[i + 1 :] if not x[3]), None)
+                assert ended is not None and ended - when >= 14000
+                releases.append(
+                    dict(
+                        press=command,
+                        begin=when,
+                        frame=frame,
+                        end=ended,
+                        peak=transitions[i - 1][2],
+                        near=stats.metrics(frames, when - 1500, when + 1500),
+                        active=stats.metrics(frames, when, ended),
+                    )
+                )
+            assert releases
+            log["releases"] = releases
+            log["entry"] = stats.metrics(frames, times[11300], times[16800])
+            log["controls"] = stats.metrics(frames, times[17500], times[204100])
+            log["return"] = stats.metrics(frames, times[205000], times[210000])
         if kind == "finish":
             assert log["observations"] == dict(left=False, victory=True, back=True)
             assert "MissonComplete create game over: result=1" in r.log(dest)
@@ -272,7 +302,7 @@ def run_scene(game, mode, report):
             assert reload["observations"]["back"] and report["after"] == report["reload"]
         elif mode in ("long", "reentry"):
             session(game, r.profile(), scenes.cycles(10 if mode == "long" else 2), mode, report)
-        elif mode in ("idle", "pages", "contact"):
+        elif mode in ("idle", "pages", "contact", "burst"):
             session(game, r.profile(), getattr(scenes, mode)(), mode, report)
         elif mode == "bag":
             profile = r.profile(scenes.equip_seed)
@@ -380,6 +410,7 @@ def main():
             "pages",
             "contact",
             "dense",
+            "burst",
             "upgrade",
             "items",
             "finish",

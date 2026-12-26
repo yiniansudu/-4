@@ -22,7 +22,7 @@ private var overflow:Boolean;
 
 private function markStep(a:Array):void {
    marks.push([getTimer(), frames.length, a, fileHandler.writes]);
-   if(a[1]=="pursue") pursue(Boolean(a[2]));
+   if(a[1]=="pursue") pursue(Boolean(a[2]),a.length<4 || Boolean(a[3]));
    if(a[1]=="perf") {
       recording = Boolean(a[2]);
       if(recording && !manager) {
@@ -124,7 +124,7 @@ private function sendInput(code:int, down:Boolean):void {
       new KeyboardEvent(down ? "keyDown" : "keyUp",true,true,0,code));
 }
 
-private function pursue(stop:Boolean):void {
+private function pursue(stop:Boolean, exitGate:Boolean):void {
    var actor:Object;
    var hero:Object;
    var target:Object;
@@ -150,7 +150,8 @@ private function pursue(stop:Boolean):void {
          }
       }
       decision++;
-      if(hero.getInGateWay()) action=87;
+      if(!exitGate && hero.userVo.xp>=10000 && !hero.userVo.isWuShuan) action=32;
+      else if(hero.getInGateWay()) action=exitGate ? 87 : 0;
       else if(!target) {
          direction=68;
          if(decision%3==0 && hero.position.x>3300) action=83;

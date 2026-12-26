@@ -135,6 +135,17 @@ def finish():
     ]
 
 
+def burst():
+    steps = r.BASE + [r.click(11300, "s3"), [11600, "perf", True], r.obs(16800, "left", TOWN)]
+    steps.extend([[t, "pursue", False, False] for t in range(17500, 204000, 225)])
+    return steps + [
+        [204100, "pursue", True, False],
+        [205000, "key", "keyUp", 13],
+        r.obs(210000, "back", TOWN),
+        [211000, "exit"],
+    ]
+
+
 def visual():
     steps = battle()
     steps.extend(
