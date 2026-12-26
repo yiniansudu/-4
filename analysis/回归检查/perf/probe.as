@@ -4,6 +4,8 @@ private var clocks:Array = [];
 private var manager:Object;
 private var roleType:Class;
 private var recording:Boolean;
+private var firstLevel:int;
+private var releaseDirectionAt:int;
 private var count:int;
 private var actorIDs:Dictionary = new Dictionary(true);
 private var actorCount:int;
@@ -39,6 +41,7 @@ private function markStep(a:Array):void {
    if(a[1]=="pursue") pursue(Boolean(a[2]),a.length<4 || Boolean(a[3]));
    if(a[1]=="perf") {
       recording = Boolean(a[2]);
+      if(a.length>3) firstLevel=int(a[3]);
       if(recording && !manager) {
          manager = domain.getDefinition("models.managers.BattleModelManager")["getIns"]();
          roleType = domain.getDefinition("viewers.entitys.man.RoleEntity") as Class;
@@ -137,6 +140,15 @@ private function sampleFrame(now:int):void {
       samples[count++]=unit ? unit.hp : -1;
       samples[count++]=unit ? unit.x : -1;
       samples[count++]=unit ? unit.y : -1;
+   }
+   // Only the two first-move scenarios arm this one-shot internal key.
+   if(firstLevel && level && level.id==firstLevel && control==1) {
+      firstLevel=0;
+      releaseDirectionAt=getTimer()+600;
+      sendInput(68,true);
+   } else if(releaseDirectionAt && now>=releaseDirectionAt) {
+      releaseDirectionAt=0;
+      sendInput(68,false);
    }
 }
 

@@ -80,7 +80,7 @@ def gear(field=False):
 def battle(probe=True):
     return r.BASE + [
         r.click(11300, "s2"),
-        [13000, "perf", probe],
+        [11500, "perf", probe],
         r.obs(17100, "left", TOWN),
         *key(18000, 68, 1200),
         *key(19400, 75, 250),
@@ -145,6 +145,17 @@ def cycles(n, cross=False):
             ]
         )
     return steps + [[t + 24400, "exit"]]
+
+
+def first_move(level):
+    return r.BASE + [
+        r.click(11300, "s" + str(level)),
+        [11500, "perf", True, level],
+        r.obs(17100, "left", TOWN),
+        [18400, "key", "keyUp", 13],
+        r.obs(23200, "town", TOWN),
+        [24000, "exit"],
+    ]
 
 
 def whiff():

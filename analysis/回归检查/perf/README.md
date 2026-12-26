@@ -12,7 +12,7 @@ $bench = 'analysis/回归检查/performance.py'
 $tools = 'analysis/回归检查/perf'
 python -B -X utf8 "$tools/check_timelines.py"
 Push-Location analysis/回归检查
-try { python -B -X utf8 -m unittest perf.test_stats perf.test_compare perf.test_frames perf.test_gpu perf.test_encounters } finally { Pop-Location }
+try { python -B -X utf8 -m unittest perf.test_stats perf.test_compare perf.test_frames perf.test_gpu perf.test_encounters perf.test_entry } finally { Pop-Location }
 python -B -X utf8 $bench smoke
 python -B -X utf8 $bench battle --repeat 2
 python -B -X utf8 "$tools/summary.py"
@@ -76,6 +76,7 @@ python -B -X utf8 "$tools/summary.py" --detail $prefixes[0]
 |smoke|在独立应用 ID 的包副本上调用启动脚本冒烟，指定游戏名，检查 Preload、225 项配置、错误、拦截、拒绝、无写入|
 |whiff、whiffShots|向左至边界，空场普攻和两次 U，要求无活敌、无受击、实际扣蓝。后者按动作帧单独截图，不计时|
 |idle、contact|城镇和关内静置、移动、跳跃。另一轮接敌后不出招，核对受击与掉血|
+|first、firstDense|朱雀街、未央宫首次看到可控角色时，游戏内部按下 D 一次，约 600 ms 后释放。核实待机、移动、右移、回图|
 |battle、dense|朱雀街和未央宫。行走、跳跃、普攻、两次 U、开关背包、回图。用实际关卡、角色移动、敌人、掉血或死亡、连击、技能挂接状态与耗蓝核对|
 |bare、visual|相同操作，前者关掉角色观察以估计开销，后者保留六处截图与显示树。两者都不纳入交付对照|
 |burst|未央宫按在场敌人决定移动、普攻和技能，自然蓄力后发空格。需达到阈值、归零、实际无双开启和持续期结束|
@@ -89,6 +90,12 @@ python -B -X utf8 "$tools/summary.py" --detail $prefixes[0]
 `run.profile` 每次从仓库的 `fixtures/角色样例.json` 创建全新测试档，只有重载检查复用同一档。具体变换与时间表在 `scenes.py`、`performance.py` 和 `run.items`。不控制随机数。`pursue` 的实际选择记录在 `inputs.json`。未达到要求的施法、受击、胜负和升级不作成功事件，单个事件缺失即使其余阶段通过也须另标。读档失败、内容异常、保护变化或错误退出不能当作通过。控制器打印总退出码，原始结果以本次报告为准。
 
 poses 使用 battle 的相同输入，在独立的测试壳中按角色实际动画帧截取普攻、技能、连击和收招。每次只记录某标签的第一张，按 poses.json 的标签、时间戳、应用帧、动作、动作帧、角色 x/y、蓝量和连击对齐 PNG。截图单列，不能比较时间或峰值内存。visual 仍按原来的计划时间截图。
+
+### 核对首次操作
+
+在 battle、dense、upgrade、first、firstDense 中，当前驱动计划选关后 200 ms 开始观察角色。必须实际记录角色未出现帧、角色出现帧和可控帧。入场报告 arrival 的 before 为之前观察的无角色帧数，appearance、enabled 相对选关，frame 为应用内首次观察到可控标志的帧号。所有数字都来自实际执行记录。早期 81e9aeba 及之前的 battle 和 dense 计划 1700 ms 才启用，缺失出现前记录时只能视作时间上界，不能和新版直接配对。应用帧间隔始终从启动时记录。
+
+用 `python -B -X utf8 $bench first` 或 `python -B -X utf8 $bench firstDense` 核对首次操作。两者只在专用测试壳首个可控采样、该关卡和指定角色上发一次内部按键，保留 inputs.json。firstMove.sent 从选关算至按下，move、shift 从按下算至状态 2、横坐标增加，clickToMove、clickToShift 从选关算起。保留 x0、x1、按住时长与派发后 1.5 秒的应用帧统计。未送达时不补按、不用标志代替响应。常规 battle / dense 仍按固定序列测试两次 U。
 
 ## 证据口径
 

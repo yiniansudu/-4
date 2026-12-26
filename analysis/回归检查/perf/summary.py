@@ -154,6 +154,19 @@ def describe(path, detail=False):
                         )
                     ),
                 )
+        if "arrival" in run:
+            print("选关后观察", run["arrival"])
+        if "firstMove" in run:
+            first = run["firstMove"]
+            print(
+                "首次右移 ms",
+                {k: v for k, v in first.items() if k not in ("window", "x0", "x1")},
+                "坐标",
+                first["x0"],
+                first["x1"],
+                "派发后最长间隔",
+                first["window"]["worst"],
+            )
         if "gpu" in run:
             print("GPU 引擎计数", run["gpu"])
         if "combat" in run:

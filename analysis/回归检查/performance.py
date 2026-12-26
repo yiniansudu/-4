@@ -201,6 +201,8 @@ def session(game, profile, steps, kind, report):
         log["turn"] = stats.metrics(frames, times[14000], times[21100])
     if kind in (
         "battle",
+        "first",
+        "firstDense",
         "finish",
         "defeat",
         "visual",
@@ -221,6 +223,17 @@ def session(game, profile, steps, kind, report):
         log["combat"]["firstEnemy"] = next(
             (x["t"] for x in samples if any(unit[1] > 0 for unit in x["enemies"].values())), None
         )
+        if kind in ("battle", "dense", "upgrade", "first", "firstDense"):
+            level = 3 if kind in ("dense", "firstDense") else 2
+            log["arrival"] = stats.arrival(samples, evidence["control"], frames, times[11300], level)
+        if kind in ("first", "firstDense"):
+            assert log["combat"]["levels"] == [level]
+            assert log["observations"] == dict(left=False, town=True)
+            log["entry"] = stats.metrics(frames, times[11300], times[17100])
+            log["return"] = stats.metrics(frames, times[18400], times[23200])
+            log["firstMove"] = stats.first_move(
+                samples, frames, r.load(dest / "inputs.json"), log["arrival"], times[11300]
+            )
         if kind == "contact":
             assert log["observations"] == dict(left=False, back=True)
             assert log["combat"]["hurt"] and 5 in log["combat"]["states"]
@@ -495,6 +508,8 @@ def run_scene(game, mode, report):
             assert reload["observations"]["back"] and report["after"] == report["reload"]
         elif mode in CYCLES:
             session(game, r.profile(), scenes.cycles(CYCLES[mode], mode == "cross"), mode, report)
+        elif mode in ("first", "firstDense"):
+            session(game, r.profile(), scenes.first_move(2 if mode == "first" else 3), mode, report)
         elif mode in ("whiff", "whiffShots"):
             session(game, r.profile(), scenes.whiff(), mode, report)
         elif mode in ("idle", "pages", "contact", "burst"):
@@ -610,6 +625,8 @@ def main():
         choices=[
             "smoke",
             "battle",
+            "first",
+            "firstDense",
             "bare",
             "bag",
             "gear",

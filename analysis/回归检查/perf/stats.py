@@ -115,3 +115,57 @@ def combat(rows):
         peak=max(len(a["enemies"]) for a in live),
         position=[min(a["x"] for a in live), max(a["x"] for a in live)],
     )
+
+
+def arrival(samples, control, frames, click, level):
+    """Require continuous observation from before the player appears."""
+    if not samples or samples[0]["state"] != -1 or samples[0]["t"] < click:
+        raise ValueError("角色开始观察过晚或早于选关")
+    first = next((x for x in samples if x["state"] >= 0 and x["hp"] > 0), None)
+    ready = next((x for x in control if x[2] == 1), None)
+    if not first or not ready or first["level"] != level or ready[1] < first["frame"]:
+        raise ValueError("没有目标关卡的角色与可控标志")
+    index = ready[1] - samples[0]["frame"]
+    if index >= len(samples) or samples[index]["t"] != ready[0] or samples[index]["level"] != level:
+        raise ValueError("可控标志和玩家观察不匹配")
+    before = 0
+    for offset, row in enumerate(samples[: index + 1]):
+        i = row["frame"]
+        if (
+            i != samples[0]["frame"] + offset
+            or not 1 <= i <= len(frames)
+            or frames[i - 1][0] != row["t"]
+        ):
+            raise ValueError("入场时观测和帧没有对齐")
+        before += int(i < first["frame"])
+    return dict(before=before, appearance=first["t"] - click, enabled=ready[0] - click, frame=ready[1])
+
+
+def first_move(samples, frames, events, arrival, click):
+    if len(events) != 2 or events[0][2:] != [68, 1] or events[1][2:] != [68, 0]:
+        raise ValueError("应有且仅有一次 D 按下和释放")
+    (sent, index, *_), (released, last, *_) = events
+    origin = next((x for x in samples if x["frame"] == index), None)
+    if (
+        not origin
+        or origin["state"] != 1
+        or arrival["frame"] != index
+        or not origin["t"] <= sent < released
+    ):
+        raise ValueError("没有在首次可控的待机帧按下")
+    during = [x for x in samples if index < x["frame"] <= last and sent <= x["t"] <= released]
+    moving = next((x for x in during if x["state"] == 2), None)
+    changed = next((x for x in during if x["x"] > origin["x"]), None)
+    if not moving or not changed or not during or during[-1]["frame"] != last:
+        raise ValueError("按下后未确认移动状态、右移或完整间隔")
+    return dict(
+        sent=sent - click,
+        held=released - sent,
+        move=moving["t"] - sent,
+        shift=changed["t"] - sent,
+        x0=origin["x"],
+        x1=during[-1]["x"],
+        clickToMove=moving["t"] - click,
+        clickToShift=changed["t"] - click,
+        window=metrics(frames, sent, sent + 1500),
+    )
