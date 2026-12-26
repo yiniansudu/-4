@@ -1,0 +1,379 @@
+"""探索版独立基准。仅在专用桌面执行，默认只做启动冒烟。"""
+
+import argparse
+import ctypes
+import os
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import traceback
+import uuid
+from pathlib import Path
+
+import background_desktop as desktop
+import run as r
+from perf import monitor, scenes, stats
+
+
+def smoke(game, report):
+    # Only the package copy gets a disposable app ID and a tool path override.
+    app_id = "local.codex.ZaomengSmoke." + uuid.uuid4().hex
+    marker = Path(os.environ["APPDATA"]) / app_id
+    assert not os.path.lexists(marker)
+    desc = (r.LIVE / "ZaomengDev.xml").read_bytes()
+    assert desc.count(b"<id>local.codex.ZaomengDev01</id>") == 1
+    script = r.SANDBOX / "Start-Game.ps1"
+    for target in (script, r.APP / "ZaomengDev.xml"):
+        info = r.sandbox_entry(target)
+        if info and (info.st_nlink != 1 or not target.is_file()):
+            raise RuntimeError("冒烟副本路径异常")
+    (r.APP / "ZaomengDev.xml").write_bytes(desc.replace(b"local.codex.ZaomengDev01", app_id.encode()))
+    src = (r.PROJECT / "Start-Game.ps1").read_text(encoding="utf-8-sig")
+    anchor = r"'D:\Codex\Tools\AIR-Runtime-30.0.0.107'"
+    assert src.count(anchor) == 1
+    script.write_text(src.replace(anchor, "$env:ZM4_SMOKE_AIR"), encoding="utf-8-sig")
+    for name in ("test", "play"):
+        assert not os.path.lexists(r.APP / "test-data" / (name + ".json"))
+    sessions = r.APP / "sessions"
+    old = set(sessions.iterdir())
+    try:
+        proc = subprocess.run(
+            ["pwsh", "-NoProfile", "-File", str(script), "-Smoke", "-GameFile", game],
+            cwd=r.SANDBOX,
+            env=dict(os.environ, ZM4_SMOKE_AIR=str(r.AIR)),
+            capture_output=True,
+            timeout=90,
+            creationflags=subprocess.CREATE_NO_WINDOW,
+        )
+        report["exit"] = proc.returncode
+        print(proc.stdout, proc.stderr)
+        (dest,) = set(sessions.iterdir()) - old
+        report["session"] = dest.name
+        report["result"] = result = r.result_ok(dest)
+        assert proc.returncode == result["writes"] == 0 and result["configs"] == 225
+    finally:
+        r.discard_air_marker(marker)
+
+
+def session(game, profile, steps, kind, report):
+    log = dict(kind=kind, steps=steps)
+    report.setdefault("runs", []).append(log)
+    threads = []
+    errors = []
+
+    def observe(proc, dest):
+        assert dest.parent == r.APP / "sessions" and dest.resolve() == dest
+        log.update(session=dest.name, pid=proc.pid)
+
+        def sample():
+            try:
+                monitor.monitor(proc, dest)
+            except Exception:
+                errors.append(traceback.format_exc())
+
+        thread = threading.Thread(target=sample)
+        threads.append(thread)
+        thread.start()
+
+    dest = r.native(game, profile, steps, observer=observe)
+    for thread in threads:
+        thread.join(5)
+    assert not errors and not any(t.is_alive() for t in threads), errors
+    log["exit"] = r.load(dest / "process.json")["exit"]
+    log["result"] = r.result_ok(dest)
+    assert log["exit"] == 0 and log["result"]["configs"] == 225
+    usage = r.load(dest / "usage.json")["rows"]
+    assert len(usage) >= 2
+    idle, kernel, user = [b - a for a, b in zip(usage[0][6:], usage[-1][6:])]
+    log["systemBusyPercent"] = round(100 * (1 - idle / (kernel + user)), 2)
+    log.update(
+        cpu=usage[-1][1] - usage[0][1],
+        wall=usage[-1][0] - usage[0][0],
+        peakMiB=usage[-1][4] / 1048576,
+        privateMiB=max(u[3] for u in usage) / 1048576,
+    )
+    saves = r.load(dest / "saves.json")
+    assert not saves["overflow"] and len(saves["rows"]) == log["result"]["writes"]
+    log["saveBytes"] = sum(x[6] for x in saves["rows"])
+    log["saveMs"] = sum(x[5] - x[0] for x in saves["rows"])
+    frames = r.load(dest / "frames.json")
+    marks = r.load(dest / "marks.json")
+    times = stats.validate(frames, marks, steps)
+    log["times"] = times
+    offset = frames[-1][0] - usage[-1][0]
+    active = [u for u in usage if u[0] + offset >= times[steps[2][0]]]
+    log["lowMiB"] = min(x[2] for x in active) / 1048576
+    log["peakHandles"] = max(x[5] for x in usage)
+    log["alignOffsetMs"] = offset
+    if kind in ("battle", "bare", "visual"):
+        log["entry"] = stats.metrics(frames, times[11300], times[17100])
+        log["controls"] = stats.metrics(frames, times[18000], times[38300])
+        log["return"] = stats.metrics(frames, times[42900], times[48700])
+    log["all"] = stats.metrics(frames, times[steps[2][0]], frames[-1][0])
+    log["windows"] = {
+        t: stats.metrics(frames, times[t], times[t] + 1500)
+        for t in times
+        if t >= 11000 and times[t] + 1500 <= frames[-1][0]
+    }
+    log["observations"] = {a[2]: r.get_obs(dest, a[2]) for a in steps if a[1] == "exists"}
+    if kind in ("reentry", "long"):
+        samples = list(stats.actors(dest / "actors.csv"))
+        log["cycles"] = []
+        for i in range(2 if kind == "reentry" else 10):
+            t = 11300 + i * 24500
+            a = times[t]
+            b = times[t + 11500]
+            c = times[t + 20500]
+            d = times[t + 24000]
+            span = [x for x in samples if a < x["t"] < b]
+            fight = stats.combat(span)
+            rest = [x["heap"] for x in samples if c < x["t"] <= d]
+            # Process age includes VM startup. Align the final sample with the last app frame.
+            trend = [x for x in usage if c < frames[-1][0] + x[0] - usage[-1][0] <= d]
+            log["cycles"].append(
+                dict(
+                    entry=stats.metrics(frames, a, times[t + 5200]),
+                    whole=stats.metrics(frames, a, d),
+                    fight=fight,
+                    heapKiB=min(rest),
+                    wsMiB=min(x[2] for x in trend) / 1048576,
+                    privateMiB=min(x[3] for x in trend) / 1048576,
+                    handles=min(x[5] for x in trend),
+                )
+            )
+            assert fight["levels"] == [2] and 72 in fight["states"] and fight["spent"]
+            assert [log["observations"][k + str(i)] for k in ("left", "town", "bag", "closed")] == [
+                False,
+                True,
+                True,
+                False,
+            ]
+    if kind == "idle":
+        samples = list(stats.actors(dest / "actors.csv"))
+        idle = [x for x in samples if times[33000] < x["t"] <= times[49000]]
+        assert len(idle) > 300 and all(
+            x["state"] == 1 and x["level"] == 2 and not any(v[1] > 0 for v in x["enemies"].values())
+            for x in idle
+        )
+        assert log["observations"] == dict(town=True, left=False, back=True)
+        assert {2, 6}.issubset({x["state"] for x in samples})
+        log["townIdle"] = stats.metrics(frames, times[11300], times[27300])
+        log["levelIdle"] = stats.metrics(frames, times[33000], times[49000])
+    if kind == "pages":
+        log["pages"] = dict(re.findall(r"\bbagpage (\w+) (\d+)", r.log(dest)))
+        assert log["pages"] == dict(first="1", last="8", back="1") and not log["observations"]["closed"]
+        log["turn"] = stats.metrics(frames, times[14000], times[21100])
+    if kind in ("battle", "finish", "visual"):
+        samples = list(stats.actors(dest / "actors.csv"))
+        log["combat"] = stats.combat(samples)
+        evidence = r.load(dest / "combat.json")
+        log["combat"]["terminal"] = evidence["terminal"]
+        log["combat"]["wushuang"] = any(a[3] for a in evidence["status"])
+        log["combat"]["peakXp"] = max((a[2] for a in evidence["status"]), default=0)
+        log["combat"]["peakLiving"] = max(sum(v[1] > 0 for v in a["enemies"].values()) for a in samples)
+        if (dest / "trace.json").exists():
+            assert not r.load(dest / "trace.json")["overflow"]
+        if kind == "finish":
+            assert log["observations"] == dict(left=False, victory=True, back=True)
+            assert "MissonComplete create game over: result=1" in r.log(dest)
+            assert log["combat"]["terminal"] or log["combat"]["hits"]
+            return log
+    if kind in ("bag", "reload"):
+        state = r.get_obs(dest, "reload" if kind == "reload" else "after")
+        assert state["worn"] == state["saved"] == scenes.IDS and state["bag"]
+        assert not state["items"] and not set(state["worn"]).intersection(state["equips"])
+    return log
+
+
+def run_scene(game, mode, report):
+    def check(part):
+        descriptor = r.APP / r.GROUP_DESCRIPTOR.get()
+        assert descriptor.resolve().parent == r.APP / "test-data"
+        assert "local.codex.ZaomengRegression.parallel." in descriptor.read_text()
+        if mode == "items":
+
+            def launch(game, name, steps):
+                run = session(game, name, steps, "items" if len(steps) > 5 else "itemReload", report)
+                return r.APP / "sessions" / run["session"]
+
+            checks = r.Results("explore", game, set(r.ITEM_CASES))
+            r.items(checks, launch)
+            report["items"] = checks.rows
+            assert set(checks.rows) == set(r.ITEM_CASES)
+            assert all(x["状态"] == "通过" for x in checks.rows.values()), checks.rows
+        elif mode == "finish":
+            name = r.profile()
+            path = r.APP / "test-data" / (name + ".json")
+
+            def persisted():
+                data = r.load(path)[0]["data"]
+                return [data["p1"]["level"], data["p1"]["experience"]]
+
+            report["before"] = persisted()
+            session(game, name, scenes.finish(), mode, report)
+            report["after"] = persisted()
+            reload = session(
+                game,
+                name,
+                r.BASE + [r.obs(11400, "back", scenes.TOWN), [13500, "exit"]],
+                "check",
+                report,
+            )
+            report["reload"] = persisted()
+            assert reload["observations"]["back"] and report["after"] == report["reload"]
+        elif mode in ("long", "reentry"):
+            session(game, r.profile(), scenes.cycles(10 if mode == "long" else 2), mode, report)
+        elif mode in ("idle", "pages"):
+            session(game, r.profile(), getattr(scenes, mode)(), mode, report)
+        elif mode == "bag":
+            profile = r.profile(scenes.equip_seed)
+            log = session(game, profile, scenes.bag(), mode, report)
+            reload = session(game, profile, scenes.bag(True), "reload", report)
+            assert reload["observations"]["open"]
+            assert log["observations"] == dict(open=True, closed=False, reopen=True)
+        else:
+            steps = scenes.visual() if mode == "visual" else scenes.battle(mode == "battle")
+            log = session(game, r.profile(), steps, mode, report)
+            assert log["observations"] == dict(left=False, bag=True, town=True)
+            if mode in ("battle", "visual"):
+                fight = log["combat"]
+                assert fight["levels"] == [2] and fight["peakLiving"] > 0
+                assert (fight["hits"] or fight["terminal"]) and fight["combo"] and fight["spent"], (
+                    "缺少命中或耗蓝"
+                )
+                assert (
+                    41 in fight["states"]
+                    and 72 in fight["states"]
+                    and fight["position"][0] < fight["position"][1]
+                )
+        part.add("PERF", lambda: "通过")
+
+    result = r.run_parallel_group("explore", game, {"PERF"}, check)
+    assert result["PERF"]["状态"] == "通过", result
+
+
+def select(launcher, build):
+    if not build:
+        return r.copy_build(launcher, "explore")
+    source = Path(build).resolve(strict=True)
+    base = (r.PROJECT / "analysis/AS3Project/builds").resolve(strict=True)
+    if not source.is_relative_to(base) or not re.fullmatch(r"game-[0-9a-f]{16}\.swf", source.name):
+        raise ValueError("仅允许哈希命名的本地编译产物")
+    digest = r.sha(source)
+    if not digest.startswith(source.name[5:-4]):
+        raise ValueError("文件名哈希不符")
+    target = r.APP / source.name
+    if r.sandbox_entry(target) is None:
+        with source.open("rb") as src, target.open("xb") as dst:
+            shutil.copyfileobj(src, dst)
+    if r.sha(target) != digest:
+        raise ValueError("沙盒中同名构建不一致")
+    return source.name, digest
+
+
+def worker(name, path, mode, build, repeat):
+    if not name.startswith(desktop.PREFIX) or desktop.thread_desktop() != name:
+        raise RuntimeError("私有桌面校验失败")
+    if path.parent != r.SANDBOX / "reports" or path.name != name + ".json":
+        raise RuntimeError("报告路径错误")
+    report = dict(mode=mode, desktop=name, ok=False)
+    with path.with_suffix(".log").open("x", encoding="utf-8", buffering=1) as log:
+        sys.stdout = sys.stderr = log
+        try:
+            launcher = r.prepare(performance=mode != "smoke")
+            game, digest = select(launcher, build)
+            assert r.sha(r.APP / game) == digest
+            report.update(
+                game=game,
+                sha256=digest,
+                fixture=r.sha(r.FIXTURE),
+                harness=r.sha(r.APP / "test-data/Regression.swf"),
+                system=platform.platform(),
+                python=sys.version,
+                dpi=ctypes.windll.user32.GetDpiForSystem(),
+                revision=subprocess.check_output(
+                    ["git", "rev-parse", "HEAD"],
+                    cwd=r.HERE,
+                    text=True,
+                    creationflags=subprocess.CREATE_NO_WINDOW,
+                ).strip(),
+            )
+            if mode == "smoke":
+                smoke(game, report)
+            else:
+                for _ in range(repeat):
+                    run_scene(game, mode, report)
+                    r.dump(path, report)
+            report["ok"] = True
+        except Exception:
+            traceback.print_exc()
+        finally:
+            r.dump(path, report)
+    return int(not report["ok"])
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "mode",
+        choices=[
+            "smoke",
+            "battle",
+            "bare",
+            "bag",
+            "reentry",
+            "long",
+            "idle",
+            "pages",
+            "items",
+            "finish",
+            "visual",
+        ],
+    )
+    parser.add_argument("--build", type=lambda p: str(Path(p).resolve(strict=True)))
+    parser.add_argument("--repeat", type=int, choices=range(1, 11), default=1)
+    parser.add_argument("--worker", nargs=2)
+    args = parser.parse_args()
+    if args.mode in ("smoke", "long") and args.repeat != 1:
+        parser.error("冒烟与长测每次只执行一组")
+    if not __debug__:
+        raise RuntimeError("需要启用断言")
+    if args.worker:
+        return worker(args.worker[0], Path(args.worker[1]), args.mode, args.build, args.repeat)
+    with r.run_lock():
+        protected = r.protected_paths()
+        name = desktop.PREFIX + uuid.uuid4().hex
+        path = r.SANDBOX / "reports" / (name + ".json")
+        path.parent.mkdir(exist_ok=True)
+        r.sandbox_entry(path.parent)
+        print(path, flush=True)
+        cmd = [
+            sys.executable,
+            "-B",
+            "-X",
+            "utf8",
+            str(Path(__file__).resolve()),
+            args.mode,
+            "--worker",
+            name,
+            str(path),
+            "--repeat",
+            str(args.repeat),
+        ]
+        if args.build:
+            cmd.extend(["--build", args.build])
+        try:
+            code = desktop.run_on_private_desktop(name, cmd, r.HERE)
+        finally:
+            report = r.load(path) if path.exists() else {"ok": False}
+            changed = r.check_protection(report, protected)
+            r.dump(path, report)
+            print({k: v for k, v in report.items() if k != "runs"})
+        return int(bool(code or changed or not report["ok"]))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

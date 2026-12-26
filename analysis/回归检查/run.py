@@ -28,7 +28,7 @@ SANDBOX = HERE / "sandbox"
 APP = SANDBOX / "造梦西游4"
 LIVE = PROJECT / "造梦西游4"
 FIXTURE = HERE / "fixtures" / "角色样例.json"
-TOOLS = Path("D:/Codex/Tools")
+TOOLS = Path(os.environ.get("ZM4_TOOLS", "D:/Codex/Tools")).resolve()
 SDK = TOOLS / "Apache-Flex-SDK-4.16.1/apache-flex-sdk-4.16.1"
 JAVA = TOOLS / "EclipseTemurin-JRE-21.0.13/bin/java.exe"
 AIR = TOOLS / "AIR-Runtime-30.0.0.107"
@@ -152,7 +152,7 @@ def cleanup_sandbox():
     return removed, size
 
 
-def prepare():
+def prepare(performance=False):
     if not (PROJECT / "Start-Game.cs").is_file() or SANDBOX.resolve().parent != HERE:
         raise RuntimeError("隔离目录或项目根目录不正确")
     APP.mkdir(parents=True, exist_ok=True)
@@ -182,11 +182,15 @@ def prepare():
     (APP / "存档编辑.json").write_text("{}", encoding="utf-8")
     shutil.copy2(HERE / "harness" / "Regression.xml", APP / DESCRIPTOR)
     out = APP / "test-data/Regression.swf"
+    source = "harness"
+    if performance:
+        from perf.stage import stage
+        source = stage(HERE)
     cmd = [str(JAVA), f"-Dapplication.home={SDK}", "-Dfile.encoding=UTF-8",
            "-Duser.language=en", "-jar", str(SDK / "lib/mxmlc.jar"), "-load-config=",
            f"-compiler.external-library-path={TOOLS / 'FFDec/flashlib/airglobal.swc'}",
-           "-compiler.source-path=harness", "-target-player=30.0", "-swf-version=17",
-           f"-output={out}", "harness/DevLauncher.as"]
+           f"-compiler.source-path={source}", "-target-player=30.0", "-swf-version=17",
+           f"-output={out}", f"{source}/DevLauncher.as"]
     result = subprocess.run(cmd, cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=90)
     (SANDBOX / "harness-compile.log").write_bytes(result.stdout)
     if result.returncode or not out.is_file():
@@ -567,7 +571,7 @@ def vip(r):
 ITEM_CASES = ("ITEM-SINGLE","ITEM-BATCH-XP","ITEM-BATCH-SPIRIT","ITEM-BATCH-GIFT","ITEM-RELOAD")
 
 
-def items(r):
+def items(r, launch=native):
     ids = ITEM_CASES
     if not r.should(*ids):
         return
@@ -589,7 +593,7 @@ def items(r):
                   state(t+2750,label,tracked),[t+3000,"batch-text",label],
                   nth(t+3300,"::ShowView","btn_close")]
     steps += [[29900,"exit"]]
-    dest=native(r.game,name,steps)
+    dest=launch(r.game,name,steps)
     at=lambda label:get_state(dest,label)
     r.add("ITEM-SINGLE",lambda:require(all(increment(at("before"),at("single"),n)==(-1,-1)
         for n in tracked[:3]) and increment(at("before"),at("single"),REWARD)==(10,10) and
@@ -612,7 +616,7 @@ def items(r):
     for case,before,label,n in zip(ids[1:4],("single","xp","spirit"),("xp","spirit","gift"),tracked):
         r.add(case,lambda before=before,label=label,n=n:batch_ok(before,label,n),dest)
     if r.should("ITEM-RELOAD"):
-        again=native(r.game,name,BASE+[state(11400,"reload",tracked),[12200,"exit"]])
+        again=launch(r.game,name,BASE+[state(11400,"reload",tracked),[12200,"exit"]])
         r.add("ITEM-RELOAD",lambda:require(result_ok(dest) and result_ok(again) and all(
             get_state(again,"reload")[k]==at("gift")[k] for k in ("counts","diskSpirit","diskExp","level")),
             "重启后道具数、奖励、灵魂和经验一致"),dest,again)

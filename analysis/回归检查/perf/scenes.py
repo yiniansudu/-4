@@ -1,0 +1,159 @@
+"""All times are relative to the launcher ready marker, in milliseconds."""
+
+import run as r
+
+TOWN = "viewers.container::TownMap"
+IDS = [301010001, 302010001]
+
+
+def equip_seed(seed):
+    data = seed[0]["data"]
+    suit, weapon = [
+        dict(id=i, entityId="fashion-" + str(i), time=-1, part=part, itemType="fashion", count=1)
+        for i, part in zip(IDS, ("suit", "fashionWeapon"))
+    ]
+    data["fashionsBag"]["items"] = [suit]
+    data["equipsBag"]["items"].append(weapon)
+    data["p1"].update(level=80, charID=2001, showFashion=2)
+
+
+def key(t, code, length):
+    return [[t, "key", "keyDown", code], [t + length, "key", "keyUp", code]]
+
+
+def battle(probe=True):
+    return r.BASE + [
+        r.click(11300, "s2"),
+        [13000, "perf", probe],
+        r.obs(17100, "left", TOWN),
+        *key(18000, 68, 1200),
+        *key(19400, 75, 250),
+        *key(20500, 68, 2100),
+        *key(23000, 74, 300),
+        *key(23600, 74, 300),
+        *key(24200, 74, 350),
+        *key(25000, 74, 300),
+        *key(25600, 74, 300),
+        *key(27500, 85, 350),
+        *key(31500, 85, 350),
+        *key(35000, 74, 300),
+        *key(35700, 74, 300),
+        *key(36500, 32, 300),
+        [38300, "key", "keyUp", 67],
+        r.obs(40000, "bag", r.BAG),
+        [41000, "key", "keyUp", 67],
+        [42900, "key", "keyUp", 13],
+        r.obs(48700, "town", TOWN),
+        [49500, "exit"],
+    ]
+
+
+def bag(reload=False):
+    opening = r.BASE + [
+        r.click(11400, "btn_bb"),
+        r.obs(12800, "open", r.BAG),
+        [13200, "bag-tab", "btn_sz"],
+    ]
+    if reload:
+        return opening + [[14800, "r3-state", "reload"], [15500, "exit"]]
+    return opening + [
+        [14700, "r3-wear", "suit", IDS[0]],
+        [16200, "r3-wear", "weapon", IDS[1]],
+        [17800, "r3-state", "after"],
+        r.nth(19200, r.BAG, "btn_close"),
+        r.obs(20700, "closed", r.BAG),
+        r.click(21800, "btn_bb"),
+        r.obs(23200, "reopen", r.BAG),
+        [24400, "exit"],
+    ]
+
+
+def cycles(n):
+    steps = list(r.BASE)
+    for i in range(n):
+        t = 11300 + i * 24500
+        steps.extend(
+            [
+                r.click(t, "s2"),
+                [t + 300, "perf", True],
+                r.obs(t + 5200, "left" + str(i), TOWN),
+                *key(t + 5600, 68, 2800),
+                *key(t + 8750, 85, 350),
+                [t + 11500, "key", "keyUp", 13],
+                r.obs(t + 16000, "town" + str(i), TOWN),
+                r.click(t + 16600, "btn_bb"),
+                r.obs(t + 18300, "bag" + str(i), r.BAG),
+                r.nth(t + 18700, r.BAG, "btn_close"),
+                r.obs(t + 20500, "closed" + str(i), r.BAG),
+                [t + 24000, "checkpoint"],
+            ]
+        )
+    return steps + [[t + 24400, "exit"]]
+
+
+def idle():
+    return r.BASE + [
+        r.obs(11300, "town", TOWN),
+        r.click(27300, "s2"),
+        [27600, "perf", True],
+        r.obs(33000, "left", TOWN),
+        *key(49000, 68, 900),
+        *key(50300, 75, 250),
+        [53000, "key", "keyUp", 13],
+        r.obs(58000, "back", TOWN),
+        [59000, "exit"],
+    ]
+
+
+def pages():
+    return r.BASE + [
+        r.click(11400, "btn_bb"),
+        [13200, "bagpage", "first"],
+        *[r.nth(14000 + i * 400, r.BAG, "btn_next") for i in range(7)],
+        [17000, "bagpage", "last"],
+        *[r.nth(18000 + i * 400, r.BAG, "btn_prev") for i in range(7)],
+        [21100, "bagpage", "back"],
+        r.nth(21800, r.BAG, "btn_close"),
+        r.obs(23100, "closed", r.BAG),
+        [24000, "exit"],
+    ]
+
+
+OVER = "modules.gameover::GameOverModule"
+
+
+def finish():
+    steps = r.BASE + [r.click(11300, "s2"), [11600, "perf", True], r.obs(16800, "left", TOWN)]
+    for i in range(11):
+        t = 17500 + 4400 * i
+        steps.extend(
+            [
+                *key(t, 68, 1850),
+                *key(t + 2000, 85, 300),
+                *key(t + 2600, 74, 300),
+                *key(t + 3200, 89, 300),
+                *key(t + 3700, 32, 300),
+            ]
+        )
+    return steps + [
+        r.obs(69400, "victory", OVER),
+        [70100, "shot"],
+        r.nth(71500, OVER, "btn_fhdt"),
+        r.obs(76700, "back", TOWN),
+        [78200, "exit"],
+    ]
+
+
+def visual():
+    steps = battle()
+    steps.extend(
+        [
+            [18700, "shot"],
+            [23200, "shot"],
+            [27700, "shot"],
+            [31700, "shot"],
+            [40400, "shot"],
+            [49000, "shot"],
+        ]
+    )
+    return sorted(steps, key=lambda a: a[0])
