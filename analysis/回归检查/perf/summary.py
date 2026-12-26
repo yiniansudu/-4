@@ -24,8 +24,25 @@ def trace_events(folder):
     return list(zip(it, it, it, it, it))
 
 
-def attribution(folder, start, end):
-    trace = trace_events(folder)
+def key_events(marks, events):
+    """Bound each match by the next input. Never count a later repeat as a missed stroke."""
+    inputs = [(t, step[3], step[2]) for t, _, step, _ in marks if step[1] == "key"]
+    for i, (t, code, action) in enumerate(inputs):
+        if action != "keyDown":
+            continue
+        until = min(t + 1500, inputs[i + 1][0]) if i + 1 < len(inputs) else t + 1500
+        seen = next(
+            (
+                (a - t, b - a)
+                for name, a, b, key, down in events
+                if name == "handKey" and key == code and down and t <= a < until
+            ),
+            None,
+        )
+        yield (t, code, seen)
+
+
+def attribution(trace, start, end):
     groups = defaultdict(list)
     for tag, t0, t1, value, extra in trace:
         if start <= t0 < end:
@@ -38,6 +55,19 @@ def attribution(folder, start, end):
             print("精检调用、碰撞回调配对", sum(x[2] for x in events), sum(x[3] for x in events))
         if tag == "collision":
             print("候选配对", sum(x[2] for x in events))
+        if tag == "route":
+            routes = defaultdict(list)
+            for _, _, data, _ in events:
+                routes[data[1]].append(data)
+            print("方向、非空调用、双方最大数、配对/精检/人物/相交/逐像素/通过/回调/检测毫秒/回调毫秒")
+            for name, rows in sorted(routes.items()):
+                print(
+                    name,
+                    len(rows),
+                    max(r[2] for r in rows),
+                    max(r[3] for r in rows),
+                    [sum(row[i] for row in rows) for i in range(4, 13)],
+                )
         if tag in ("buildRes", "buildResourceByMan", "updateHP", "onKeyDown"):
             print("明细", events[:25])
 
@@ -49,7 +79,10 @@ def session(folder, log, detail):
     origin = marks[2][0]
     if detail:
         print("时间戳、帧号、计划操作、累计写档", marks)
-        attribution(folder, origin, frames[-1][0])
+        events = trace_events(folder)
+        attribution(events, origin, frames[-1][0])
+        if any(e[0] == "handKey" for e in events):
+            print("派发毫秒、键值、至 handKey 的毫秒及处理耗时", list(key_events(marks, events))[:30])
     if len(usage) > 1:
         # Reports predating the common clock used the last process sample.
         offset = log.get("alignOffsetMs", frames[-1][0] - usage[-1][0])
@@ -63,7 +96,6 @@ def session(folder, log, detail):
                 max(x[5] for x in window),
             )
     if detail:
-        events = trace_events(folder)
         for t, dt in sorted((x for x in frames if x[0] > origin), key=lambda x: -x[1])[:5]:
             nearby = [
                 (key, a, b, value)
@@ -86,7 +118,12 @@ def session(folder, log, detail):
 def describe(path, detail=False):
     report = read(path)
     protected = report.get("保护检查", {})
-    ok = report.get("ok") and protected.get("变化路径") == []
+    ok = (
+        report.get("ok")
+        and not report.get("exit")
+        and not report.get("workerExit")
+        and protected.get("变化路径") == []
+    )
     print(path.stem, report.get("mode"), report.get("game"), "有效" if ok else "无效", protected)
     for run in report.get("runs", []):
         print(
