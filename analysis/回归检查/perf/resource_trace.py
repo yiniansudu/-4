@@ -1,5 +1,7 @@
 """Build a lightweight diagnostic for repeated transitions. No workload changes."""
 
+import argparse
+
 if __package__:
     from .diagnose import TRACE, build, splice
 else:
@@ -194,5 +196,100 @@ def inventory(src):
     )
 
 
+def owners(src):
+    """Additional weak-key censuses. Never keep game objects in the trace data."""
+    inventory(src)
+    probe = src / "devlocal/BenchTrace.as"
+    source = probe.read_text(encoding="utf-8")
+    source = splice(
+        source,
+        "   import flash.utils.getTimer;",
+        """   import flash.utils.getTimer;
+   import flash.utils.Dictionary;
+   import flash.system.System;
+   import com.game.engine.animation.Juggler;
+   import models.managers.BuffModelManager;""",
+    )
+    source = splice(
+        source,
+        "      public static function snapshot():void",
+        """      private static const names:Dictionary = new Dictionary(true);
+      private static const created:Object = {};
+      public static function remember(instance:Object,name:String):void {
+         names[instance]=name;
+         created[name]=int(created[name])+1;
+      }
+      private static function collectCounts(d:Object):void {
+         d.live={};
+         d.born={};
+         d.slots=d.delayed=0;
+         var name:String;
+         for(name in created) {
+            d.born[name]=created[name];
+            d.live[name]=0;
+         }
+         for(var obj:Object in names) {
+            name=names[obj];
+            d.live[name]++;
+            if(obj is Juggler) {
+               var group:Object={};
+               Juggler(obj).countResources(group);
+               d.slots+=group.animated;
+               d.delayed+=group.delayed;
+            }
+         }
+         BuffModelManager.getIns().countBuffs(d);
+         d.free=System.freeMemory;
+         d.total=System.totalMemoryNumber;
+      }
+      public static function snapshot():void""",
+    )
+    source = splice(
+        source,
+        '         save("inventory",begin,counts);',
+        '         collectCounts(counts);\n         save("inventory",begin,counts);',
+    )
+    probe.write_bytes(source.encode())
+
+    for target in (
+        "com/game/engine/animation/Juggler",
+        "viewers/container/BattleMapBase",
+        "viewers/entitys/man/PlayerEntity",
+        "modules/backPack/BackPackModule",
+        "com/game/net/AssetLoader",
+    ):
+        name = target.split("/")[-1]
+        path = src / (target + ".as")
+        body = path.read_text(encoding="utf-8")
+        if "import devlocal.BenchTrace;" not in body:
+            body = body.replace("{\n", "{\n   import devlocal.BenchTrace;\n", 1)
+        start = "      public function " + name + "()\n      {\n         super();"
+        body = splice(body, start, start + f'\n         BenchTrace.remember(this,"{name}");')
+        path.write_bytes(body.encode())
+
+    target = src / "models/managers/BuffModelManager.as"
+    body = target.read_text(encoding="utf-8")
+    needle = "      public static function getIns()"
+    body = splice(
+        body,
+        needle,
+        """      public function countBuffs(d:Object):void
+      {
+         d.buffBuckets=d.buffItems=0;
+         for each(var bucket:Array in _instBuffs) {
+            d.buffBuckets++;
+            if(bucket) d.buffItems+=bucket.length;
+         }
+      }
+
+"""
+        + needle,
+    )
+    target.write_bytes(body.encode())
+
+
 if __name__ == "__main__":
-    build(inventory)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--owners", action="store_true", help="按类别记录弱键存量和累计构造数")
+    args = parser.parse_args()
+    build(owners if args.owners else inventory)

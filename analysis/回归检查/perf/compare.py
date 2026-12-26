@@ -20,6 +20,7 @@ def require(ok, message):
 def measurements(run, folder):
     require(run["exit"] == 0 and read(folder / "process.json")["exit"] == 0, "进程退出异常")
     require(not (folder / "trace.json").exists(), "诊断版不得参与性能对照")
+    require(not (folder / "gpu.json").exists(), "GPU 观察轮不纳入计时对比")
     result = read(folder / "result.json")
     require(
         result == run["result"]
@@ -101,6 +102,7 @@ def load(prefixes, root=ROOT):
             and p["保护检查"]["对比路径数"] > 0,
             "报告无效或保护变化",
         )
+        require(not p.get("gpuProbe"), "GPU 观察轮不纳入计时对比")
         digest = p["sha256"]
         require(len(digest) == 64 and p["game"] == "game-" + digest[:16] + ".swf", "版本不符")
         require(p["mode"] in ("battle", "dense") and p["runs"], "仅比较 battle 或 dense 的有效计时轮")

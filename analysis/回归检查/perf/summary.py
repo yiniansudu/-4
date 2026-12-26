@@ -154,6 +154,8 @@ def describe(path, detail=False):
                         )
                     ),
                 )
+        if "gpu" in run:
+            print("GPU 引擎计数", run["gpu"])
         if "combat" in run:
             print("战斗", run["combat"])
         for item in run.get("cycles", []):
@@ -176,7 +178,12 @@ if __name__ == "__main__":
     parser.add_argument("--detail", action="store_true")
     args = parser.parse_args()
     paths = sorted(
-        (ROOT / "reports").glob("ZaomengRegression-*.json"), key=lambda p: p.stat().st_mtime_ns
+        (
+            p
+            for p in (ROOT / "reports").glob("ZaomengRegression-*.json")
+            if re.fullmatch("ZaomengRegression-[0-9a-f]{32}", p.stem)
+        ),
+        key=lambda p: p.stat().st_mtime_ns,
     )
     for prefix in args.ids:
         (path,) = [p for p in paths if p.stem.split("-")[-1].startswith(prefix)]

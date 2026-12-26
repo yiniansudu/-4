@@ -18,7 +18,7 @@ import background_desktop as desktop
 import run as r
 from perf import monitor, scenes, stats, summary
 
-CYCLES = {"reentry": 2, "cross": 3, "long": 10}
+CYCLES = {"reentry": 2, "cross": 3, "long": 10, "endurance": 20}
 
 
 def smoke(game, report):
@@ -71,15 +71,21 @@ def session(game, profile, steps, kind, report):
         assert dest.parent == r.APP / "sessions" and dest.resolve() == dest
         log.update(session=dest.name, pid=proc.pid)
 
-        def sample():
+        def sample(target):
             try:
-                monitor.monitor(proc, dest)
+                target(proc, dest)
             except Exception:
                 errors.append(traceback.format_exc())
 
-        thread = threading.Thread(target=sample)
-        threads.append(thread)
-        thread.start()
+        samplers = [monitor.monitor]
+        if report["gpuProbe"]:
+            from perf import gpu
+
+            samplers.append(gpu.sample)
+        for sampler in samplers:
+            thread = threading.Thread(target=sample, args=(sampler,))
+            threads.append(thread)
+            thread.start()
 
     dest = r.native(game, profile, steps, observer=observe)
     for thread in threads:
@@ -110,6 +116,12 @@ def session(game, profile, steps, kind, report):
     log["times"] = times
     offset, spread = stats.align(marks["clocks"], sampled["created"])
     log["clockSpreadMs"] = spread
+    if report["gpuProbe"]:
+        from perf import gpu
+
+        log["gpu"] = gpu.summarize(r.load(dest / "gpu.json"), sampled, offset, times)
+        if len(log["gpu"]["windows"]) != 3 or log["gpu"]["errors"]:
+            raise ValueError("本轮 GPU 计数器未完整覆盖操作，不能用于对照")
     active = [u for u in usage if times[steps[2][0]] <= u[0] + offset <= frames[-1][0]]
     log["lowMiB"] = min(x[2] for x in active) / 1048576
     log["peakHandles"] = max(x[5] for x in usage)
@@ -491,12 +503,12 @@ def select(launcher, build):
     return source.name, digest
 
 
-def worker(name, path, mode, build, repeat):
+def worker(name, path, mode, build, repeat, gpu):
     if not name.startswith(desktop.PREFIX) or desktop.thread_desktop() != name:
         raise RuntimeError("私有桌面校验失败")
     if path.parent != r.SANDBOX / "reports" or path.name != name + ".json":
         raise RuntimeError("报告路径错误")
-    report = dict(mode=mode, desktop=name, ok=False)
+    report = dict(mode=mode, desktop=name, ok=False, gpuProbe=gpu)
     with path.with_suffix(".log").open("x", encoding="utf-8", buffering=1) as log:
         sys.stdout = sys.stderr = log
         try:
@@ -570,14 +582,21 @@ def main():
     )
     parser.add_argument("--build", type=lambda p: str(Path(p).resolve(strict=True)))
     parser.add_argument("--repeat", type=int, choices=range(1, 11), default=1)
+    parser.add_argument(
+        "--gpu", action="store_true", help="单独观察本次 ADL 的 GPU 引擎计数，不参加配对"
+    )
     parser.add_argument("--worker", nargs=2)
     args = parser.parse_args()
-    if args.mode in ("smoke", "long") and args.repeat != 1:
+    if args.gpu and args.mode not in ("battle", "dense"):
+        parser.error("--gpu 仅适用于 battle 和 dense")
+    if args.mode in ("smoke", "long", "endurance") and args.repeat != 1:
         parser.error("冒烟与长测每次只执行一组")
     if not __debug__:
         raise RuntimeError("需要启用断言")
     if args.worker:
-        return worker(args.worker[0], Path(args.worker[1]), args.mode, args.build, args.repeat)
+        return worker(
+            args.worker[0], Path(args.worker[1]), args.mode, args.build, args.repeat, args.gpu
+        )
     with r.run_lock():
         protected = r.protected_paths()
         name = desktop.PREFIX + uuid.uuid4().hex
@@ -598,6 +617,8 @@ def main():
             "--repeat",
             str(args.repeat),
         ]
+        if args.gpu:
+            cmd.append("--gpu")
         if args.build:
             cmd.extend(["--build", args.build])
         code = 1
