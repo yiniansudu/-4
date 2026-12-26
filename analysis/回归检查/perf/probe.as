@@ -25,6 +25,10 @@ private var overflow:Boolean;
 private function markStep(a:Array):void {
    marks.push([getTimer(), frames.length, a, fileHandler.writes]);
    if(a[1]!="pursue") clocks.push([getTimer(),new Date().time,getTimer()]);
+   if(a[1]=="checkpoint" && domain.hasDefinition("devlocal.BenchTrace")) {
+      var diagnostic:Object=domain.getDefinition("devlocal.BenchTrace");
+      if("snapshot" in diagnostic) diagnostic.snapshot();
+   }
    if(a[1]=="gear-state") readGear(a[2]);
    if(a[1]=="gear-off") {
       var panel:DisplayObject=find(stage,"modules.backPack::BackPackModule");

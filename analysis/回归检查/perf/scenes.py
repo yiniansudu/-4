@@ -113,13 +113,13 @@ def bag(reload=False):
     ]
 
 
-def cycles(n):
+def cycles(n, cross=False):
     steps = list(r.BASE)
     for i in range(n):
         t = 11300 + i * 24500
         steps.extend(
             [
-                r.click(t, "s2"),
+                r.click(t, "s3" if cross and i % 2 else "s2"),
                 [t + 300, "perf", True],
                 r.obs(t + 5200, "left" + str(i), TOWN),
                 *key(t + 5600, 68, 2800),

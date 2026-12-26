@@ -166,14 +166,14 @@ def instrument(src):
         change("com/game/engine/battle/Collide", line, "devlocal.BenchTrace." + field + "++; " + line)
 
 
-def build():
+def build(instrumenter=instrument):
     work = PROJECT / "builds" / ("trace-" + uuid.uuid4().hex[:10])
     work.mkdir(parents=True)
     for item in ("src", "lib"):
         shutil.copytree(PROJECT / item, work / item)
     for item in ("Build-Swf.ps1", "all.xml", "local-services.swc"):
         shutil.copy2(PROJECT / item, work / item)
-    instrument(work / "src")
+    instrumenter(work / "src")
     print(work, flush=True)
     subprocess.run(["pwsh", "-NoProfile", "-File", str(work / "Build-Swf.ps1")], check=True)
 

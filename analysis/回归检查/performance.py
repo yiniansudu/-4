@@ -16,7 +16,9 @@ from pathlib import Path
 
 import background_desktop as desktop
 import run as r
-from perf import monitor, scenes, stats
+from perf import monitor, scenes, stats, summary
+
+CYCLES = {"reentry": 2, "cross": 3, "long": 10}
 
 
 def smoke(game, report):
@@ -123,10 +125,23 @@ def session(game, profile, steps, kind, report):
         if operation != "pursue" and t >= 11000 and times[t] + 1500 <= frames[-1][0]
     }
     log["observations"] = {a[2]: r.get_obs(dest, a[2]) for a in steps if a[1] == "exists"}
-    if kind in ("reentry", "long"):
+    if (dest / "trace.json").exists():
+        trace = summary.trace_events(dest)
+        log["traceEvents"] = len(trace)
+        assert not any(event[0] == "mismatch" for event in trace), "静帧对照不一致"
+        if any(event[0] == "held" for event in trace):
+            log["verifiedClips"] = sum(event[0] == "clip" for event in trace)
+            log["verifiedFrames"] = sum(event[4] for event in trace if event[0] == "clip")
+            log["verifiedHolds"] = sum(event[0] == "held" for event in trace)
+            assert log["verifiedFrames"] >= log["verifiedHolds"] > 0
+        if any(event[0] == "decoded" for event in trace):
+            assert sum(event[0] == "inventory" for event in trace) == sum(
+                step[1] == "checkpoint" for step in steps
+            )
+    if kind in CYCLES:
         samples = list(stats.actors(dest / "actors.csv"))
         log["cycles"] = []
-        for i in range(2 if kind == "reentry" else 10):
+        for i in range(CYCLES[kind]):
             t = 11300 + i * 24500
             a = times[t]
             b = times[t + 11500]
@@ -149,7 +164,8 @@ def session(game, profile, steps, kind, report):
                     restSamples=len(trend),
                 )
             )
-            assert fight["levels"] == [2] and 72 in fight["states"] and fight["spent"]
+            expected = 3 if kind == "cross" and i % 2 else 2
+            assert fight["levels"] == [expected] and 72 in fight["states"] and fight["spent"]
             assert [log["observations"][k + str(i)] for k in ("left", "town", "bag", "closed")] == [
                 False,
                 True,
@@ -189,8 +205,6 @@ def session(game, profile, steps, kind, report):
         log["combat"]["wushuang"] = any(a[3] for a in evidence["status"])
         log["combat"]["peakXp"] = max((a[2] for a in evidence["status"]), default=0)
         log["combat"]["peakLiving"] = max(sum(v[1] > 0 for v in a["enemies"].values()) for a in samples)
-        if (dest / "trace.json").exists():
-            assert not r.load(dest / "trace.json")["overflow"]
         if kind == "burst":
             assert log["observations"] == dict(left=False, back=True)
             assert log["combat"]["levels"] == [3] and log["combat"]["terminal"]
@@ -388,8 +402,8 @@ def run_scene(game, mode, report):
                 report["after"]["spirit"],
             )
             assert reload["observations"]["back"] and report["after"] == report["reload"]
-        elif mode in ("long", "reentry"):
-            session(game, r.profile(), scenes.cycles(10 if mode == "long" else 2), mode, report)
+        elif mode in CYCLES:
+            session(game, r.profile(), scenes.cycles(CYCLES[mode], mode == "cross"), mode, report)
         elif mode in ("idle", "pages", "contact", "burst"):
             session(game, r.profile(), getattr(scenes, mode)(), mode, report)
         elif mode in ("gear", "field"):
@@ -496,8 +510,7 @@ def main():
             "bag",
             "gear",
             "field",
-            "reentry",
-            "long",
+            *CYCLES,
             "idle",
             "pages",
             "contact",

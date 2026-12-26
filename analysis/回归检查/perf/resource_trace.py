@@ -1,0 +1,198 @@
+"""Build a lightweight diagnostic for repeated transitions. No workload changes."""
+
+if __package__:
+    from .diagnose import TRACE, build, splice
+else:
+    from diagnose import TRACE, build, splice
+
+
+def inventory(src):
+    body = splice(
+        TRACE,
+        "   import flash.utils.getTimer;",
+        """   import flash.utils.getTimer;
+   import com.game.engine.core.GameFrame;
+   import com.game.net.AssetManager;
+   import com.greensock.TweenMax;
+   import models.managers.ManResourceManager;
+   import org.puremvc.as3.core.View;""",
+    )
+    body = splice(
+        body,
+        "      public static var cursor:int;",
+        """      public static var cursor:int;
+      public static function snapshot():void {
+         var begin:int=getTimer();
+         var counts:Object={};
+         AssetManager.getIns().countResources(counts);
+         ManResourceManager.getIns().countResources(counts);
+         View(View.getInstance()).countResources(counts);
+         if(GameFrame.juggler) GameFrame.juggler.countResources(counts);
+         counts.tweens=TweenMax.getAllTweens().length;
+         save("inventory",begin,counts);
+      }""",
+    )
+    (src / "devlocal/BenchTrace.as").write_bytes(body.encode())
+
+    def edit(relative, changes):
+        path = src / (relative + ".as")
+        s = path.read_text(encoding="utf-8")
+        for before, after in changes:
+            s = splice(s, before, after)
+        if "BenchTrace." in s:
+            s = s.replace("{\n", "{\n   import devlocal.BenchTrace;\n", 1)
+            if "import flash.utils.getTimer;" not in s:
+                s = s.replace("{\n", "{\n   import flash.utils.getTimer;\n", 1)
+        path.write_bytes(s.encode())
+
+    def before(needle, line):
+        return (needle, line + "\n         " + needle)
+
+    edit(
+        "com/game/net/QueueServiceBase",
+        [
+            before("this._queueList.push(param1);", 'BenchTrace.save("add",getTimer(),param1.url);'),
+            before(
+                "this._list[_loc1_.url] = _loc1_;", 'BenchTrace.save("ready",getTimer(),_loc1_.url);'
+            ),
+        ],
+    )
+    edit(
+        "com/game/net/AssetLoader",
+        [
+            before(
+                "_urlLoader.load(OnlyLocal.request(param1.url));",
+                'BenchTrace.save("request",getTimer(),param1.url);',
+            ),
+            before(
+                "_urlLoader.load(OnlyLocal.request(param2));",
+                'BenchTrace.save("retry",getTimer(),param1.url);',
+            ),
+            before(
+                "var _loc3_:int = int(_urlLoader.bytesLoaded);",
+                'BenchTrace.save("file",getTimer(),_queueList[0].url,_urlLoader.bytesLoaded);',
+            ),
+            before(
+                "loader.loadBytes(param1,lContext);",
+                'BenchTrace.save("decode",getTimer(),textureItem.url,param1.length);',
+            ),
+            before(
+                "var item:AssetItem = textureItem;",
+                'BenchTrace.save("decoded",getTimer(),textureItem.url);',
+            ),
+            before(
+                "var _loc3_:String = AssetItem(this._queueList[0]).type;",
+                'BenchTrace.save("hit",getTimer(),param1.url);',
+            ),
+            (
+                "      public function getCache(param1:String)",
+                """      public function countResources(d:Object):void
+      {
+         d.queued+=_queueList.length;
+         if(loader) d.pending++;
+         for each(var item:AssetItem in _list)
+         {
+            if(!item) continue;
+            d.entries++;
+            if(item.isRemove) d.removed++;
+            if(item.loaderInfo) d.swfs++;
+            if(item.bitmap) d.bitmaps++;
+            d.atlases+=item.atlasCount();
+         }
+      }
+
+      public function getCache(param1:String)""",
+            ),
+        ],
+    )
+    edit(
+        "com/game/net/AssetItem",
+        [
+            before("_textureAltasVec.push(_loc1_);", 'BenchTrace.save("atlas",getTimer(),url);'),
+            (
+                "      override public function destory() : void\n      {",
+                """      public function atlasCount():int { return _textureAltasVec.length; }
+
+      override public function destory() : void
+      {
+         BenchTrace.save("release",getTimer(),url);""",
+            ),
+        ],
+    )
+    edit(
+        "com/game/net/AssetManager",
+        [
+            (
+                "      public static function getIns()",
+                """      public function countResources(d:Object):void
+      {
+         d.queued=d.entries=d.removed=d.pending=d.swfs=d.bitmaps=d.atlases=0;
+         for each(var l:AssetLoader in _assetLoaders) l.countResources(d);
+         _assetPreLoader.countResources(d);
+         d.readyQueue=_readyLoadAssets.length;
+         d.battleAssets=_battles.length;
+         d.toDestroy=_needDestroyURLs.length;
+      }
+
+      public static function getIns()""",
+            ),
+        ],
+    )
+    edit(
+        "com/game/engine/animation/Juggler",
+        [
+            (
+                "      public function destroy() : void",
+                """      public function countResources(d:Object):void
+      {
+         d.animated=d.delayed=0;
+         for each(var obj:IAnimatable in _animatables)
+         {
+            if(obj) d.animated++;
+            if(obj is DelayedCall) d.delayed++;
+         }
+      }
+
+      public function destroy() : void""",
+            )
+        ],
+    )
+    edit(
+        "models/managers/ManResourceManager",
+        [
+            (
+                "      public static function getIns()",
+                """      public function countResources(d:Object):void
+      {
+         d.men=d.roles=d.clips=d.classes=0;
+         var obj:Object;
+         for each(obj in _resource) if(obj) d.men++;
+         for each(obj in _resourceRole) if(obj) d.roles++;
+         for each(obj in _resourceMC) if(obj) d.clips++;
+         for each(obj in _resourceClass) if(obj) d.classes++;
+      }
+
+      public static function getIns()""",
+            )
+        ],
+    )
+    edit(
+        "org/puremvc/as3/core/View",
+        [
+            (
+                "      public static function getInstance()",
+                """      public function countResources(d:Object):void
+      {
+         d.mediators=d.subscriptions=0;
+         for each(var group:Array in observerMap) if(group) d.subscriptions+=group.length;
+         for each(var mediator:Object in mediatorMap) if(mediator) d.mediators++;
+      }
+
+      public static function getInstance()""",
+            )
+        ],
+    )
+
+
+if __name__ == "__main__":
+    build(inventory)
