@@ -147,6 +147,21 @@ def cycles(n, cross=False):
     return steps + [[t + 24400, "exit"]]
 
 
+def whiff():
+    return r.BASE + [
+        r.click(11300, "s2"),
+        [11600, "perf", True],
+        r.obs(17100, "left", TOWN),
+        *key(18000, 65, 1300),
+        *key(23000, 74, 300),
+        *key(27500, 85, 350),
+        *key(31500, 85, 350),
+        [38300, "key", "keyUp", 13],
+        r.obs(43300, "back", TOWN),
+        [44000, "exit"],
+    ]
+
+
 def idle():
     return r.BASE + [
         r.obs(11300, "town", TOWN),

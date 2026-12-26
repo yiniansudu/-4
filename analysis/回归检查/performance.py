@@ -205,6 +205,8 @@ def session(game, profile, steps, kind, report):
         "defeat",
         "visual",
         "poses",
+        "whiff",
+        "whiffShots",
         "contact",
         "dense",
         "upgrade",
@@ -227,7 +229,18 @@ def session(game, profile, steps, kind, report):
         log["combat"]["wushuang"] = any(a[3] for a in evidence["status"])
         log["combat"]["peakXp"] = max((a[2] for a in evidence["status"]), default=0)
         log["combat"]["peakLiving"] = max(sum(v[1] > 0 for v in a["enemies"].values()) for a in samples)
-        if kind == "poses":
+        if kind in ("whiff", "whiffShots"):
+            fight = log["combat"]
+            log["entry"] = stats.metrics(frames, times[11300], times[17100])
+            log["controls"] = stats.metrics(frames, times[18000], times[38300])
+            log["return"] = stats.metrics(frames, times[38300], times[43300])
+            assert log["observations"] == dict(left=False, back=True)
+            assert fight["levels"] == [2] and not fight["peakLiving"] and not fight["hits"]
+            assert not (fight["terminal"] or fight["hurt"] or fight["combo"])
+            assert 41 in fight["states"] and len(fight["spent"]) == 2
+            for event, step in zip(fight["spent"], (27500, 31500)):
+                assert event[2:] == [19, 72] and times[step] <= event[0] < times[step] + 1500
+        if kind in ("poses", "whiffShots"):
             log["poses"] = poses = r.load(dest / "poses.json")
             by_frame = {row["frame"]: row for row in samples}
             assert len({x[0] for x in poses}) == len(poses)
@@ -482,6 +495,8 @@ def run_scene(game, mode, report):
             assert reload["observations"]["back"] and report["after"] == report["reload"]
         elif mode in CYCLES:
             session(game, r.profile(), scenes.cycles(CYCLES[mode], mode == "cross"), mode, report)
+        elif mode in ("whiff", "whiffShots"):
+            session(game, r.profile(), scenes.whiff(), mode, report)
         elif mode in ("idle", "pages", "contact", "burst"):
             session(game, r.profile(), getattr(scenes, mode)(), mode, report)
         elif mode in ("gear", "field", "lightbag", "packed"):
@@ -545,7 +560,7 @@ def worker(name, path, mode, build, repeat, gpu):
     with path.with_suffix(".log").open("x", encoding="utf-8", buffering=1) as log:
         sys.stdout = sys.stderr = log
         try:
-            launcher = r.prepare(performance=mode != "smoke", poses=mode == "poses")
+            launcher = r.prepare(performance=mode != "smoke", poses=mode in ("poses", "whiffShots"))
             game, digest = select(launcher, build)
             assert r.sha(r.APP / game) == digest
             report.update(
@@ -559,7 +574,7 @@ def worker(name, path, mode, build, repeat, gpu):
                         *sorted((r.HERE / "harness").rglob("*.as")),
                         r.HERE / "perf/stage.py",
                         r.HERE / "perf/probe.as",
-                        *([r.HERE / "perf/poses.as"] if mode == "poses" else []),
+                        *([r.HERE / "perf/poses.as"] if mode in ("poses", "whiffShots") else []),
                     ]
                 }
                 if mode != "smoke"
@@ -613,6 +628,8 @@ def main():
             "defeat",
             "visual",
             "poses",
+            "whiff",
+            "whiffShots",
         ],
     )
     parser.add_argument("--build", type=lambda p: str(Path(p).resolve(strict=True)))
