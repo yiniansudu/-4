@@ -4,6 +4,7 @@ $ErrorActionPreference = 'Stop'
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $sourceRoot = Join-Path $PSScriptRoot 'src'
 $runtimeRoot = 'D:\Codex\Tools'
+if ($env:ZM4_TOOLS) { $runtimeRoot = (Resolve-Path -LiteralPath $env:ZM4_TOOLS).Path }
 $javaPath = Join-Path $runtimeRoot 'EclipseTemurin-JRE-21.0.13\bin\java.exe'
 $sdkRoot = Join-Path $runtimeRoot 'Apache-Flex-SDK-4.16.1\apache-flex-sdk-4.16.1'
 $compilerJar = Join-Path $sdkRoot 'lib\mxmlc.jar'
