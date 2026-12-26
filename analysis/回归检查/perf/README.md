@@ -1,0 +1,126 @@
+# BATTLE-PERF 独立基准
+
+所有命令都在仓库根目录、同一 PowerShell 7 终端中串行运行。使用 Windows 私有桌面和隔离匿名档。无需操作日常游戏窗口。完整探索回归仍是 `run.py --version explore --jobs 1`，此基准不占其中的编号。结果见[报告](../../../性能优化报告.md)和[逐轮数据](../性能逐轮数据.md)。
+
+## 准备
+
+使用本分支的干净检出，安装或在用户目录准备 Python 3.10 以上、Git、Robocopy、PowerShell 7 和原工程编译依赖。原脚本默认工具目录可用时省略第一行。下例约定工具目录在仓库同级。环境变量只影响本终端的构建和回归，日常启动脚本仍走原路径。
+
+```powershell
+$env:ZM4_TOOLS = (Resolve-Path ..\zm4-perf-tools).Path
+$bench = 'analysis/回归检查/performance.py'
+$tools = 'analysis/回归检查/perf'
+python -B -X utf8 "$tools/check_timelines.py"
+Push-Location analysis/回归检查
+try { python -B -X utf8 -m unittest perf.test_stats perf.test_compare perf.test_frames perf.test_gpu } finally { Pop-Location }
+python -B -X utf8 $bench smoke
+python -B -X utf8 $bench battle --repeat 2
+python -B -X utf8 "$tools/summary.py"
+```
+
+工具根目录下应有以下相对路径，SDK 需完整。与本轮版本、来源和摘要的对照见根目录报告。
+
+- `AIR-Runtime-30.0.0.107/bin/adl.exe` 及同级于 bin 的 runtime。
+- `EclipseTemurin-JRE-21.0.13/bin/java.exe`。
+- `Apache-Flex-SDK-4.16.1/apache-flex-sdk-4.16.1/lib/mxmlc.jar`。
+- `FFDec/flashlib/airglobal.swc`，需与 AIR 30 编译接口一致。
+
+## 重建同工具链两版
+
+用 `git archive` 取补齐缺失源文件后的 A0 版本。其后性能驱动与生产代码独立。下例不切换当前检出，输出仅进入忽略目录。新产物的时间戳、编译顺序或元数据可能导致哈希不同。保存本次编译的日志、链接定义、完整哈希与路径。不要按修改时间自动挑一个 SWF。
+
+```powershell
+$work = "analysis/AS3Project/builds/baseline-$([guid]::NewGuid().ToString('N'))"
+New-Item -ItemType Directory -Path $work | Out-Null
+git archive --format=zip --output="$work/source.zip" f86acad9:analysis/AS3Project
+if ($LASTEXITCODE) { throw '基线归档失败' }
+Expand-Archive -LiteralPath "$work/source.zip" -DestinationPath "$work/A0"
+pwsh -NoProfile -File "$work/A0/Build-Swf.ps1"
+if ($LASTEXITCODE) { throw '基线构建失败' }
+$a = @(Get-ChildItem "$work/A0/builds/*/game-*.swf")
+if ($a.Count -ne 1) { throw '需要唯一的新构建' }
+$baseline = $a[0].FullName
+Get-FileHash -LiteralPath $baseline
+pwsh -NoProfile -File analysis/AS3Project/Build-Swf.ps1
+if ($LASTEXITCODE) { throw '候选构建失败' }
+```
+
+直接测本分支已验收的探索版时，B 侧省略 `--build`。核对新编译字节时，给 B 侧每一条命令补上 `--build` 和刚才编译成功所列文件的完整路径。`--build` 只接受 `analysis/AS3Project/builds/` 下名称与哈希相符的游戏。每一条都等前一条完成并检查退出码和保护结果。
+
+```powershell
+python -B -X utf8 $bench smoke --build $baseline
+python -B -X utf8 $bench smoke
+python -B -X utf8 $bench battle --build $baseline
+python -B -X utf8 $bench battle --repeat 2
+python -B -X utf8 $bench battle --build $baseline --repeat 2
+python -B -X utf8 $bench battle
+```
+
+每条命令打印报告路径。复制最后四条计时报告文件名中 `ZaomengRegression-` 后的唯一十六进制前缀，按原顺序输入。`summary.py` 加 `--detail` 查看事件和阶段，默认取最近一轮，故排查历史结果时务必指定编号。
+
+```powershell
+$prefixes = (Read-Host '四个报告前缀，空格分隔') -split '\s+'
+$sha = (Get-FileHash -LiteralPath $baseline).Hash.ToLowerInvariant()
+python -B -X utf8 "$tools/compare.py" --baseline $sha @prefixes
+python -B -X utf8 "$tools/summary.py" --detail $prefixes[0]
+```
+
+比较器按报告顺序展开每个 `--repeat`，将相邻两轮配成一对，固定差为 B−A。要求保护无变化、版本恰好两种、同模式、同夹具、系统/Python/DPI 与步骤一致、每对 A/B 各一、会话不重复。检查主流程和原始帧摘要。比较分支记录的驱动源文件摘要，早期报告无此字段时仍需按版本核对驱动。编译后的测试壳哈希会随构建变化。报告保留所有轮次，工作量不匹配时不能推断战斗阶段的效果。仅支持 `battle` 和 `dense` 的无探针计时。重载、装备、截图和长测须分开解读。
+
+## 操作和无效样本
+
+`performance.py` 接受下列模式。`--repeat N` 为 1–10，`smoke`、`long` 和 `endurance` 限一次。启动后只在专用桌面内部派发游戏事件，无系统键鼠。长场景单批总时间应小于控制器的 30 分钟上限。不要从日常桌面调用 `native()` 或 `--worker`。若隔离或采集失败，保留 JSON 和日志排查。
+
+|模式|实际动作与核对|
+|---|---|
+|smoke|在独立应用 ID 的包副本上调用启动脚本冒烟，指定游戏名，检查 Preload、225 项配置、错误、拦截、拒绝、无写入|
+|whiff、whiffShots|向左至边界，空场普攻和两次 U，要求无活敌、无受击、实际扣蓝。后者按动作帧单独截图，不计时|
+|idle、contact|城镇和关内静置、移动、跳跃。另一轮接敌后不出招，核对受击与掉血|
+|battle、dense|朱雀街和未央宫。行走、跳跃、普攻、两次 U、开关背包、回图。用实际关卡、角色移动、敌人、掉血或死亡、连击、技能挂接状态与耗蓝核对|
+|bare、visual|相同操作，前者关掉角色观察以估计开销，后者保留六处截图与显示树。两者都不纳入交付对照|
+|burst|未央宫按在场敌人决定移动、普攻和技能，自然蓄力后发空格。需达到阈值、归零、实际无双开启和持续期结束|
+|finish、defeat|朱雀街自然通关、万佛朝阁自然阵亡。都要读结束面板和 result、回图，再开一个进程验证库存、灵魂、等级、经验与通关次数。含截图|
+|upgrade|把匿名起点设为 6 级 699 经验，核对战斗升级、保存和重启|
+|bag、pages、items|两件时装和重载，装备页 1→8→1，或原有五条单件/批量物品及重载检查|
+|gear、field|城镇或关内空场，穿第一套、换第二套、卸下两件、再穿第一套，重开面板并重载。核对战力、属性、背包实体、装备、BUFF、灵魂|
+|lightbag、packed|4 或 196 件装备，翻页、穿一套、关闭、重开和重载。装备实体编号唯一|
+|reentry、cross、long、endurance|同进程进关、使用 U、回图、开关背包和静置。分别为 2 圈、关卡 2→3→2、10 圈或 20 圈。检查每圈消耗和实际地图|
+
+`run.profile` 每次从仓库的 `fixtures/角色样例.json` 创建全新测试档，只有重载检查复用同一档。具体变换与时间表在 `scenes.py`、`performance.py` 和 `run.items`。不控制随机数。`pursue` 的实际选择记录在 `inputs.json`。未达到要求的施法、受击、胜负和升级不作成功事件，单个事件缺失即使其余阶段通过也须另标。读档失败、内容异常、保护变化或错误退出不能当作通过。控制器打印总退出码，原始结果以本次报告为准。
+
+poses 使用 battle 的相同输入，在独立的测试壳中按角色实际动画帧截取普攻、技能、连击和收招。每次只记录某标签的第一张，按 poses.json 的标签、时间戳、应用帧、动作、动作帧、角色 x/y、蓝量和连击对齐 PNG。截图单列，不能比较时间或峰值内存。visual 仍按原来的计划时间截图。
+
+## 证据口径
+
+- `sandbox/reports/ZaomengRegression-*.json` 含模式、应用版本、夹具、运行环境、工作进程结果、每轮实际步骤和保护检查。相同编号的 `.log` 记录工作进程输出。按 `runs[].session` 到 `sandbox/造梦西游4/sessions/run-*/` 读取原始文件。不要提交这些文件。
+- `frames.json` 为毫秒时间戳和与前次 ENTER_FRAME 的间隔。`marks.json` 按派发时刻记录帧号、计划步骤和累计写入。按间隔右端点归入 `(起点, 终点]`，保存整段慢帧和跨界记录，分段有重合时不能相加。均值 FPS 为 `1000×N/Σdt`，分位数按升序第 `ceil(pN)` 项。零毫秒保留。≥100 已包含在 ≥50 中，频率按每分钟折算。
+- `actors.csv` 是变长整数流，用 `stats.actors` 读取。首列时间和帧号，随后为关卡、状态、坐标、生命、蓝量、连击、写入、AIR 内存、敌方槽数及每个槽的观察编号、角色 ID、生命、坐标。相邻连续帧且同一对象才比较扣血。`combat.json` 另记死亡、可控标志、经验和无双变化。`canManipulate` 只代表游戏内标志。菜单、物理键鼠和显示延迟不由此推算。
+- `usage.json` 由所启动进程的句柄和创建时间采集。约 200 ms 一行，依次为进程年龄毫秒、内核加用户 CPU 秒、工作集、私有提交、进程峰值工作集、句柄数和全机空闲/内核/用户时间。内存为字节。用步骤时钟对齐，保留误差。静置低点取回图关包后的 3.5 秒。缺少静置样本、超出缓冲或帧号不符时作废。
+- `saves.json` 记录隔离壳写档的六个时刻及文件长度。相邻差依次覆盖校验、创建写入、读回、旧档校验备份、替换。序列化和离线服务内部耗时不能由此拆出。测试包装器按原次序写盘。没有修改日常保存。
+
+## 诊断副本
+
+在根目录分别运行 `python -B -X utf8 analysis/回归检查/perf/脚本名.py`。`diagnose` 用于进关与逐对比较，`resource_trace` 用于反复重进与存量，`combat_trace` 用于逐阵营、技能、AI、BUFF 和背包观察，`check_frames` 对有提示的动画再绘一次原画，按相邻原图的全图比较核验输出共享关系，并复核被提前否决的位图。它们仅向新建的 `builds/trace-*` 源码副本插桩。按程序输出的路径显式给 `--build`，先冒烟再跑对应场景。`trace.json` 每组五项为标签、起止毫秒、明细、附加计数。`summary.py --detail` 可核对阶段。`check_timelines.py` 只读审计六个素材、版本、时间轴及静帧表。修改素材必须重新审查脚本、嵌套时间轴、原画和回退条件。
+
+### 怎样确认检查确实执行了
+
+以下命令里的报告号必须替换为本次运行结果。先分别编译并指定对应的诊断 SWF 运行 smoke、battle 和 dense。两个检查器会拒绝诊断缓冲溢出、会话退出异常、像素差异、相邻引用不符或标记覆盖不足。使用同一份匿名夹具及仓库原始素材。
+
+~~~powershell
+python -B -X utf8 "$tools/check_frames.py"
+# 给 performance.py 指定上一步的实际诊断文件，完成 smoke、battle、dense。
+$prefixes = (Read-Host '依次输入 battle、dense 两份报告的前缀') -split '\s+'
+python -B -X utf8 "$tools/check_frames.py" --quick --check @prefixes
+
+python -B -X utf8 "$tools/check_frames.py" --fallback
+# 再用新生成的回退测试文件运行 smoke、battle、dense。
+$prefixes = (Read-Host '输入回退版 battle、dense 两个报告的前缀') -split '\s+'
+python -B -X utf8 "$tools/check_frames.py" --fallback --quick --check @prefixes
+~~~
+
+正常版要求朱雀街 36 段、1458 帧、853 个静帧标记，未央宫 17 段、712 帧、328 个标记。--quick 还要求确实发生提前否决并执行了完整比较。回退构建只在测试副本让预期的键不相等，预期分别核实 6 和 3 个已知素材，无静帧提示。使用 --fallback 检查回退构建的报告。脚本严格匹配改写位置，代码结构变化时应重新审查插桩点。
+
+### 资源与 GPU 分开观察
+
+- resource_trace.py --owners 在诊断副本记录构造数、弱引用可见数及 Juggler、BUFF、加载器等存量。运行该版本的 endurance 后检查 trace.json 中每个 inventory。弱键可见包含未被自然回收的对象。报告会给出有无持续增加的线索，不能只靠弱键或工作集认定泄漏。
+- performance.py battle --gpu 或 dense --gpu 单独观察 Windows GPU Engine 计数器，需要系统提供可读的 PDH 引擎实例。按本轮 ADL 进程句柄和创建时间定位，每秒采一次，按 PID 过滤，按适配器、引擎分别列值。不启动 ETW。gpu.json 各行为上次及本次采集的进程年龄毫秒、本次采集跨度毫秒、引擎百分比字典。仅统计完整落入窗口的相邻区间。计数缺失、覆盖不足或状态错误则缺测。成功时记录引擎数量，active 只列有非零样本的引擎及各自中位和峰值。该数据不代表显示器呈现。compare.py 拒收这种观察轮。

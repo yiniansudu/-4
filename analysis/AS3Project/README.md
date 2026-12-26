@@ -4,7 +4,11 @@
 
 当前源码来自已验证离线候选 `20261219-155009-offline-6ff785`。此候选的原始 SWF 保留在 Git 历史和本机构建归档中，离线补丁摘要见本目录 `offline.diff`。`all.xml`、`local-services.swc` 和 `lib/nape-release-2.0.16.swc` 是当前完整编译所需输入。
 
-## 当前发布版本
+## 当前性能分支
+
+本分支的探索版为 `game-d716666765499bef.swf`，SHA-256 为 `d716666765499befa21141173a13c2c4b20f3db3d9549c0deab00a073d9f22fa`。六个缺失的 `dragonBones/cache` 类取自交接探索版。单独编译和运行回归可以按进程设置 `ZM4_TOOLS`，具体布局见[性能复跑说明](../回归检查/perf/README.md)。交接探索版可从 `8ab0db11` 取回，本机原件归档在 `builds/origin-S/`。正式版、默认脚本及其配置保持不变。
+
+## 交接版本
 
 2026-12-25 第四轮探索版使用 `game-3b87952a07e850e2.swf`，SHA-256 为 `3b87952a07e850e2ee2fa96d70ac0c03791281dea71271253711ee2c257b3c90`。第三轮转正的 `game-a8094f3a99e03941.swf` 继续供正式版使用，SHA-256 为 `a8094f3a99e03941ba9c2dc5e400d6a63f82d44de7d1ab01b1c1dbc4f5dbd22f`。仅更新 `ExplorerGameFile` 并重编本机启动器。Windows PowerShell 5.1 通过 `Start-Game.cmd` 加载脚本，脚本须保留 UTF-8 BOM 以正确读取中文路径。
 
