@@ -32,6 +32,17 @@ def gear_seed(seed):
     bag["items"] = items
 
 
+def capacity_seed(seed, extra):
+    gear_seed(seed)
+    bag = seed[0]["data"]["equipsBag"]
+    bag["itemCount"] = 500
+    # Only the two first-set items are worn. Keep their item IDs unambiguous.
+    for i in range(extra):
+        bag["items"].append(dict(bag["items"][2 + i % 2], entityId="extra-" + str(i)))
+    for order, item in enumerate(bag["items"]):
+        item["bagOrder"] = order
+
+
 def gear(field=False):
     steps = list(r.BASE)
     if field:
@@ -150,7 +161,7 @@ def idle():
     ]
 
 
-def pages():
+def turns():
     return r.BASE + [
         r.click(11400, "btn_bb"),
         [13200, "bagpage", "first"],
@@ -158,9 +169,31 @@ def pages():
         [17000, "bagpage", "last"],
         *[r.nth(18000 + i * 400, r.BAG, "btn_prev") for i in range(7)],
         [21100, "bagpage", "back"],
+    ]
+
+
+def pages():
+    return turns() + [
         r.nth(21800, r.BAG, "btn_close"),
         r.obs(23100, "closed", r.BAG),
         [24000, "exit"],
+    ]
+
+
+def capacity():
+    return turns() + [
+        [21700, "gear-state", "start"],
+        [22500, "r3-wear", "0", GEAR[0]],
+        [24000, "gear-state", "0"],
+        [24500, "r3-wear", "1", GEAR[1]],
+        [26000, "gear-state", "1"],
+        r.nth(26800, r.BAG, "btn_close"),
+        r.obs(28300, "closed", r.BAG),
+        r.click(29000, "btn_bb"),
+        [30900, "gear-state", "again"],
+        r.nth(31600, r.BAG, "btn_close"),
+        r.obs(33200, "closedAgain", r.BAG),
+        [33900, "exit"],
     ]
 
 

@@ -183,7 +183,7 @@ def session(game, profile, steps, kind, report):
         assert {2, 6}.issubset({x["state"] for x in samples})
         log["townIdle"] = stats.metrics(frames, times[11300], times[27300])
         log["levelIdle"] = stats.metrics(frames, times[33000], times[49000])
-    if kind == "pages":
+    if kind in ("pages", "lightbag", "packed"):
         log["pages"] = dict(re.findall(r"\bbagpage (\w+) (\d+)", r.log(dest)))
         assert log["pages"] == dict(first="1", last="8", back="1") and not log["observations"]["closed"]
         log["turn"] = stats.metrics(frames, times[14000], times[21100])
@@ -255,7 +255,15 @@ def session(game, profile, steps, kind, report):
 
 
 def gear_test(game, mode, report):
-    name = r.profile(scenes.gear_seed)
+    capacity = mode in ("lightbag", "packed")
+    extra = 192 if mode == "packed" else 0
+    seed = scenes.gear_seed
+    if capacity:
+
+        def seed(fixture):
+            scenes.capacity_seed(fixture, extra)
+
+    name = r.profile(seed)
     root = r.APP / "test-data" / (name + ".json")
 
     def inventory():
@@ -273,7 +281,7 @@ def gear_test(game, mode, report):
 
     start = inventory()
     field = mode == "field"
-    log = session(game, name, scenes.gear(field), mode, report)
+    log = session(game, name, scenes.capacity() if capacity else scenes.gear(field), mode, report)
     folder = r.APP / "sessions" / log["session"]
     if field:
         assert log["observations"]["town"] and not log["observations"]["left"]
@@ -289,10 +297,16 @@ def gear_test(game, mode, report):
         report,
     )
     rows = r.load(folder / "gear.json") + r.load(r.APP / "sessions" / check["session"] / "gear.json")
-    assert [x["label"] for x in rows] == ["start", *map(str, range(8)), "again", "reload"]
+    assert [x["label"] for x in rows] == [
+        "start",
+        *map(str, range(2 if capacity else 8)),
+        "again",
+        "reload",
+    ]
     report["gear"] = rows
     gear = [[k, "gear-" + str(k)] for k in scenes.GEAR]
     a, b, c, d = gear
+    gear.extend([scenes.GEAR[2 + i % 2], "extra-" + str(i)] for i in range(extra))
     expected = [
         [None, None],
         [a, None],
@@ -307,6 +321,9 @@ def gear_test(game, mode, report):
         [a, b],
     ]
 
+    if capacity:
+        expected = expected[:3] + expected[-2:]
+
     def powers(directory):
         return [
             json.loads(line[line.index("{") :])
@@ -315,7 +332,7 @@ def gear_test(game, mode, report):
         ]
 
     responses = powers(folder) + powers(r.APP / "sessions" / check["session"])
-    assert len(responses) == len(rows), "战力响应数量不符"
+    assert len(responses) == len(rows) == len(expected), "战力响应数量不符"
     for seen, pair, response in zip(rows, expected, responses):
         assert seen["powerIndex"] in (1, 2) and response["code"] == 200
         key = "normalAtkpoint" if seen["powerIndex"] == 1 else "atkpoint"
@@ -327,14 +344,18 @@ def gear_test(game, mode, report):
             == sorted(x for x in gear if x not in pair)
         ), seen
         assert sorted(seen["buffs"]) == start["buffs"] and seen["spirit"] == start["spirit"]
-    assert end == inventory() == dict(start, equipped=[a[1], b[1]], items=sorted([c[1], d[1]]))
-    assert rows[0]["stats"] == rows[6]["stats"]
+    assert (
+        end == inventory() == dict(start, equipped=[a[1], b[1]], items=sorted(x[1] for x in gear[2:]))
+    )
+    if not capacity:
+        assert rows[0]["stats"] == rows[6]["stats"]
+        assert rows[4]["stats"][:5] == [4907, 753, 556, 114, 0]
+        assert rows[2]["stats"][-1] < rows[4]["stats"][-1]
     assert rows[0]["stats"][:5] == [4809, 753, 541, 110, 0]
     assert rows[2]["stats"][:5] == [4858, 753, 549, 112, 0]
-    assert rows[4]["stats"][:5] == [4907, 753, 556, 114, 0]
-    assert rows[0]["stats"][-1] < rows[2]["stats"][-1] < rows[4]["stats"][-1]
-    assert all(rows[i]["stats"] == rows[2]["stats"] for i in [8, 9, 10])
-    assert all(rows[i]["equipmentBuffs"] == rows[2]["equipmentBuffs"] for i in [8, 9, 10])
+    assert rows[0]["stats"][-1] < rows[2]["stats"][-1]
+    assert all(x["stats"] == rows[2]["stats"] for x in rows[-3:])
+    assert all(x["equipmentBuffs"] == rows[2]["equipmentBuffs"] for x in rows[-3:])
 
 
 def run_scene(game, mode, report):
@@ -418,7 +439,7 @@ def run_scene(game, mode, report):
             session(game, r.profile(), scenes.cycles(CYCLES[mode], mode == "cross"), mode, report)
         elif mode in ("idle", "pages", "contact", "burst"):
             session(game, r.profile(), getattr(scenes, mode)(), mode, report)
-        elif mode in ("gear", "field"):
+        elif mode in ("gear", "field", "lightbag", "packed"):
             gear_test(game, mode, report)
         elif mode == "bag":
             profile = r.profile(scenes.equip_seed)
@@ -487,6 +508,16 @@ def worker(name, path, mode, build, repeat):
                 sha256=digest,
                 fixture=r.sha(r.FIXTURE),
                 harness=r.sha(r.APP / "test-data/Regression.swf"),
+                probeSource={
+                    f.relative_to(r.HERE).as_posix(): r.sha(f)
+                    for f in [
+                        *sorted((r.HERE / "harness").rglob("*.as")),
+                        r.HERE / "perf/stage.py",
+                        r.HERE / "perf/probe.as",
+                    ]
+                }
+                if mode != "smoke"
+                else None,
                 system=platform.platform(),
                 python=sys.version,
                 dpi=ctypes.windll.user32.GetDpiForSystem(),
@@ -522,6 +553,8 @@ def main():
             "bag",
             "gear",
             "field",
+            "lightbag",
+            "packed",
             *CYCLES,
             "idle",
             "pages",
@@ -567,14 +600,23 @@ def main():
         ]
         if args.build:
             cmd.extend(["--build", args.build])
+        code = 1
         try:
             code = desktop.run_on_private_desktop(name, cmd, r.HERE)
         finally:
             report = r.load(path) if path.exists() else {"ok": False}
             changed = r.check_protection(report, protected)
+            report["workerExit"] = code
+            report["exit"] = int(bool(code or changed or not report.get("ok")))
             r.dump(path, report)
-            print({k: v for k, v in report.items() if k != "runs"})
-        return int(bool(code or changed or not report["ok"]))
+            print(
+                {
+                    k: report[k]
+                    for k in ("mode", "game", "sha256", "workerExit", "exit", "保护检查")
+                    if k in report
+                }
+            )
+        return report["exit"]
 
 
 if __name__ == "__main__":

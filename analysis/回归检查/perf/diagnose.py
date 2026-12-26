@@ -35,7 +35,7 @@ def splice(text, old, new):
     return text.replace(old, new)
 
 
-def instrument(src):
+def instrument(src, extra_probe=None):
     (src / "devlocal/BenchTrace.as").write_bytes(TRACE.encode())
 
     def write(path, body):
@@ -129,6 +129,9 @@ def instrument(src):
         'devlocal.BenchTrace.save("collision",',
         'devlocal.BenchTrace.save("checks",perfStart,devlocal.BenchTrace.tests,devlocal.BenchTrace.hits); devlocal.BenchTrace.save("collision",',
     )
+    if extra_probe is not None:
+        extra_probe(src, wrap, change)
+        return
     bitmap = "com/game/engine/utils/BitmapUtils"
     change(
         bitmap,
