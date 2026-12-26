@@ -133,3 +133,7 @@ python -B -X utf8 "$tools/check_frames.py" --fallback --quick --check @prefixes
 - `windows` 以操作段内的单目标受损帧、多目标受损帧、角色掉血帧为中心，各取前后 500 ms。按右端点计入整帧，同类重叠窗口取并集，三类之间可以重叠。events 是该类帧数，ms 和 n 是选中间隔的时长之和与条数，quantiles 为 p50/p95/p99/最大，counts 和 perMinute 为 ≥50 和 ≥100 数量、频率。无此类事件返回 null。
 - `U` 只看固定两次按键。从实际派发到动作 72 同时掉蓝，缺少记录为 null。around 从生效点前后各取 1.5 秒，targets 为生效后 1.5 秒内受损的不同对象数。时间相邻不证明某个技能造成这些伤害。追击时由脚本动态派发，另查 inputs.json。
 - `slow` 取操作段三个最慢间隔，按间隔开始前最后一步、帧末动作、活敌数、受损目标、连击和写档重叠毫秒定位。主动特效和回调细节需要分开跑诊断构建，不能从动作号猜测。
+
+### 升级与装备属性诊断
+
+`level_trace.py` 在独立副本记录死亡和掉落、加经验、等级变化、角色与装备属性刷新、状态快照、场景 BUFF、HUD 和五种通知。单独构建后，依次测该文件的 smoke、battle、upgrade 和需要的 gear 或 field，使用 `summary.py --detail` 核对。trace.json 内 updateExp 末两项为角色 ID 和等级差，levelNotice 为通知名和当次观察者副本长度。入口时间包含下级调用，不可相加。核实同一帧的 rewards 和写入记录，区分生命变化、经验、实际升级和重载。不要把诊断版当作性能计时轮。

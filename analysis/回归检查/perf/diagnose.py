@@ -35,7 +35,7 @@ def splice(text, old, new):
     return text.replace(old, new)
 
 
-def instrument(src, extra_probe=None):
+def instrument(src, extra_probe=None, *, only_extra=False):
     (src / "devlocal/BenchTrace.as").write_bytes(TRACE.encode())
 
     def write(path, body):
@@ -73,6 +73,9 @@ def instrument(src, extra_probe=None):
         path = src / (file + ".as")
         write(path, splice(path.read_text(encoding="utf-8"), old, new))
 
+    if only_extra:
+        extra_probe(src, wrap, change)
+        return
     wrap("controllers/GoInBattleCmd", "onLoadC")
     wrap("controllers/GoInBattleCmd", "onLoadC1")
     wrap("models/managers/DragonResourceManager", "buildRes", "param1")
