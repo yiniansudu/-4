@@ -335,6 +335,17 @@ package com.game.engine.utils
             _loc2_ = param1[_loc6_ + 1];
             if(_loc2_)
             {
+               // 仅提前排除确定不同的相邻帧。复用仍需原始逐像素比较返回 0。
+               var midX:int = _loc4_.width >> 1;
+               var midY:int = _loc4_.height >> 1;
+               if(_loc4_.width != _loc2_.width || _loc4_.height != _loc2_.height ||
+                  _loc4_.getPixel32(midX,midY) != _loc2_.getPixel32(midX,midY) ||
+                  _loc4_.getPixel32(midX >> 1,midY) != _loc2_.getPixel32(midX >> 1,midY) ||
+                  _loc4_.getPixel32(midX,midY >> 1) != _loc2_.getPixel32(midX,midY >> 1))
+               {
+                  _loc6_++;
+                  continue;
+               }
                _loc5_ = _loc4_.compare(_loc2_);
                _loc3_ = typeof _loc5_;
                if(_loc3_ == "number" && _loc5_ == 0)
