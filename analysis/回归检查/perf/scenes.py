@@ -167,6 +167,30 @@ def pages():
 OVER = "modules.gameover::GameOverModule"
 
 
+def defeat_seed(seed):
+    history = seed[0]["data"]["copyHistory"]
+    ids = {entry["id"] for entry in history}
+    for level in [*range(3, 10), 1001, *range(10, 15)]:
+        if level not in ids:
+            history.append(dict(id=level, num=1, level=1))
+
+
+def defeat():
+    return r.BASE + [
+        r.click(11300, "s15"),
+        [11600, "perf", True],
+        r.obs(17400, "left", TOWN),
+        *key(18000, 68, 3700),
+        [27000, "shot"],
+        [67000, "shot"],
+        r.obs(107000, "defeat", OVER),
+        [107600, "shot"],
+        r.nth(109000, OVER, "btn_fhdt"),
+        r.obs(114000, "back", TOWN),
+        [115000, "exit"],
+    ]
+
+
 def finish():
     steps = r.BASE + [r.click(11300, "s2"), [11600, "perf", True], r.obs(16800, "left", TOWN)]
     steps.extend([[t, "pursue", False] for t in range(17500, 158000, 225)])

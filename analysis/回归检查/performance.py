@@ -187,7 +187,7 @@ def session(game, profile, steps, kind, report):
         log["pages"] = dict(re.findall(r"\bbagpage (\w+) (\d+)", r.log(dest)))
         assert log["pages"] == dict(first="1", last="8", back="1") and not log["observations"]["closed"]
         log["turn"] = stats.metrics(frames, times[14000], times[21100])
-    if kind in ("battle", "finish", "visual", "contact", "dense", "upgrade", "burst"):
+    if kind in ("battle", "finish", "defeat", "visual", "contact", "dense", "upgrade", "burst"):
         samples = list(stats.actors(dest / "actors.csv"))
         log["combat"] = stats.combat(samples)
         evidence = r.load(dest / "combat.json")
@@ -235,6 +235,13 @@ def session(game, profile, steps, kind, report):
             log["entry"] = stats.metrics(frames, times[11300], times[16800])
             log["controls"] = stats.metrics(frames, times[17500], times[204100])
             log["return"] = stats.metrics(frames, times[205000], times[210000])
+        if kind == "defeat":
+            death = [x for x in samples if x["state"] >= 0 and x["hp"] == 0]
+            log["death"] = [[x["t"], x["frame"], x["state"]] for x in death[:1]]
+            assert log["observations"] == dict(left=False, defeat=True, back=True)
+            assert "MissonComplete create game over: result=0" in r.log(dest)
+            assert death and log["combat"]["levels"] == [15] and log["combat"]["hurt"]
+            assert not log["combat"]["spent"] and log["combat"]["peakLiving"] > 0
         if kind == "finish":
             assert log["observations"] == dict(left=False, victory=True, back=True)
             assert "MissonComplete create game over: result=1" in r.log(dest)
@@ -363,8 +370,9 @@ def run_scene(game, mode, report):
             report["items"] = checks.rows
             assert set(checks.rows) == set(r.ITEM_CASES)
             assert all(x["状态"] == "通过" for x in checks.rows.values()), checks.rows
-        elif mode == "finish":
-            name = r.profile()
+        elif mode in ("finish", "defeat"):
+            victory = mode == "finish"
+            name = r.profile(None if victory else scenes.defeat_seed)
             path = r.APP / "test-data" / (name + ".json")
 
             def persisted():
@@ -373,7 +381,9 @@ def run_scene(game, mode, report):
                     level=data["p1"]["level"],
                     exp=data["p1"]["experience"],
                     spirit=data["spirit"],
-                    clears=sum(x["num"] for x in data["copyHistory"] if x["id"] == 2),
+                    clears=sum(
+                        x["num"] for x in data["copyHistory"] if x["id"] == (2 if victory else 15)
+                    ),
                     inventory=sorted(
                         [bag, x["id"], x.get("count", 1)]
                         for bag in ("equipsBag", "itemsBag")
@@ -383,7 +393,7 @@ def run_scene(game, mode, report):
                 )
 
             report["before"] = persisted()
-            session(game, name, scenes.finish(), mode, report)
+            session(game, name, getattr(scenes, mode)(), mode, report)
             report["after"] = persisted()
             reload = session(
                 game,
@@ -394,7 +404,9 @@ def run_scene(game, mode, report):
                 report,
             )
             report["reload"] = persisted()
-            assert report["after"]["clears"] == report["before"]["clears"] + 1
+            assert report["after"]["clears"] == report["before"]["clears"] + int(victory)
+            if not victory:
+                assert report["after"] == report["before"]
             state = r.get_state(r.APP / "sessions" / reload["session"], "reload")
             assert (state["level"], state["diskExp"], state["diskSpirit"]) == (
                 report["after"]["level"],
@@ -519,6 +531,7 @@ def main():
             "upgrade",
             "items",
             "finish",
+            "defeat",
             "visual",
         ],
     )
