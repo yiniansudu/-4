@@ -14,6 +14,8 @@ package com.game.engine.utils
    public class BitmapUtils
    {
       
+      private static const HELD_FRAME:Object = {};
+
       public static const EMPTY:BitmapData = new BitmapData(1,1,true,0);
       
       public function BitmapUtils()
@@ -253,11 +255,10 @@ package com.game.engine.utils
                {
                   _loc22_.height = 1;
                }
-               // 时间轴和矩形照常推进。克隆保留独立所有权，后面的原生比较仍决定去重和释放。
+               // 时间轴和矩形照常推进，仅在必经去重的路径上标记静帧。
                if(repeats && _loc19_ > 0 && repeats.charAt(_loc19_) == "1" && _loc22_.equals(_loc25_[_loc19_ - 1]))
                {
-                  _loc14_ = _loc14_.clone();
-                  _loc23_.push(_loc14_);
+                  _loc23_.push(HELD_FRAME);
                   continue;
                }
                try
@@ -324,6 +325,13 @@ package com.game.engine.utils
          while(_loc6_ < param1.length)
          {
             _loc4_ = param1[_loc6_];
+            // 前槽可能已与更早的帧合并。此时才取最终引用，避免复用已释放的临时位图。
+            if(param1[_loc6_ + 1] === HELD_FRAME)
+            {
+               param1[_loc6_ + 1] = _loc4_;
+               _loc6_++;
+               continue;
+            }
             _loc2_ = param1[_loc6_ + 1];
             if(_loc2_)
             {
