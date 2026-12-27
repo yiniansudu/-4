@@ -1,5 +1,6 @@
 import unittest
 
+from perf.monitor import check_tree, family
 from perf.stats import align, combat, metrics, validate
 from perf.summary import frame_load, key_copies
 
@@ -90,6 +91,32 @@ class CopyProbeTests(unittest.TestCase):
             bad[n] = value
             with self.assertRaises(ValueError):
                 key_copies([(20, 0, bad, 1)])
+
+
+class TreeTest(unittest.TestCase):
+    def test_family_and_snapshot_limits(self):
+        rows = {
+            20: (8, 32, "adl.exe"),
+            100: (20, 7, "conhost.exe"),
+            8: (0, 1, "other.exe"),
+            110: (100, 5, "helper.exe"),
+            4: (8, 1, "irrelevant.exe"),
+            50: (1, 2, "adl.exe"),
+        }
+        self.assertEqual(family(rows, 20), (32, [[100, 20, 7, "conhost.exe"], [110, 100, 5, "other"]]))
+        with self.assertRaises(ValueError):
+            family(rows, 8)
+        with self.assertRaises(ValueError):
+            family(rows, 70)
+
+    def test_tree_pid_reuse(self):
+        usage = dict(pid=200, created=10)
+        rows = [[t, 32, [], 3] for t in (1, 1010, 2020)]
+        tree = dict(usage, rows=rows)
+        self.assertEqual(check_tree(tree, usage)["samples"], 3)
+        for change in ({"pid": 201}, {"created": 9}, {"rows": rows[1:]}, {"rows": rows[::-1]}):
+            with self.assertRaises(ValueError):
+                check_tree(dict(tree, **change), usage)
 
 
 class FrameTest(unittest.TestCase):

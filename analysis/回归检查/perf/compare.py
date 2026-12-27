@@ -398,6 +398,7 @@ def load(prefixes, root=ROOT):
             and p["保护检查"]["对比路径数"] > 0,
             "报告无效或保护变化",
         )
+        require(not p.get("treeProbe"), "进程树观察轮不纳入计时对比")
         require(not p.get("gpuProbe"), "GPU 观察轮不纳入计时对比")
         digest = p["sha256"]
         require(

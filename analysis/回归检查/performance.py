@@ -80,6 +80,8 @@ def session(game, profile, steps, kind, report):
                 errors.append(traceback.format_exc())
 
         samplers = [monitor.monitor]
+        if report["treeProbe"]:
+            samplers.append(monitor.observe_tree)
         if report["gpuProbe"]:
             from perf import gpu
 
@@ -98,6 +100,8 @@ def session(game, profile, steps, kind, report):
     assert log["exit"] == 0 and log["result"]["configs"] == 225
     sampled = r.load(dest / "usage.json")
     assert sampled["pid"] == log["pid"]
+    if report["treeProbe"]:
+        log["tree"] = monitor.check_tree(r.load(dest / "tree.json"), sampled)
     usage = sampled["rows"]
     assert len(usage) >= 2
     idle, kernel, user = [b - a for a, b in zip(usage[0][6:], usage[-1][6:])]
@@ -753,12 +757,12 @@ def select(launcher, build):
     return source.name, digest
 
 
-def worker(name, path, mode, build, repeat, gpu):
+def worker(name, path, mode, build, repeat, gpu, tree):
     if not name.startswith(desktop.PREFIX) or desktop.thread_desktop() != name:
         raise RuntimeError("私有桌面校验失败")
     if path.parent != r.SANDBOX / "reports" or path.name != name + ".json":
         raise RuntimeError("报告路径错误")
-    report = dict(mode=mode, desktop=name, ok=False, gpuProbe=gpu)
+    report = dict(mode=mode, desktop=name, ok=False, gpuProbe=gpu, treeProbe=tree)
     with path.with_suffix(".log").open("x", encoding="utf-8", buffering=1) as log:
         sys.stdout = sys.stderr = log
         try:
@@ -853,8 +857,11 @@ def main():
     parser.add_argument(
         "--gpu", action="store_true", help="单独观察本次 ADL 的 GPU 引擎计数，不参加配对"
     )
+    parser.add_argument("--tree", action="store_true", help="单独采样 ADL 线程和进程树，不参加配对")
     parser.add_argument("--worker", nargs=2)
     args = parser.parse_args()
+    if args.tree and (args.gpu or args.mode == "smoke"):
+        parser.error("--tree 单独使用，且不适用于冒烟")
     if args.gpu and args.mode not in ("battle", "dense"):
         parser.error("--gpu 仅适用于 battle 和 dense")
     if args.mode in ("smoke", "long", "endurance") and args.repeat != 1:
@@ -863,7 +870,13 @@ def main():
         raise RuntimeError("需要启用断言")
     if args.worker:
         return worker(
-            args.worker[0], Path(args.worker[1]), args.mode, args.build, args.repeat, args.gpu
+            args.worker[0],
+            Path(args.worker[1]),
+            args.mode,
+            args.build,
+            args.repeat,
+            args.gpu,
+            args.tree,
         )
     with r.run_lock():
         protected = r.protected_paths()
@@ -887,6 +900,8 @@ def main():
         ]
         if args.gpu:
             cmd.append("--gpu")
+        if args.tree:
+            cmd.append("--tree")
         if args.build:
             cmd.extend(["--build", args.build])
         code = 1

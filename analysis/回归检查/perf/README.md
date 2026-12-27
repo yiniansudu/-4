@@ -221,6 +221,7 @@ python -B -X utf8 "$tools/check_frames.py" --stale --quick --check @prefixes
 
 - resource_trace.py --buffers 在 --owners 的插桩基础上增加版本检查诊断。用生成物先跑 smoke，再跑 cross。summary.py --detail 列出 keyMemory，先核对每次匹配、输入位置、复制与结构字节。每个事件的明细为 URL、原长、复制长、结束长度、提取长、原位置及结束位置，随后是六组 System.totalMemoryNumber 和 System.freeMemory，分别在读取 loaderInfo.bytes 之前和之后、复制后、提取后、哈希前、哈希后取样。相邻差分累加按 total 和 free 分列，单位字节。inventory 的 born 与 live 中 keyCopy 为临时副本累计创建数和采样时弱键可见数。各次分配不能直接相加当作驻留或泄漏，不能跨构建用插桩时长判断收益。
 - resource_trace.py --owners 在诊断副本记录构造数、弱引用可见数及 Juggler、BUFF、加载器等存量。运行该版本的 endurance 后检查 trace.json 中每个 inventory。弱键可见包含未被自然回收的对象。报告会给出有无持续增加的线索，不能只靠弱键或工作集认定泄漏。
+- performance.py gear --tree 单独观察本次 ADL 的线程数和进程树。每秒读取一次 Windows 父子进程关系快照，核对已持有的 ADL 进程句柄、PID 与创建时刻，丢弃跨进程结束的快照。tree.json 的 rows 每行是 ADL 启动后的毫秒、线程数、后代与采样开销毫秒。后代每行是 PID、父 PID、线程数、类型。仅保留本次 ADL 对应的关系，非已知类型只标 other。父 PID 是采样时的关系线索，可能错过短进程或有 PID 重用，不将后代 CPU 计入游戏，不能与 --gpu 同时使用。compare 和 encounters 均拒收附带此观察的轮次。
 - performance.py battle --gpu 或 dense --gpu 单独观察 Windows GPU Engine 计数器，需要系统提供可读的 PDH 引擎实例。按本轮 ADL 进程句柄和创建时间定位，每秒采一次，按 PID 过滤，按适配器、引擎分别列值。不启动 ETW。gpu.json 各行为上次及本次采集的进程年龄毫秒、本次采集跨度毫秒、引擎百分比字典。仅统计完整落入窗口的相邻区间。计数缺失、覆盖不足或状态错误则缺测。成功时记录引擎数量，active 只列有非零样本的引擎及各自中位和峰值。该数据不代表显示器呈现。compare.py 拒收这种观察轮。
 
 ## 从原始帧复核伤害和慢帧
@@ -250,4 +251,4 @@ python -B -X utf8 "$tools/check_frames.py" --stale --quick --check @prefixes
 
 执行 `python -B -X utf8 "$tools/return_trace.py"` 只在新建的诊断副本计时。用该副本先冒烟，再运行 first、firstDense、battle、dense 或 cross，检查 trace.json。在 marks.json 找到 keyUp 13 的实发时刻和已记录间隔数 i。frames.json 以 0 为首下标时，第 i、i+1 项为下一次、下两次应用帧。取每条时间范围和 saves.json 中 [首戳, 末戳] 的交集。
 
-town.command 包含关卡清理、移除战斗和城镇通知。destroy 与 unload 记录素材键和同步调用。receiver 为 nfGoToTown 各订阅者，notice 为整个通知。service.local、service.callback、service.save 依次观察本地请求、响应处理和 LocalHold.saveDataAll 总调用，末项已包含测试壳文件写入。观察点并非互斥，不可把嵌套时间相加。计时边界外的剩余间隔不能直接归为 GC、GPU 或硬盘。
+town.command 包含关卡清理、移除战斗和城镇通知。destroy 与 unload 记录素材键和同步调用。receiver 为 nfGoToTown 各订阅者，notice 为整个通知。service.local、service.callback、service.save 依次观察本地请求、响应处理和 LocalHold.saveDataAll 总调用，末项可包含测试壳文件写入。使用此诊断版运行 gear、field、upgrade 或 items 时，也可用 summary.py --detail 把每次写入按完整区间归入对应请求阶段。只统计观察起点以后的调用和保存，跨界或同时落入多个调用的写入保持未归属。部分请求在 service.local 内已经包含一次写入，回调后的 service.save 内还可能再写入。仅凭次数和长度不能判定内容相同。观察点并非互斥，不可把嵌套时间相加。计时边界外的剩余间隔不能直接归为 GC、GPU 或硬盘。

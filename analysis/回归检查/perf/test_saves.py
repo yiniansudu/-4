@@ -1,6 +1,6 @@
 import unittest
 
-from perf.summary import checked_saves, save_stages
+from perf.summary import checked_saves, save_stages, service_writes
 
 
 class SaveWindowTest(unittest.TestCase):
@@ -10,6 +10,27 @@ class SaveWindowTest(unittest.TestCase):
 
     def check(self):
         return checked_saves(dict(rows=self.rows, overflow=False), self.log)
+
+    def test_inner_and_outer_writes(self):
+        ev = [
+            ("service.local", 90, 150, "one", 0),
+            ("service.callback", 150, 150, "one", 0),
+            ("service.save", 150, 200, "one", 0),
+        ]
+        records, unknown = service_writes(ev, self.rows, 90)
+        self.assertFalse(unknown)
+        self.assertEqual(records[("one", "service.local")], [1, 60, 1, 50, 12])
+        self.assertEqual(records[("one", "service.save")], [1, 50, 1, 40, 14])
+        self.assertEqual(records[("one", "service.callback")], [1, 0, 0, 0, 0])
+        other = [("service.local", 100, 150, "nested", 0)]
+        self.assertEqual(service_writes(ev + other, self.rows, 90)[1], [(100, 150, 2)])
+        self.assertEqual(service_writes(other, self.rows, 90)[1], [(150, 190, 0)])
+        self.assertEqual(
+            service_writes(ev, self.rows, 150)[0].keys(),
+            {("one", "service.callback"), ("one", "service.save")},
+        )
+        with self.assertRaisesRegex(ValueError, "逆序"):
+            service_writes([("service.local", 30, 10, "one", 0)], [], 0)
 
     def test_inside_and_crossing(self):
         self.assertEqual(save_stages(self.check(), 120, 160), [2, 1, 2, 15, 20])

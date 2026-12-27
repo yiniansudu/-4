@@ -343,6 +343,7 @@ def reports(prefixes, root=ROOT):
             and not data.get("exit")
             and not data.get("workerExit")
             and not data.get("gpuProbe")
+            and not data.get("treeProbe")
             and data["保护检查"]["对比路径数"] > 0
             and data["保护检查"]["变化路径"] == []
             and data["mode"] in WINDOWS,

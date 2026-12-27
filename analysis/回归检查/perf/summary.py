@@ -129,6 +129,35 @@ def checked_saves(payload, log):
     return rows
 
 
+def service_writes(events, rows, origin):
+    """Assign a whole write only if exactly one observed service body encloses it."""
+    calls = [
+        (tag, route, t0, t1)
+        for tag, t0, t1, route, _ in events
+        if tag in ("service.local", "service.callback", "service.save") and t0 >= origin
+    ]
+    summary = defaultdict(lambda: [0] * 5)
+    for tag, route, left, right in calls:
+        if right < left:
+            raise ValueError("服务调用时间逆序")
+        cell = summary[(route, tag)]
+        cell[0] += 1
+        cell[1] += right - left
+    unresolved = []
+    for t0, *_, t1, size in rows:
+        if t0 < origin:
+            continue
+        owners = [(route, tag) for tag, route, l, r in calls if l <= t0 and t1 <= r]
+        if len(owners) != 1:
+            unresolved.append((t0, t1, len(owners)))
+            continue
+        cell = summary[owners[0]]
+        cell[2] += 1
+        cell[3] += t1 - t0
+        cell[4] += size
+    return dict(summary), unresolved
+
+
 def save_stages(rows, start, end):
     """Clip each non-overlapping fileHandler segment to the frame (start, end]."""
     if start > end:
@@ -214,11 +243,18 @@ def session(folder, log, detail):
     origin = marks[2][0]
     if detail:
         print("时间戳、帧号、计划操作、累计写档", marks)
+        events = trace_events(folder)
         if "saveMs" in log:
-            save_context(frames, marks, checked_saves(read(folder / "saves.json"), log), origin)
+            saves = checked_saves(read(folder / "saves.json"), log)
+            save_context(frames, marks, saves, origin)
+            if any(e[0].startswith("service.") for e in events):
+                calls, unresolved = service_writes(events, saves, origin)
+                for (route, tag), counts in sorted(calls.items()):
+                    print("调用次数、包含毫秒、独占归入的写入次数、写入毫秒和字节", route, tag, counts)
+                if unresolved:
+                    print("写入区间与可能包含它的调用数", unresolved)
         for number, end, dt, usage_window in frame_load(log, samples, raw_marks, frames, origin):
             print("长帧号、帧结束、间隔与外围进程采样", number, end, dt, usage_window or "未完整覆盖")
-        events = trace_events(folder)
         attribution(events, origin, frames[-1][0])
         if any(e[0] == "handKey" for e in events):
             print("派发毫秒、键值、至 handKey 的毫秒及处理耗时", list(key_events(marks, events))[:30])
