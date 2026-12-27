@@ -34,9 +34,15 @@ python -B -X utf8 analysis/回归检查/perf/replay.py first
 python -B -X utf8 analysis/回归检查/perf/replay.py firstDense
 python -B -X utf8 analysis/回归检查/perf/replay.py battle
 python -B -X utf8 analysis/回归检查/perf/replay.py dense
+python -B -X utf8 analysis/回归检查/perf/replay.py rush
+python -B -X utf8 analysis/回归检查/perf/replay.py rushDense
+python -B -X utf8 analysis/回归检查/perf/replay.py cast
+python -B -X utf8 analysis/回归检查/perf/replay.py castDense
 ~~~
 
-first、firstDense 的重点是从选关到实际右移。对照从原始帧、角色记录、可控标记与内部按键重算，要求按住窗口中每帧都有同一关的存活角色。battle、dense 检查常规战斗。复跑脚本只读取本地 Git 的 8ab0db11 里的原探索 SWF，核对完整 SHA-256，保存到唯一的 builds/reference-* 目录。历史深度不足时需有包含该提交的本地仓库。不会访问远端、切换工作树或替换正式入口。配对结果分开解释，不能把死亡数和实际用蓝次数不同的场次当作相同战斗负载。
+first、firstDense 的重点是从选关到实际右移。对照从原始帧、角色记录、可控标记与内部按键重算，要求按住窗口中每帧都有同一关的存活角色。battle、dense 检查常规战斗。rush、rushDense 在首个可控帧按 U，突进后须出现活敌。cast、castDense 先按 A 移到左侧，松开后第一次恢复可控待机时按 U，间隔数秒再按一次。必须两次消耗 19 点蓝并观察到动作 72，且全程无活敌。clickToCast 从选关计到首次观察到耗蓝和相应动作，包含加载和可能的转身等待。cast 和 warm 分别从对应的 U 派发时点起算，afterKey 和 afterWarm 是各自按下后 1.5 秒的最长帧。均为应用内观测。
+
+复跑脚本只读取本地 Git 的 8ab0db11 里的原探索 SWF，核对完整 SHA-256，保存到唯一的 builds/reference-* 目录。历史深度不足时需有包含该提交的本地仓库。不会访问远端、切换工作树或替换正式入口。配对结果分开解释，不能把死亡数和实际用蓝次数不同的场次当作相同战斗负载。
 
 ## 重建同工具链两版
 
@@ -78,7 +84,7 @@ python -B -X utf8 "$tools/compare.py" --baseline $sha @prefixes
 python -B -X utf8 "$tools/summary.py" --detail $prefixes[0]
 ```
 
-比较器按报告顺序展开每个 `--repeat`，将相邻两轮配成一对，固定差为 B−A。要求保护无变化、版本恰好两种、同模式、同夹具、系统/Python/DPI 与步骤一致、每对 A/B 各一、会话不重复。检查主流程和原始帧摘要。比较分支记录的驱动源文件摘要，早期报告无此字段时仍需按版本核对驱动。编译后的测试壳哈希会随构建变化。报告保留所有轮次，工作量不匹配时不能推断战斗阶段的效果。仅支持 `first`、`firstDense`、`battle` 和 `dense` 的无探针计时。自动比较要求控制器及工作进程均有明确的退出码 0。重载、装备、截图和长测须分开解读。
+比较器按报告顺序展开每个 `--repeat`，将相邻两轮配成一对，固定差为 B−A。要求保护无变化、版本恰好两种、同模式、同夹具、系统/Python/DPI 与步骤一致、每对 A/B 各一、会话不重复。检查主流程和原始帧摘要。比较分支记录的驱动源文件摘要，早期报告无此字段时仍需按版本核对驱动。编译后的测试壳哈希会随构建变化。报告保留所有轮次，工作量不匹配时不能推断战斗阶段的效果。仅支持本页「一条命令对照原探索版」所列八种无诊断计时。从 actors.csv 第一条到退出帧必须逐条匹配 frames.json。检查实际位置、动作、血量和蓝量差、命中、连击、终结记录、开始可控的时间与活敌数，拒收工作量摘要与原始记录不符的轮次。自动比较要求控制器及工作进程均有明确的退出码 0。重载、装备、截图和长测须分开解读。
 
 ## 操作和无效样本
 
@@ -170,6 +176,7 @@ python -B -X utf8 "$tools/check_frames.py" --fallback --quick --check @prefixes
 - `targets` 按应用帧号和敌人实例去重。敌人仍在列表时的掉血，与对一帧前对象的死亡核对可能同时发生。这是观察到的受损目标次数，不能当作逻辑判定回调数或单个伤害数值。
 - `windows` 以操作段内的单目标受损帧、多目标受损帧、角色掉血帧为中心，各取前后 500 ms。按右端点计入整帧，同类重叠窗口取并集，三类之间可以重叠。events 是该类帧数，ms 和 n 是选中间隔的时长之和与条数，quantiles 为 p50/p95/p99/最大，counts 和 perMinute 为 ≥50 和 ≥100 数量、频率。无此类事件返回 null。
 - `U` 只看固定两次按键。从实际派发到动作 72 同时掉蓝，缺少记录为 null。around 从生效点前后各取 1.5 秒，targets 为生效后 1.5 秒内受损的不同对象数。时间相邻不证明某个技能造成这些伤害。追击时由脚本动态派发，另查 inputs.json。
+- `bursts` 只分析自然无双。用实际帧复核空格按下和释放、蓄满后按下、怒气归零、状态开启、在场存活、回图操作前自然结束及至少 14 秒的持续期。readyToKey 从前一条满怒记录到派发计时，keyToActive 从派发计至首次观测到开启。before、active、after 分别为紧邻开启前、持续中、结束后三个等长的窗口。各列 time 帧统计、targets 去重受损数、hurt 掉血次数和 peak 活敌峰值。超出操作段或不能完整观察时该窗为 null，不能用 0 填补。其他模式输出空数组。
 - `slow` 取操作段三个最慢间隔，按间隔开始前最后一步、帧末动作、活敌数、受损目标、连击和写档重叠毫秒定位。主动特效和回调细节需要分开跑诊断构建，不能从动作号猜测。
 
 ### 升级与装备属性诊断

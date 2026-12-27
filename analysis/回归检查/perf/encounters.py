@@ -96,6 +96,101 @@ def nearby(frames, times, radius):
     )
 
 
+def burst_windows(rows, frames, status, keys, releases, start, end, back, targets, hurt):
+    """Validate each natural activation and compare equal-length, in-battle windows."""
+    edges = [event for event in keys if event[2] == 32]
+    require(edges and len(edges) % 2 == 0, "空格键未完整按放")
+    presses = []
+    last = 0
+    for down, up in zip(edges[::2], edges[1::2]):
+        t, i, _, pressed = down
+        u, j, _, released = up
+        require(
+            pressed == 1
+            and released == 0
+            and last <= t < u
+            and start <= t <= end
+            and u <= back
+            and 1 <= i < j < len(frames)
+            and frames[i - 1][0] <= t <= frames[i][0]
+            and frames[j - 1][0] <= u <= frames[j][0],
+            "空格派发与实际帧不符",
+        )
+        presses.append((t, i))
+        last = u
+    require(status and not status[0][3] and not status[-1][3], "缺少无双起止")
+    for n, (t, i, xp, active, remaining) in enumerate(status):
+        require(
+            i in rows
+            and rows[i]["t"] == t
+            and active in (0, 1)
+            and (not n or (status[n - 1][0] <= t and status[n - 1][1] < i)),
+            "无双状态与角色帧不符",
+        )
+
+    def sample(a, b):
+        data = metrics(frames, a, b)
+        data["top"] = [list(x) for x in data["top"]]
+        return data
+
+    def window(a, b):
+        if a < start or b > end:
+            return None
+        live = [r for r in rows.values() if a < r["t"] <= b]
+        if not live or any(r["hp"] <= 0 or r["level"] != 3 or r["state"] < 0 for r in live):
+            return None
+        return dict(
+            time=sample(a, b),
+            targets=sum(len(targets.get(r["frame"], ())) for r in live),
+            hurt=sum(a < event[0] <= b for event in hurt),
+            peak=max(sum(e[1] > 0 for e in r["enemies"].values()) for r in live),
+        )
+
+    result = []
+    for n, (t, i, xp, active, remaining) in enumerate(status):
+        if not active or status[n - 1][3]:
+            continue
+        ready, first, charged, *_ = status[n - 1]
+        inputs = [p for p, k in presses if ready <= p <= t and first <= k < i]
+        require(charged >= 10000 and xp == 0 and remaining > 0 and inputs, "未确认蓄满、按键与清零")
+        stop, final, _, _, left = next(r for r in status[n + 1 :] if not r[3])
+        duration = stop - t
+        require(duration >= 14000 and left <= 0 and stop < back, "未在回图前自然结束无双")
+        require(
+            all(
+                k in rows and rows[k]["level"] == 3 and rows[k]["hp"] > 0 and rows[k]["state"] >= 0
+                for k in range(first, final + 1)
+            ),
+            "无双期间缺帧、离场或阵亡",
+        )
+        observed = dict(
+            press=inputs[-1],
+            begin=t,
+            frame=i,
+            end=stop,
+            peak=charged,
+            near=sample(t - 1500, t + 1500),
+            active=sample(t, stop),
+        )
+        require(
+            len(result) < len(releases) and observed == releases[len(result)], "无双窗口与报告不一致"
+        )
+        result.append(
+            dict(
+                peak=charged,
+                frame=i,
+                readyToKey=inputs[-1] - ready,
+                keyToActive=t - inputs[-1],
+                duration=duration,
+                before=window(t - duration, t),
+                active=window(t, stop),
+                after=window(stop, stop + duration),
+            )
+        )
+    require(result and len(result) == len(releases), "无双次数不符")
+    return result
+
+
 def inspect(run, folder):
     require(
         run["exit"] == read(folder / "process.json")["exit"] == 0
@@ -138,7 +233,8 @@ def inspect(run, folder):
         all(i in rows for i, (t, dt) in enumerate(frames, 1) if start < t <= end), "操作段角色采样缺失"
     )
     events = combat(samples)
-    terminal = read(folder / "combat.json")["terminal"]
+    raw = read(folder / "combat.json")
+    terminal = raw["terminal"]
     require(
         all(events[k] == run["combat"][k] for k in ("hurt", "hits", "spent"))
         and terminal == run["combat"]["terminal"],
@@ -211,8 +307,24 @@ def inspect(run, folder):
         )
         if len(slow) == 3:
             break
+    bursts = []
+    if run["kind"] in ("burst", "burstLong"):
+        (back,) = [times[t] for t, cmd, *args in run["steps"] if cmd == "key" and args == ["keyUp", 13]]
+        bursts = burst_windows(
+            rows,
+            frames,
+            raw["status"],
+            read(folder / "inputs.json"),
+            run["releases"],
+            start,
+            end,
+            back,
+            outgoing,
+            events["hurt"],
+        )
     return dict(
         session=run["session"],
+        bursts=bursts,
         targets=sum(map(len, outgoing.values())),
         windows={key: nearby(frames, v, 500) for key, v in grouped.items()},
         U=casts,

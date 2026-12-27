@@ -14,6 +14,12 @@ class ReplayTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "哈希"):
                 replay.original()
 
+    def test_supported_modes(self):
+        self.assertEqual(
+            set(replay.MODES),
+            {"battle", "dense", "first", "firstDense", "cast", "castDense", "rush", "rushDense"},
+        )
+
     def test_subprocess_argument_and_mode(self):
         with (
             patch.object(replay.subprocess, "run") as run,

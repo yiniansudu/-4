@@ -10,9 +10,9 @@ from pathlib import Path
 from uuid import uuid4
 
 if __package__:
-    from .compare import describe, load, pair, read, require
+    from .compare import MODES, describe, load, pair, read, require
 else:
-    from compare import describe, load, pair, read, require
+    from compare import MODES, describe, load, pair, read, require
 
 
 HERE = Path(__file__).resolve().parents[1]
@@ -66,7 +66,7 @@ def benchmark(mode, repeats, baseline):
 
 def main():
     parser = argparse.ArgumentParser(description="按 AB、BA 交替顺序串行复跑原探索版与当前探索版")
-    parser.add_argument("mode", choices=("first", "firstDense", "battle", "dense"))
+    parser.add_argument("mode", choices=MODES)
     parser.add_argument("--pairs", type=int, choices=range(2, 6), default=3)
     args = parser.parse_args()
     source = original()

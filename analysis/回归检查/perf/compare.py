@@ -5,10 +5,30 @@ import re
 from statistics import median
 
 if __package__:
-    from .stats import actors, arrival, first_move, metrics, validate
+    from .stats import (
+        actors,
+        arrival,
+        combat,
+        first_cast,
+        first_move,
+        left_turn,
+        metrics,
+        rush_cast,
+        validate,
+    )
     from .summary import ROOT, read
 else:
-    from stats import actors, arrival, first_move, metrics, validate
+    from stats import (
+        actors,
+        arrival,
+        combat,
+        first_cast,
+        first_move,
+        left_turn,
+        metrics,
+        rush_cast,
+        validate,
+    )
     from summary import ROOT, read
 
 
@@ -17,35 +37,95 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def first_measurements(run, folder, frames, times, notice):
-    level = 2 if run["kind"] == "first" else 3
-    require(run["observations"] == dict(left=False, town=True), "未离开和返回城镇")
-    start = times[11300]
-    samples = list(actors(folder / "actors.csv"))
-    evidence = read(folder / "combat.json")
-    arrival_data = arrival(samples, evidence["control"], frames, start, level)
-    require(arrival_data == run["arrival"], "实际可控时点与报告不一致")
-    move = first_move(samples, frames, read(folder / "inputs.json"), arrival_data, start)
-    move["window"]["top"] = [list(x) for x in move["window"]["top"]]
-    require(move == run["firstMove"], "实际位移与报告不一致")
-    require(run["combat"]["levels"] == [level], "未进入目标关卡")
-    data = dict(
-        enabled=arrival_data["enabled"],
-        notice=notice,
-        sent=move["sent"],
-        move=move["move"],
-        shift=move["shift"],
-        clickToShift=move["clickToShift"],
-        afterKey=move["window"]["worst"],
-        cpu=run["cpu"],
-        peak=run["peakMiB"],
-        work=(arrival_data["before"], move["held"], move["x0"], move["x1"]),
+FIRST = ("first", "firstDense")
+RUSH = ("rush", "rushDense")
+CAST = ("cast", "castDense")
+MODES = FIRST + ("battle", "dense") + RUSH + CAST
+
+
+def checked_combat(samples, evidence, frames, summary):
+    """Replay the rows used for workload comparisons, including frames without a player."""
+    require(
+        samples
+        and samples[0]["frame"] > 0
+        and samples[-1]["frame"] == len(frames)
+        and all(
+            index == row["frame"] and index <= len(frames) and frames[index - 1][0] == row["t"]
+            for index, row in enumerate(samples, samples[0]["frame"])
+        ),
+        "角色记录有缺帧或错位",
     )
-    for label, begin, end in (("entry", 11300, 17100), ("return", 18400, 23200)):
+    observed = combat(samples)
+    alive = [sum(unit[1] > 0 for unit in row["enemies"].values()) for row in samples]
+    observed.update(
+        enabled=next((t for t, _, value in evidence["control"] if value == 1), None),
+        terminal=evidence["terminal"],
+        firstEnemy=next((row["t"] for row, n in zip(samples, alive) if n), None),
+        peakLiving=max(alive),
+    )
+    for key, value in observed.items():
+        require(key in summary and value == summary[key], f"战斗工作量不符 {key}")
+    return observed
+
+
+def check_windows(data, run, frames, times, windows):
+    for label, begin, end in windows:
         current = metrics(frames, times[begin], times[end])
         current["top"] = [list(x) for x in current["top"]]
         require(current == run[label], "原始帧和摘要不一致")
         data[label] = current["worst"]
+
+
+def first_measurements(run, samples, control, events, frames, times, notice):
+    kind = run["kind"]
+    level = 3 if kind.endswith("Dense") else 2
+    require(run["observations"] == dict(left=False, town=True), "未离开和返回城镇")
+    start = times[11300]
+    arrived = arrival(samples, control, frames, start, level)
+    require(arrived == run["arrival"], "实际可控时点与报告不一致")
+    fight = run["combat"]
+    require(fight["levels"] == [level], "未进入目标关卡")
+    data = dict(enabled=arrived["enabled"], notice=notice, cpu=run["cpu"], peak=run["peakMiB"])
+    back = ("return", 18400, 23200) if kind in FIRST else ("return", 22500, 27600)
+    check_windows(data, run, frames, times, (("entry", 11300, 17100), back))
+    if kind in FIRST:
+        move = first_move(samples, frames, events, arrived, start)
+        move["window"]["top"] = [list(x) for x in move["window"]["top"]]
+        require(move == run["firstMove"], "实际位移与报告不一致")
+        data.update(
+            sent=move["sent"],
+            move=move["move"],
+            shift=move["shift"],
+            clickToShift=move["clickToShift"],
+            afterKey=move["window"]["worst"],
+            work=(arrived["before"], move["held"], move["x0"], move["x1"]),
+        )
+        return data
+    if kind in RUSH:
+        dash = rush_cast(samples, frames, events, arrived, fight, start)
+        casts = [dash]
+        data.update(
+            shift=dash["shift"],
+            enemy=dash["enemy"],
+            work=(dash["distance"], fight["peakLiving"], len(fight["hurt"])),
+        )
+    else:
+        turn = left_turn(samples, frames, events, arrived, control)
+        require(turn == run["turnInput"], "转身与报告不一致")
+        casts = first_cast(samples, frames, events[2:], turn["frame"], fight, start, times[19200])
+        data.update(
+            warm=casts[1]["delay"],
+            afterWarm=casts[1]["window"]["worst"],
+            work=(turn["held"], turn["wait"], turn["x0"], turn["x1"]),
+        )
+    for item in casts:
+        item["window"]["top"] = [list(x) for x in item["window"]["top"]]
+    require(casts == run["casts"], "实际技能与报告不一致")
+    data.update(
+        clickToCast=casts[0]["clickToCast"],
+        cast=casts[0]["delay"],
+        afterKey=casts[0]["window"]["worst"],
+    )
     return data
 
 
@@ -67,9 +147,16 @@ def measurements(run, folder):
     require(not any(row[1] == "shot" for row in run["steps"]), "计时窗口包含截图")
     event = (folder / "events.log").read_text(encoding="utf-8", errors="replace")
     (notice,) = re.findall(r"NF_START_BATTLE,(\d+)", event)
-    if run["kind"] in ("first", "firstDense"):
-        return first_measurements(run, folder, frames, times, int(notice))
-    evidence = run["combat"]
+    samples = list(actors(folder / "actors.csv"))
+    raw = read(folder / "combat.json")
+    evidence = checked_combat(samples, raw, frames, run["combat"])
+    if run["kind"] in FIRST + RUSH + CAST:
+        return first_measurements(
+            run, samples, raw["control"], read(folder / "inputs.json"), frames, times, int(notice)
+        )
+    if "arrival" in run:
+        arrived = arrival(samples, raw["control"], frames, times[11300], evidence["levels"][0])
+        require(arrived == run["arrival"], "实际可控时点与报告不一致")
     start = times[11300]
     require(
         evidence.get("enabled")
@@ -82,15 +169,17 @@ def measurements(run, folder):
         "没有进入指定关卡、命中或耗蓝的证据",
     )
     data = {}
-    for label, begin, end in (
-        ("entry", 11300, 17100),
-        ("controls", 18000, 38300),
-        ("return", 42900, 48700),
-    ):
-        current = metrics(frames, times[begin], times[end])
-        current["top"] = [list(x) for x in current["top"]]
-        require(current == run[label], "原始帧和摘要不一致")
-        data[label] = current["worst"]
+    check_windows(
+        data,
+        run,
+        frames,
+        times,
+        (
+            ("entry", 11300, 17100),
+            ("controls", 18000, 38300),
+            ("return", 42900, 48700),
+        ),
+    )
     releases = []
     for key in (27500, 31500):
         sent = times[key]
@@ -143,8 +232,8 @@ def load(prefixes, root=ROOT):
             "版本不符",
         )
         require(
-            p["mode"] in ("battle", "dense", "first", "firstDense") and p["runs"],
-            "仅比较 battle、dense、first 或 firstDense 的有效计时轮",
+            p["mode"] in MODES and p["runs"],
+            "仅比较常规战斗、首键、突进或空放的有效计时轮",
         )
         for i, run in enumerate(p["runs"], 1):
             env = (
@@ -201,6 +290,29 @@ def describe(pairs):
         print(
             "sent 为选关至按下。move、shift 为按下至动作、位移。clickToShift 为选关至位移。afterKey 为按下后 1.5 秒最大间隔。"
         )
+    elif "clickToCast" in pairs[0][0][2]:
+        extra = ("shift", "enemy") if "enemy" in pairs[0][0][2] else ("warm", "afterWarm")
+        fields = (
+            "entry",
+            "notice",
+            "enabled",
+            "clickToCast",
+            "cast",
+            "afterKey",
+            *extra,
+            "return",
+            "cpu",
+            "peak",
+        )
+        print(
+            "clickToCast 为选关至首次耗蓝并进入动作 72。cast 为首次按 U 至上述动作，afterKey 为其后 1.5 秒最大间隔。"
+        )
+        if "enemy" in extra:
+            print("shift 和 enemy 均从按 U 起算。工作量依次为向前位移最大值、峰值活敌和掉血次数。")
+        else:
+            print(
+                "warm 和 afterWarm 为第二次 U 至动作与按下后 1.5 秒最大间隔。工作量为按 A 时长、松开至按 U、起点与转身后 x。"
+            )
     else:
         fields = ("entry", "enabled", "notice", "enemy", "controls", "return", "cpu", "peak")
         print(

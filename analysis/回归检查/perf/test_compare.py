@@ -1,4 +1,5 @@
 import unittest
+from json import dumps, loads
 from pathlib import Path
 from unittest.mock import patch
 
@@ -58,7 +59,6 @@ class TestPairs(unittest.TestCase):
         times = {11300: 100, 17100: 3850, 18400: 4100, 23200: 6100}
         obj = {"control": [[1200, 30, 1]]}
         keys = [[1201, 30, 68, 1], [1801, 45, 68, 0]]
-        from json import dumps, loads
 
         capture = compare.arrival(actors, obj["control"], frames, 100, 3)
         data = loads(
@@ -76,15 +76,116 @@ class TestPairs(unittest.TestCase):
                 )
             )
         )
-        with (
-            patch.object(compare, "actors", return_value=actors),
-            patch.object(compare, "read", side_effect=[obj, keys, obj, keys]),
-        ):
-            out = compare.first_measurements(data, Path("test"), frames, times, 600)
-            self.assertEqual((out["move"], out["shift"], out["clickToShift"]), (79, 119, 1220))
-            data["firstMove"]["shift"] -= 1
-            with self.assertRaisesRegex(ValueError, "位移"):
-                compare.first_measurements(data, Path("test"), frames, times, 600)
+
+        def measure():
+            return compare.first_measurements(data, actors, obj["control"], keys, frames, times, 600)
+
+        out = measure()
+        self.assertEqual((out["move"], out["shift"], out["clickToShift"]), (79, 119, 1220))
+        data["firstMove"]["shift"] -= 1
+        with self.assertRaisesRegex(ValueError, "位移"):
+            measure()
+
+    def test_recheck_skill_workload(self):
+        frames = [[t, 40] for t in range(40, 4000, 40)]
+        rows = [
+            dict(
+                frame=i,
+                t=t,
+                level=2,
+                state=-1 if i < 5 else (72 if i == 6 else 1),
+                hp=100,
+                x=90 if i < 7 else 490,
+                combo=0,
+                mp=200 if i < 6 else 181,
+                enemies={} if i < 30 else {8: (123, 30, 570, 10)},
+            )
+            for i, (t, _) in enumerate(frames, 1)
+        ]
+        raw = dict(control=[[200, 5, 1]], terminal=[])
+        events = [[201, 5, 85, 1], [401, 10, 85, 0]]
+        times = {11300: 40, 17100: 1950, 22500: 2100, 27600: 3900}
+        arrived = compare.arrival(rows, raw["control"], frames, 40, 2)
+        fight = dict(compare.combat(rows), enabled=200, terminal=[], peakLiving=1, firstEnemy=1200)
+        dash = compare.rush_cast(rows, frames, events, arrived, fight, 40)
+        data = dict(
+            kind="rush",
+            observations=dict(left=False, town=True),
+            arrival=arrived,
+            combat=fight,
+            casts=[dash],
+            cpu=6.0,
+            peakMiB=500,
+            entry=compare.metrics(frames, 40, 1950),
+            **{"return": compare.metrics(frames, 2100, 3900)},
+        )
+        data = loads(dumps(data))
+
+        def measure():
+            compare.checked_combat(rows, raw, frames, data["combat"])
+            return compare.first_measurements(data, rows, raw["control"], events, frames, times, 500)
+
+        out = measure()
+        self.assertEqual(
+            (out["clickToCast"], out["cast"], out["enemy"], out["shift"]), (200, 39, 999, 79)
+        )
+        for key in ("firstEnemy", "peakLiving", "spent", "hurt", "terminal", "hits"):
+            with self.subTest(key=key), patch.dict(data["combat"], {key: None}):
+                with self.assertRaisesRegex(ValueError, key):
+                    measure()
+        with self.assertRaisesRegex(ValueError, "缺帧"):
+            compare.checked_combat(rows[:12] + rows[13:], raw, frames, fight)
+        data["casts"][0]["delay"] -= 1
+        with self.assertRaisesRegex(ValueError, "实际技能"):
+            measure()
+
+    def test_two_casts_and_turn(self):
+        frames = [[t, 40] for t in range(40, 6800, 40)]
+        rows = [
+            dict(
+                frame=i,
+                t=t,
+                level=3,
+                hp=200,
+                x=90 if i < 5 else 25,
+                state=-1 if i < 3 else (2 if 3 < i < 20 else (72 if i in (21, 106) else 1)),
+                enemies={},
+            )
+            for i, (t, _) in enumerate(frames, 1)
+        ]
+        control = [[120, 3, 1]]
+        keys = [[121, 3, 65, 1], [721, 18, 65, 0], [801, 20, 85, 1], [1001, 25, 85, 0]]
+        times = {11300: 40, 17100: 3800, 19200: 4200, 22500: 5000, 27600: 6700}
+        arrived = compare.arrival(rows, control, frames, 40, 3)
+        turn = compare.left_turn(rows, frames, keys, arrived, control)
+        fight = dict(
+            levels=[3], hurt=[], hits=[], terminal=[], spent=[[840, 21, 19, 72], [4240, 106, 19, 72]]
+        )
+        data = dict(
+            kind="castDense",
+            observations=dict(left=False, town=True),
+            arrival=arrived,
+            turnInput=turn,
+            combat=fight,
+            casts=compare.first_cast(rows, frames, keys[2:], 20, fight, 40, 4200),
+            cpu=6.0,
+            peakMiB=500,
+            entry=compare.metrics(frames, 40, 3800),
+            **{"return": compare.metrics(frames, 5000, 6700)},
+        )
+        data = loads(dumps(data))
+
+        def measure():
+            return compare.first_measurements(data, rows, control, keys, frames, times, 500)
+
+        out = measure()
+        self.assertEqual((out["clickToCast"], out["cast"], out["warm"]), (800, 39, 40))
+        with patch.dict(data["turnInput"], {"wait": 0}):
+            with self.assertRaisesRegex(ValueError, "转身"):
+                measure()
+        data["casts"][1]["window"]["worst"] -= 1
+        with self.assertRaisesRegex(ValueError, "实际技能"):
+            measure()
 
     def test_keys(self):
         marks = [
