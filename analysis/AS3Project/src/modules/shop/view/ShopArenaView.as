@@ -104,6 +104,14 @@ package modules.shop.view
             _loc3_++;
          }
       }
+
+      protected function adjustGksdItemTextHeight() : void
+      {
+         for each(var item:ShopItem in shopItemVos)
+         {
+            item.adjustGksdTextHeight();
+         }
+      }
       
       protected function removeNumPageBar() : void
       {
@@ -243,6 +251,12 @@ class ShopItem extends ShopItemBasic
    public function ShopItem()
    {
       super();
+   }
+
+   public function adjustGksdTextHeight() : void
+   {
+      nameTxt.scaleY = 1.12;
+      priceTxt.scaleY = 1.12;
    }
    
    override protected function initialization() : void
