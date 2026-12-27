@@ -94,7 +94,7 @@ package viewers.container
          createUI();
          createR();
          _nowRightSeq = RightSeq.concat();
-         var _loc5_:String = AssetsURL.getAssetsUrl("ui/ui23_20160905.swf");
+         var _loc5_:String = AssetsURL.getAssetsUrl("ui/ui23_20160905 - 副本.swf");
          AssetManager.getIns().loadAsset(_loc5_,"swf",onAssok);
       }
       
