@@ -1,6 +1,6 @@
 import unittest
 
-from perf.encounters import damage, nearby
+from perf.encounters import damage, equipment_delta, nearby
 
 
 class EncounterTest(unittest.TestCase):
@@ -13,6 +13,20 @@ class EncounterTest(unittest.TestCase):
             damage(rows, [[300, 10, 2, 3001, 11, 2]], [])
         with self.assertRaises(ValueError):
             damage(rows, [], [[301, 10, 2, 3001, 10, 72, 2]])
+
+    def test_drops_and_saved_counts(self):
+        event = "_finishCopy.pickItems=,"
+        before = [200001001, 201001001, 201001001]
+        rows = event + "200001001,201001001\n" + event + "\n"
+        after = before + [200001001, 201001001]
+        self.assertEqual(equipment_delta(rows, before, after), after[-2:])
+        self.assertEqual(equipment_delta((event + "\n") * 2, before, before), [])
+        for bad in (event, rows + "anything" + event, event + "123\n" + event):
+            with self.assertRaises(ValueError):
+                equipment_delta(bad, before, before)
+        for wrong in (before, after + [200001001], after[:-1]):
+            with self.assertRaises(ValueError):
+                equipment_delta(rows, before, wrong)
 
     def test_overlap_and_edges(self):
         frames = [[20, 20], [50, 30], [50, 0], [80, 30], [120, 40], [150, 30], [170, 20], [300, 130]]

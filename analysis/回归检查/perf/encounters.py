@@ -4,7 +4,7 @@ import argparse
 import json
 import math
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 if __package__:
     from .compare import require
@@ -23,7 +23,30 @@ WINDOWS = {
     "whiff": (18000, 38300),
     "contact": (21700, 42000),
     "burst": (17500, 204100),
+    "burstLong": (17500, 226600),
 }
+
+
+def equipment_delta(lines, before, after):
+    """Match the two sync points from the isolated no-gear-change battle scripts only."""
+    records = re.findall(r"_finishCopy\.pickItems=,([^\r\n]*)", lines)
+    require(len(records) == 2 and not records[-1], "未取得两次同步或回图仍有新增拾取")
+    require(re.fullmatch(r"(?:[0-9]+(?:,[0-9]+)*)?", records[0]), "无法识别拾取列表")
+    ids = [int(x) for x in records[0].split(",") if x]
+    require(set(ids) <= {200001001, 201001001}, "本次出现其他类型的掉落，需另查物品类型及档案")
+    require(Counter(before) + Counter(ids) == Counter(after), "拾取与上次保存的装备数不一致")
+    return ids
+
+
+def check_equipment(folder):
+    seed = folder.parents[3] / "fixtures/角色样例.json"
+
+    def ids(path):
+        return [v["id"] for v in read(path)[0]["data"]["equipsBag"]["items"]]
+
+    return equipment_delta(
+        (folder / "events.log").read_text(encoding="utf8"), ids(seed), ids(folder / "previous.json")
+    )
 
 
 def damage(rows, terminal, hits):
@@ -123,7 +146,7 @@ def inspect(run, folder):
     )
     targets = damage(rows, terminal, events["hits"])
     outgoing = {i: ids for i, ids in targets.items() if start < rows[i]["t"] <= end}
-    if run["kind"] in ("battle", "dense", "upgrade", "burst"):
+    if run["kind"] in ("battle", "dense", "upgrade", "burst", "burstLong"):
         require(outgoing, "操作段内没有命中证据")
     grouped = {
         "single": [rows[i]["t"] for i, ids in outgoing.items() if len(ids) == 1],
@@ -239,6 +262,14 @@ def reports(prefixes, root=ROOT):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="按伤害帧合并前后 500 ms，复核固定 U 操作及最慢三帧")
     parser.add_argument("prefixes", nargs="+")
+    parser.add_argument(
+        "--drops",
+        action="store_true",
+        help="仅对无换装的战斗、密集、升级脚本核对两次掉落同步与上一份备份",
+    )
     args = parser.parse_args()
     for row in reports(args.prefixes):
+        if args.drops:
+            require(row["mode"] in ("battle", "dense", "upgrade"), "该操作可能包含其他物品或改动")
+            row["savedEquipmentDrops"] = check_equipment(ROOT / "造梦西游4/sessions" / row["session"])
         print(json.dumps(row, ensure_ascii=False))
