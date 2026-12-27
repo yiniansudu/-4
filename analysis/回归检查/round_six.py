@@ -79,8 +79,8 @@ def windows(report,launcher,name,version):
         assert data and run.result_ok(d) and run.load(d/"explorer-display.json")["game_exit"]==0
 
 
-def exercise(report, mode):
-    launcher=run.prepare()
+def exercise(report, mode, launcher=None):
+    launcher=launcher or run.prepare()
     if ":" in mode:
         mode,build=mode.split(":")
         assert build.replace("-","").isdigit()
@@ -107,7 +107,11 @@ def exercise(report, mode):
     if mode in ("windows","stable"):
         windows(report,launcher,name,"stable" if mode=="stable" else "explore")
     elif mode=="cave":
-        play([[12000,"notify","cmdCreateBattle",23],[18200,"shot"],[22000,"shot"],[22900,"exit"]])
+        d=play([[12000,"notify","cmdCreateBattle",23],[18200,"shot"],[22000,"shot"],[22900,"exit"]])
+        # Compare the five glyphs against manually verified stage captures.
+        out=read_glyphs(d)
+        report["glyphs"]=out.decode("ascii").split()
+        assert report["glyphs"]==["D33C2DD20EF564C4CB615E5E26E04A080B76CF5F9440C895A033A9AF24CDD9D2"]*2
     elif mode in ("store","full"):
         if mode=="full":
             import xml.etree.ElementTree as ET
@@ -212,6 +216,37 @@ def exercise(report, mode):
         report.update(entities=len(ids),kept=keep,material=[500,501,726])
     else:
         raise ValueError(mode)
+
+
+def read_glyphs(d):
+    import subprocess
+    script=(run.HERE/"check_cave.ps1").read_text("utf8")
+    command="& {"+script+"} (Resolve-Path 18200.png).Path (Resolve-Path 22000.png).Path"
+    return subprocess.check_output(["powershell.exe","-NoProfile","-NonInteractive","-Command",command],
+                                   cwd=d,creationflags=subprocess.CREATE_NO_WINDOW,timeout=30)
+
+
+def round_six(result, launcher):
+    if not thread_desktop().startswith(PREFIX):
+        raise RuntimeError("必须使用私有桌面")
+    for mode in ("wing","grant","cave","store","full","windows"):
+        case="R6-"+mode.upper()
+        if not result.should(case):
+            continue
+        data={"sessions":[]}
+        original=launcher.write_json,launcher.existing_magpie
+        def check():
+            try:
+                exercise(data,mode,launcher)
+                assert data["game"]==result.game
+                return {k:v for k,v in data.items() if k!="sessions"}
+            finally:
+                launcher.write_json,launcher.existing_magpie=original
+        try:
+            result.add(case,check)
+        except (OSError,RuntimeError,run.subprocess.SubprocessError) as exc:
+            result.blocked([case],str(exc))
+        result.rows[case]["会话"]=data["sessions"]
 
 
 def main():

@@ -811,6 +811,8 @@ def execute(launcher, variant, selected, jobs=1):
     if variant == "explore":
         from round_four import round_four
         round_four(result)
+        from round_six import round_six
+        round_six(result, launcher)
     return {"版本":game,"SHA256":digest,"检查":result.rows,"合计":dict(Counter(
         row["状态"] for row in result.rows.values()))}
 
@@ -908,7 +910,7 @@ def background_run(args, rows, automated):
            name, str(out), json.dumps(vars(args), ensure_ascii=False)]
     print("静默回归开始。会话及结果将写入", out, flush=True)
     try:
-        code = run_on_private_desktop(name, cmd, HERE)
+        code = run_on_private_desktop(name, cmd, HERE, deadline=2700)
     except (OSError, RuntimeError, TimeoutError) as exc:
         # No fallback to the user's desktop.
         code = 1
