@@ -8,8 +8,8 @@ import sys
 import run
 
 
-def main():
-    launcher = run.prepare()
+def exercise(launcher=None):
+    launcher = launcher or run.prepare()
     game, digest = run.copy_build(launcher, "explore")
     profile = run.profile()
     session = run.native(game, profile, run.BASE + [
@@ -70,8 +70,8 @@ def main():
     report_dir.mkdir(exist_ok=True)
     report_path = report_dir / "round-nine-targeted.json"
     report_path.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps(evidence, ensure_ascii=False))
+    return evidence
 
 
 if __name__ == "__main__":
-    main()
+    print(json.dumps(exercise(), ensure_ascii=False))

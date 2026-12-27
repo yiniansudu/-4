@@ -808,11 +808,39 @@ def execute(launcher, variant, selected, jobs=1):
         if drag:
             result.rows.update(run_isolated_group(variant, game, drag, play_behaviors))
         fallbacks(result)
-    if game != LEGACY_GAME:
+    if variant == "explore":
         from round_four import round_four
         round_four(result)
         from round_six import round_six
         round_six(result, launcher)
+        from round_seven import exercise as round_seven_exercise
+        from round_eight import exercise as round_eight_exercise
+        from round_nine import exercise as round_nine_exercise
+
+        def pet_mount_check():
+            evidence = {}
+            round_seven_exercise(evidence, "final", launcher=launcher, version="explore")
+            return {"模式": "final", "构建": evidence["game"],
+                    "会话": evidence["sessions"], "升级/技能/进化/装备": "完整脚本断言通过"}
+
+        def round_eight_check():
+            evidence = round_eight_exercise(launcher)
+            return {"会话": evidence["sessions"],
+                    "容量边界": evidence["capacity_and_failure"]["capacity"],
+                    "四将军掉落运行时": list(evidence["water_drop_runtime"]),
+                    "失败资源恢复": evidence["capacity_and_failure"]["decode_failure"]}
+
+        def round_nine_check():
+            evidence = round_nine_exercise(launcher)
+            return {"会话": [Path(evidence["resource_cycles"]["session"]).name,
+                             Path(evidence["malformed_swf"]["session"]).name],
+                    "资源轮次": evidence["resource_cycles"]["rounds"],
+                    "阶段数": evidence["resource_cycles"]["stages"],
+                    "将军分布": evidence["resource_cycles"]["first_and_second_boss_counts"]}
+
+        result.add("R7-PET-MOUNT", pet_mount_check)
+        result.add("R8-CAPACITY-DROPS", round_eight_check)
+        result.add("R9-REMATCH-RESOURCES", round_nine_check)
     return {"版本":game,"SHA256":digest,"检查":result.rows,"合计":dict(Counter(
         row["状态"] for row in result.rows.values()))}
 
@@ -821,8 +849,7 @@ LEGACY_GAME = "game-a8094f3a99e03941.swf"
 
 
 def automatic_cases(rows, version):
-    if version == "stable" and ('StableGameFile = "' + LEGACY_GAME + '"') in (
-            PROJECT / "Start-Game.cs").read_text("utf-8-sig"):
+    if version == "stable":
         rows=[x for x in rows if x["方式"] != "探索自动"]
     automated={x["编号"] for x in rows if x["方式"] in ("自动","探索自动")}
     return rows, automated

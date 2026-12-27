@@ -6,8 +6,8 @@ import xml.etree.ElementTree as ET
 import run
 
 
-def main():
-    launcher = run.prepare()
+def exercise(launcher=None):
+    launcher = launcher or run.prepare()
     game, digest = run.copy_build(launcher, "explore")
     # This is the actual four-generals route, not the unrelated generic drop
     # sample used by the earlier icon-failure check.
@@ -115,13 +115,13 @@ def main():
                                   "decode_ok": decode_ok,
                                   "marker_ok": marker_ok,
                                   "events": events[-4000:]})
-        print(json.dumps({"version": game, "sha256": digest,
+        failure_evidence = {"version": game, "sha256": digest,
                           "session": str(session), "exit": status,
                           "bosses": boss_rows, "water_drop_resources": resource_manifest,
                           "capacity": capacity_evidence,
                           "decode_failure": "retried, skipped failed bundle resource, and completed bundle",
                           "drop_failure": "loading placeholder replaced by static marker",
-                          "result": result}, ensure_ascii=False))
+                          "result": result}
     finally:
         invalid.unlink(missing_ok=True)
         pet_icon.write_bytes(original_pet_icon)
@@ -143,9 +143,9 @@ def main():
         runtime_evidence[sample] = matching[0]
     if run.load(water_session / "process.json").get("exit") != 0 or not run.result_ok(water_session):
         raise AssertionError({"session": str(water_session), "events": water_events[-5000:]})
-    print(json.dumps({"actual_four_general_drop_runtime": runtime_evidence,
-                      "session": str(water_session)}, ensure_ascii=False))
+    return {"capacity_and_failure": failure_evidence, "water_drop_runtime": runtime_evidence,
+            "sessions": [failure_evidence["session"], str(water_session)]}
 
 
 if __name__ == "__main__":
-    main()
+    print(json.dumps(exercise(), ensure_ascii=False))

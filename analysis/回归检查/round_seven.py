@@ -187,8 +187,24 @@ def exercise(report, mode, launcher=None, version="explore"):
             assert 2<level<=100 and len(ids)==len(set(ids)) and set(ids)<=valid
     def hungry(f):
         seed(f)
-        p=f[0]["data"]["petList"]["pets"][0]
-        p.update(capacity=4,fightSkills=[dict(skillId=i,type="passive",level=1) for i in (8200110,8200210,8200310,8200410)])
+        d=f[0]["data"]
+        p=d["petList"]["pets"][0]
+        pet_row=ET.parse(run.APP/"config/Pet.xml").find(".//RECORD[id='2000100']")
+        native=(pet_row.findtext("skillId") or "").split(",")
+        skill_rows=ET.parse(run.APP/"config/PetSkill.xml").getroot().findall("RECORD")
+        learnable=[]
+        for row in skill_rows:
+            skill_id=int(row.findtext("id") or 0)
+            if skill_id>0 and (row.findtext("type")=="1" or str(skill_id) in native):
+                if skill_id not in [x["skillId"] for x in learnable]:
+                    learnable.append({"skillId":skill_id,"type":"passive" if row.findtext("type")=="1" else "atk","level":1})
+        aoyi=int(pet_row.findtext("aoyiSkill") or 0)
+        if aoyi>0 and aoyi not in [x["skillId"] for x in learnable]:
+            learnable.append({"skillId":aoyi,"type":"atk","level":1})
+        if len(learnable)<2:
+            raise AssertionError("宠物可学技能池配置不足以建立上限样例")
+        d["r7LearnablePool"]=[x["skillId"] for x in learnable]
+        p.update(capacity=4,fightSkills=learnable[:-1])
     name=run.profile(hungry)
     d=play([snap(11100,"before"),req(11500,"full","usePetProp",entityId=pet,itemId=158100001),
             req(12000,"train","usePetProp",entityId=pet,itemId=167300001),
@@ -199,13 +215,25 @@ def exercise(report, mode, launcher=None, version="explore"):
             [14500,"shot"],snap(15000,"after"),[15400,"notify","CMD_CREATE_PET"],
             [17900,"r3-probe","slots",""],[18200,"shot"],[18500,"exit"]])
     report["feed"]=[run.get_obs(d,k+"-reply")["code"] for k in ("full","train","fruit","again","xp","hx")]
-    assert report["feed"]==[500,200,200,500,200,200]
+    # The post-R6 rule lets this pet learn its complete configured pool. Seed
+    # all but one allowed skill, verify the last succeeds, and then verify the
+    # next enlightenment is rejected without granting a foreign skill.
+    pet_row=ET.parse(run.APP/"config/Pet.xml").find(".//RECORD[id='2000100']")
+    native=(pet_row.findtext("skillId") or "").split(",")
+    pool={int(x.findtext("id")) for x in ET.parse(run.APP/"config/PetSkill.xml").getroot().findall("RECORD")
+          if x.findtext("type")=="1" or x.findtext("id") in native}
+    aoyi=int(pet_row.findtext("aoyiSkill") or 0)
+    if aoyi>0: pool.add(aoyi)
+    max_skill_count=len(pool)
+    assert report["feed"]==[200,200,500,500,200,200]
     after=run.get_obs(d,"after")
-    assert after["stats"][2]==5 and len(after["pets"][0]["fightSkills"])==5
+    assert after["stats"][2]==5 and len(after["pets"][0]["fightSkills"])==max_skill_count
     assert run.get_obs(d,"before")["stats"][2]==4
-    assert all(x["count"]==7 for x in after["items"] if x["id"] in (158100001,167300001,159200001,135200001))
+    assert {int(x["skillId"]) for x in after["pets"][0]["fightSkills"]}==pool
+    assert next(x["count"] for x in after["items"] if x["id"]==158100001)==7
+    assert all(next(x["count"] for x in after["items"] if x["id"]==i)==7 for i in (167300001,159200001,135200001))
     slots=run.get_obs(d,"slots")["skills"]
-    assert len(slots)==17 and sum(s[1] for s in slots)==12 and sum(bool(s[0]) for s in slots)==5
+    assert len(slots)==max_skill_count and sum(s[1] for s in slots)==0 and sum(bool(s[0]) for s in slots)==max_skill_count
     report["levels"]=[after[k][0]["level"] for k in ("pets","horses")]
     assert min(report["levels"])>2
     again=play([snap(11200,"restart"),[11700,"notify","CMD_CREATE_HORSE"],[13900,"shot"],[14300,"exit"]])

@@ -740,8 +740,11 @@ package
             var petSkillConfigs:Object=petSkillManager.petSkillConfigVos;
             var skillRules:Object=domain.getDefinition("modules.pet.model.PetSkillRules");
             data.skillTableRecordCount=petSkillConfigs.length;
-            data.skillCapacity=skillRules["getLearnableSkillIds"](petSkillManager.currentPet.petConfigVo).length;
-            data.skillPageCount=Math.ceil(data.skillCapacity/17);
+            var currentPetProbe:Object=petSkillManager.currentPet;
+            data.hasCurrentPet=Boolean(currentPetProbe && currentPetProbe.petConfigVo);
+            if(data.hasCurrentPet)
+               data.skillCapacity=skillRules["getLearnableSkillIds"](currentPetProbe.petConfigVo).length;
+            data.skillPageCount=data.hasCurrentPet ? Math.ceil(data.skillCapacity/17) : 0;
             walk(stage,"modules.utils.propskill::PropBodySkill",slots);
             for each(var cell:Object in slots) {
                var area:Rectangle=cell.getBounds(stage);
