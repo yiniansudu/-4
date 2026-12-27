@@ -1,4 +1,4 @@
-"""Read-only audit of the six SWFs approved for StillFrames. Never regenerates hints."""
+"""Read-only audit of the SWFs approved for StillFrames. Never regenerates hints."""
 
 import hashlib
 import re
@@ -66,21 +66,21 @@ def static_children(symbol, definitions, ancestors=()):
             static_children(child, definitions, ancestors + (symbol,))
 
 
-def inspect(raw, required=()):
+def inspect(raw, required=(), *, vectors=False):
     if raw[:3] == b"CWS":
         raw = b"FWS" + raw[3:8] + zlib.decompress(raw[8:])
     assert raw[:3] == b"FWS" and len(raw) == int.from_bytes(raw[4:8], "little")
-    # Keep every header and character ID, exclude only JPEG3/Lossless2 image payloads.
+    # Preserve headers and character IDs. Only 2001 also skips static shape artwork.
     key = hashlib.md5(usedforsecurity=False)
     kept = 0
     names = {}
     clips = {}
     definitions = {}
     for tag, data, pos, end in tags(raw, 12 + (5 + 4 * (raw[8] >> 3) + 7) // 8):
-        if tag in (35, 36) and len(data) > 2:
+        if (tag in (35, 36) or vectors and tag in (2, 22, 32, 83)) and len(data) > 2:
             key.update(raw[kept : pos + 2])
             kept = end
-        if tag in (2, 32, 35, 36, 39, 83):
+        if tag in (2, 22, 32, 35, 36, 39, 83):
             assert u16(data) not in definitions
             definitions[u16(data)] = (tag, data)
         if tag == 76:
@@ -106,13 +106,89 @@ def inspect(raw, required=()):
     return len(raw), key.hexdigest(), {names[k]: v for k, v in clips.items() if k in names}
 
 
-def audit(project, source):
-    body = source.read_text(encoding="utf-8")
+# This is a separate, version-specific check. Animated children still fail static_children.
+ROLE = "2001/1V500_1"
+ROLE_HASH = "7b2978d9d84bcbfd56d7459a3d74edccc96d929e04bb769898a867d7589d74a3"
+EFFECTS = {"effect5_1": (516, "FRESH_EFFECT", 7, 31, 20)}
+
+
+def initial_chain(symbol, definitions, seen=()):
+    """Count only children on frame one. Runtime verifies every node and playhead anew."""
+    assert symbol not in seen
+    kind, body = definitions[symbol]
+    if kind in (2, 22, 32, 83):
+        return 1
+    assert kind == 39 and u16(body, 2) in (1, 47)
+    children = []
+    for tag, data, *_ in tags(body, 4):
+        if tag == 1:
+            break
+        if tag == 43:  # frame label
+            continue
+        assert tag in (26, 70) and data[0] & 2 and not data[0] & 0x80
+        assert tag != 70 or not data[1] & 0x18
+        children.append(u16(data, 3 if tag == 26 else 4))
+    else:
+        raise ValueError("未找到子剪辑第 1 帧")
+    (child,) = children
+    return 1 + initial_chain(child, definitions, seen + (symbol,))
+
+
+def default_parts(symbol, definitions, groups):
+    """All parts placed on frame 1. The other commands must only move existing depths."""
+    slots = {}
+    first = True
+    for cmd, data, *_ in tags(definitions[symbol][1], 4):
+        if cmd == 1:
+            first = False
+            continue
+        if cmd == 0:
+            break
+        assert cmd in (26, 70) and not data[0] & 0x80
+        assert cmd != 70 or not data[1] & 0x18
+        pos = 3 if cmd == 26 else 4
+        depth = u16(data, pos - 2)
+        if first:
+            assert data[0] & 3 == 2 and depth not in slots
+            slots[depth] = u16(data, pos)
+        else:
+            assert data[0] & 3 == 1 and depth in slots
+    assert len(slots) == 15 * groups
+    assert sum(initial_chain(child, definitions) for child in slots.values()) == 31 * groups
+
+
+def audit_role(project, body):
+    raw = (project / "造梦西游4/assets/man" / (ROLE + ".swf")).read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == ROLE_HASH
+    length, key, masks = inspect(raw, vectors=True)
+    assert "assets/man/" + ROLE + ".swf" in body and f'matches(item,{length},"{key}",true)' in body
+    if raw[:3] == b"CWS":
+        raw = b"FWS" + raw[3:8] + zlib.decompress(raw[8:])
+    definitions = {
+        u16(data): (tag, data)
+        for tag, data, *_ in tags(raw, 12 + (5 + 4 * (raw[8] >> 3) + 7) // 8)
+        if tag in (2, 22, 32, 39, 83)
+    }
+    for name, (sid, field, groups, size, ones) in EFFECTS.items():
+        (hint,) = re.findall(r"const " + field + r':String = "([01]+)";', body)
+        assert hint == masks[name] and len(hint) == size and hint.count("1") == ones
+        assert definitions[sid][0] == 39 and u16(definitions[sid][1], 2) == size
+        default_parts(sid, definitions, groups)
+    print("已单独核对 2001 默认外观指令、初始子图与提示", *EFFECTS)
+
+
+def approved_tables(body):
     records = re.findall(
         r'case "assets/man/([^"]+)\.swf":\s*return matches\(item,(\d+),"([0-9a-f]+)"\) \? \{([^}]+)\} : null;',
         body,
     )
     assert len(records) == len(INSPECTED) and {x[0] for x in records} == set(INSPECTED)
+    return records
+
+
+def audit(project, source):
+    body = source.read_text(encoding="utf-8")
+    records = approved_tables(body)
     count = frames = still = 0
     for path, size, expected, table in records:
         raw = (project / "造梦西游4/assets/man" / (path + ".swf")).read_bytes()
@@ -126,6 +202,7 @@ def audit(project, source):
             frames += len(mask)
             still += mask.count("1")
     assert (count, frames, still) == (36, 1458, 853)
+    audit_role(project, body)
     print(f"已核对 {len(records)} 个素材、{count} 段动画、{frames} 个时间轴位置和 {still} 个静帧标记")
 
 

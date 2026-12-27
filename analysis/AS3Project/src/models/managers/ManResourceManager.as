@@ -1235,7 +1235,8 @@ package models.managers
                   }
                   else
                   {
-                     _loc5_ = Texture.drawMcToTextures(_loc8_,false);
+                     var repeats:String = StillFrames.forNewEffect(param2,param3,_loc7_,_loc8_);
+                     _loc5_ = Texture.drawMcToTextures(_loc8_,false,1,1,false,null,false,repeats);
                   }
                   if(_loc7_.indexOf("ab_") == 0)
                   {

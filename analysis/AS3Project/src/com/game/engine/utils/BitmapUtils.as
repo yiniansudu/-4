@@ -2,6 +2,7 @@ package com.game.engine.utils
 {
    import flash.display.Bitmap;
    import flash.display.BitmapData;
+   import flash.display.DisplayObject;
    import flash.display.MovieClip;
    import flash.display.Sprite;
    import flash.geom.Matrix;
@@ -119,6 +120,7 @@ package com.game.engine.utils
          {
             repeats = null;
          }
+         var parts:Vector.<DisplayObject> = repeats == StillFrames.FRESH_EFFECT ? new Vector.<DisplayObject>() : null;
          var _loc22_:Rectangle = new Rectangle();
          var _loc24_:Sprite = new Sprite();
          _loc24_.addChild(param1);
@@ -254,6 +256,10 @@ package com.game.engine.utils
                if(_loc22_.height <= 0)
                {
                   _loc22_.height = 1;
+               }
+               if(repeats && parts && !StillFrames.unchangedParts(param1,_loc13_,parts))
+               {
+                  repeats = null;
                }
                // 时间轴和矩形照常推进，仅在必经去重的路径上标记静帧。
                if(repeats && _loc19_ > 0 && repeats.charAt(_loc19_) == "1" && _loc22_.equals(_loc25_[_loc19_ - 1]))

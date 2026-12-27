@@ -2,6 +2,10 @@ package com.game.engine.utils
 {
    import com.adobe.crypto.MD5;
    import com.game.net.AssetItem;
+   import flash.display.DisplayObject;
+   import flash.display.MovieClip;
+   import flash.display.Shape;
+   import flash.utils.getQualifiedClassName;
    import flash.utils.ByteArray;
    import flash.utils.Endian;
 
@@ -70,9 +74,60 @@ package com.game.engine.utils
          return null;
       }
 
-      // 仅作本地缓存键。保留文件头、所有指令和符号映射，只排除静态位图的像素负载。
+      // 仅用于 buildRemain 新建的未换装实例。第 1 帧脚本照常设置 draw_man。
+      internal static const FRESH_EFFECT:String = "0111111010101010101010111010111";
+
+      public static function forNewEffect(item:AssetItem, man:int, action:String, clip:MovieClip) : String
+      {
+         if(man != 2001 || action != "effect5_1" || item.url != "assets/man/2001/1V500_1.swf" ||
+            getQualifiedClassName(clip) != action || clip.totalFrames != FRESH_EFFECT.length)
+         {
+            return null;
+         }
+         return matches(item,1454503,"e31b50a0ae9a25dd1e9acd010e452d45",true) ? FRESH_EFFECT : null;
+      }
+
+      // 这个版本的每个外观部件在初始帧均为一条单子节点链，末端是 Shape。
+      // 包括嵌套的 fashion_yf12。引用仅在本次同步转换中保留。
+      internal static function unchangedParts(clip:MovieClip, frame:int, parts:Vector.<DisplayObject>) : Boolean
+      {
+         if(clip.currentFrame != frame || clip.numChildren != 105)
+         {
+            return false;
+         }
+         var index:int = 0;
+         for(var i:int = 0; i < clip.numChildren; ++i)
+         {
+            var node:DisplayObject = clip.getChildAt(i);
+            while(true)
+            {
+               if(frame == 1)
+               {
+                  parts.push(node);
+               }
+               else if(index >= parts.length || parts[index] !== node)
+               {
+                  return false;
+               }
+               ++index;
+               if(node is Shape)
+               {
+                  break;
+               }
+               var part:MovieClip = node as MovieClip;
+               if(!part || part.numChildren != 1 || part.currentFrame != 1 || part.isPlaying)
+               {
+                  return false;
+               }
+               node = part.getChildAt(0);
+            }
+         }
+         return index == 217 && index == parts.length;
+      }
+
+      // 仅作本地缓存键。保留文件头、所有指令和符号映射，排除静态位图负载。
       // 不修改加载器字节，不保存任何图片引用。陌生版本或不完整数据走原始绘制。
-      private static function matches(item:AssetItem, length:uint, key:String) : Boolean
+      private static function matches(item:AssetItem, length:uint, key:String, vectors:Boolean = false) : Boolean
       {
          try
          {
@@ -107,7 +162,9 @@ package com.game.engine.utils
                   return MD5.hashBinary(kept) == key;
                }
                // DefineBitsJPEG3 / DefineBitsLossless2 的标签头和角色 ID 仍参与匹配。
-               if((tag == 35 || tag == 36) && size > 2)
+               // 仅 2001 另跳过 DefineShape 1–4 的静态绘图数据，保留 ID。形变、脚本和时间轴不省略。
+               if(size > 2 && (tag == 35 || tag == 36 ||
+                  (vectors && (tag == 2 || tag == 22 || tag == 32 || tag == 83))))
                {
                   kept.writeBytes(data,start,data.position + 2 - start);
                   start = data.position + size;

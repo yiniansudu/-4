@@ -7,18 +7,15 @@ import re
 from collections import defaultdict
 
 if __package__:
-    from .check_timelines import inspect
+    from .check_timelines import ROLE, ROLE_HASH, inspect
     from .compare import checked_combat, require
     from .stats import actors, fire_casts, fire_duration, fire_times, validate
     from .summary import ROOT, read, trace_events
 else:
-    from check_timelines import inspect
+    from check_timelines import ROLE, ROLE_HASH, inspect
     from compare import checked_combat, require
     from stats import actors, fire_casts, fire_duration, fire_times, validate
     from summary import ROOT, read, trace_events
-
-ROLE = "2001/1V500_1"
-ROLE_HASH = "7b2978d9d84bcbfd56d7459a3d74edccc96d929e04bb769898a867d7589d74a3"
 
 
 def intersection(rows, lo, hi):
