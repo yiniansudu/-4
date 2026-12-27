@@ -56,5 +56,24 @@ def augment(src, wrap, change):
     )
 
 
+def observe(src, wrap, change):
+    augment(src, wrap, change)
+    wrap("com/game/engine/core/GameFrame", "onEnterFrame", "name", tag="frameHandler")
+    wrap("com/game/engine/core/GameFrame", "__enterFrame", "name", "int(param1)", tag="logicalStep")
+    wrap("com/game/engine/animation/Juggler", "advanceTime", "_animatables.length", tag="juggler")
+    wrap("viewers/container/SWBattleMap", "onEnter", tag="battleTick")
+    wrap("utils/Physics", "step", tag="physics")
+    wrap("viewers/container/BattleMapBase", "checkCollide", tag="collision")
+
+
+def loop(src):
+    instrument(src, observe, only_extra=True)
+
+
 if __name__ == "__main__":
-    build(level)
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--loop", action="store_true", help="另计实际帧回调、逻辑步和碰撞")
+    args = parser.parse_args()
+    build(loop if args.loop else level)

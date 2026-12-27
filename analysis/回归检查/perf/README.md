@@ -12,7 +12,7 @@ $bench = 'analysis/回归检查/performance.py'
 $tools = 'analysis/回归检查/perf'
 python -B -X utf8 "$tools/check_timelines.py"
 Push-Location analysis/回归检查
-try { python -B -X utf8 -m unittest perf.test_stats perf.test_compare perf.test_frames perf.test_gpu perf.test_encounters perf.test_entry perf.test_replay perf.test_stagger perf.test_scenes perf.test_saves } finally { Pop-Location }
+try { python -B -X utf8 -m unittest perf.test_stats perf.test_compare perf.test_frames perf.test_gpu perf.test_encounters perf.test_entry perf.test_replay perf.test_stagger perf.test_scenes perf.test_saves perf.test_trace_windows } finally { Pop-Location }
 python -B -X utf8 $bench smoke
 python -B -X utf8 $bench battle --repeat 2
 python -B -X utf8 "$tools/summary.py"
@@ -136,6 +136,24 @@ rush、rushDense 在首次可控时只派发一次 U。首招会前冲并触发�
 ## 诊断副本
 
 在根目录分别运行 `python -B -X utf8 analysis/回归检查/perf/脚本名.py`。`diagnose` 用于进关与逐对比较，`resource_trace` 用于反复重进与存量，`combat_trace` 用于逐阵营、技能、AI、BUFF 和背包观察，`check_frames` 对有提示的动画再绘一次原画，按相邻原图的全图比较核验输出共享关系，并复核被提前否决的位图。它们仅向新建的 `builds/trace-*` 源码副本插桩。按程序输出的路径显式给 `--build`，先冒烟再跑对应场景。`trace.json` 每组五项为标签、起止毫秒、明细、附加计数。`summary.py --detail` 可核对阶段。`check_timelines.py` 只读审计六个素材、版本、时间轴及静帧表。修改素材必须重新审查脚本、嵌套时间轴、原画和回退条件。
+
+### 复核主循环、实际绘制与子动画
+
+以下为单独的诊断实验。在根目录把 `$tools` 设为 `analysis/回归检查/perf`。选择一条对应的构建命令，保留它输出的 SWF 路径。在 performance.py 用同一个 `--build` 参数先 smoke，再按需分别运行 battle、dense 或 upgrade。分析命令中的报告前缀需替换为对应的实际值。诊断样本不能进入干净版本的计时配对。
+
+~~~powershell
+python -B -X utf8 "$tools/raster_trace.py"
+python -B -X utf8 "$tools/level_trace.py" --loop
+python -B -X utf8 "$tools/effect_trace.py"
+
+python -B -X utf8 "$tools/trace_windows.py" raster 位图诊断报告前缀
+python -B -X utf8 "$tools/trace_windows.py" loop 经验诊断报告前缀
+python -B -X utf8 "$tools/trace_windows.py" effects 子动画诊断报告前缀
+~~~
+
+- raster 只看 onLoadC1 范围内且排在其返回记录之前的转换。positions 是总时间轴位置，draws 是实际调用次数，area 是实际绘制的矩形面积之和。bounds 和 dedup 已包含在 raster 时间内。
+- loop 用第一次经验增加所在帧及相邻两帧，与每类回调取时间交集。主循环外的毫秒数包含等待和未记录活动。逻辑步、物理、碰撞与死亡处理会嵌套。未执行的阶段显示 null。普通地图在预编译库中，SWBattleMap 是额外的对照。
+- effects 针对原始默认服装。仅在诊断副本对两个片段强制走原来完整的绘制路径。通过原始特效图片、直接子实例和当前帧复核连续 ShowFrame 处是否相同。检查素材 SHA-256 和输出矩形。额外观察和绘制耗时不能当作播放器的实际收益，也不能据此给任意角色或装备开启复用。
 
 ### 输入与位图工作量
 
