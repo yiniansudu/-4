@@ -919,6 +919,7 @@ package
             var capacityModel:Object = domain.getDefinition("models.managers.UserModelManager")["getIns"]();
             var capacityPlayer:Object = capacityModel.getCurretPlayerInfo();
             fileHandler.note("R8_ITEM_CAPACITY " + capacityPlayer.itemsBag.itemCount + " " + capacityPlayer.itemsBag.itemVos.length + " " + capacityPlayer.getIsItemBgFull());
+            fileHandler.note("R8_EQUIP_CAPACITY " + capacityPlayer.equipsBag.itemCount + " " + capacityPlayer.equipsBag.itemVos.length + " " + capacityPlayer.getIsEquipBgFull());
          }
          if(a[1] == "r8-asset-error") {
             var bundleClass:Class = domain.getDefinition("com.game.net.BundleLoader") as Class;
@@ -942,6 +943,39 @@ package
                var dropDisplay:DisplayObjectContainer = testDrop.display as DisplayObjectContainer;
                fileHandler.note("R8_DROP_ERROR_MARKER " + (dropDisplay ? dropDisplay.numChildren : -1));
             },8500);
+         }
+         if(a[1] == "r8-water-drops") {
+            var waterIds:Array = [211121001,214121001,212121001,213121001,178100001];
+            var waterNames:Array = ["red-carp", "yellow-eel", "white-eel", "black-bream", "linglong-scale"];
+            var waterItems:Array = [];
+            var waterEntities:Array = [];
+            var waterDropClass:Class = domain.getDefinition("models.vo.DropVO") as Class;
+            var waterEntityClass:Class = domain.getDefinition("viewers.entitys.others.DropEntity") as Class;
+            var waterItemClass:Class = domain.getDefinition("models.vo.players.ItemVo") as Class;
+            for(var waterIndex:int = 0; waterIndex < waterIds.length; waterIndex++) {
+               var waterDrop:Object = new waterDropClass();
+               waterDrop.id = waterIds[waterIndex];
+               waterDrop.num = 1;
+               if(waterIndex < 4) {
+                  var waterItem:Object = new waterItemClass();
+                  waterItem.id = waterIds[waterIndex];
+                  waterDrop.itemvo = waterItem;
+               }
+               var waterEntity:Object = new waterEntityClass();
+               waterEntity.drop(waterDrop);
+               waterItems.push(waterNames[waterIndex]);
+               waterEntities.push(waterEntity);
+            }
+            setTimeout(function():void {
+               for(var waterResultIndex:int = 0; waterResultIndex < waterEntities.length; waterResultIndex++) {
+                  var waterDisplay:DisplayObjectContainer = waterEntities[waterResultIndex].display as DisplayObjectContainer;
+                  var waterChild:DisplayObject = waterDisplay && waterDisplay.numChildren > 0 ? waterDisplay.getChildAt(0) : null;
+                  var waterBitmap:Bitmap = waterChild as Bitmap;
+                  fileHandler.note("R8_WATER_DROP " + waterItems[waterResultIndex] + " " +
+                     (waterBitmap ? "bitmap " + waterBitmap.bitmapData.width + "x" + waterBitmap.bitmapData.height :
+                     (waterChild ? getQualifiedClassName(waterChild) : "empty")));
+               }
+            },12000);
          }
          if(a[1] == "taskframes") {
             var taskRoot:DisplayObject = find(stage,"modules.task::TaskModule");
