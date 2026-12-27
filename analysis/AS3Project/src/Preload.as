@@ -207,8 +207,22 @@ package
          stage.addEventListener(Event.DEACTIVATE,observeFocus);
          if(stage.nativeWindow)
          {
+            stage.nativeWindow.addEventListener(Event.RESIZE,fitDirectClient);
             stage.nativeWindow.addEventListener(Event.ACTIVATE,observeFocus);
             stage.nativeWindow.addEventListener(Event.DEACTIVATE,observeFocus);
+         }
+      }
+
+      // Windowed HD temporarily hands a same-size client to AIR. Keep the
+      // logical stage and all game coordinates intact, including hit testing.
+      private function fitDirectClient(event:Event) : void
+      {
+         if(!stage || !stage.nativeWindow || stage.displayState != "normal") return;
+         var sx:Number = stage.stageWidth / 940;
+         var sy:Number = stage.stageHeight / 590;
+         if(sx >= 1 && sy >= 1 && Math.abs(sx - sy) < 0.004)
+         {
+            scaleX = scaleY = Math.min(sx,sy);
          }
       }
 

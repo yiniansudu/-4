@@ -174,7 +174,7 @@ def prepare():
     (SANDBOX / "explorer-display").mkdir(exist_ok=True)
     if (SANDBOX / "explorer-display").resolve() != SANDBOX.resolve() / "explorer-display":
         raise RuntimeError("高清测试目录指向外部")
-    for name in ("launch.py", "window_bar.py", "magpie-hd.default.json"):
+    for name in ("launch.py", "window_bar.py", "direct_surface.py", "magpie-hd.default.json"):
         shutil.copy2(PROJECT / "explorer-display" / name, SANDBOX / "explorer-display" / name)
     shutil.copy2(PROJECT / "Start-Game.cs", SANDBOX / "Start-Game.cs")
     for name in ("launcher.swf", "ZaomengExploreQuality.xml"):

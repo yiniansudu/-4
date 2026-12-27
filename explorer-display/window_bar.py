@@ -51,14 +51,20 @@ def session_command(win, game, source, magpie, command):
 
 
 class WindowBar:
+    surface = None
+    background = False
+
     def __init__(self, win, source, game, magpie, scaled_window, capture_window, *, explore=False):
+        self.win, self.source = win, source
         self.explore = explore
+        if explore:
+            from direct_surface import DirectSurface
+            self.surface = DirectSurface(self)
         self.activation = dict(attempts=0, refused=0, modal=0, caption=0)
         self.enabled = win('IsWindowEnabled', w.BOOL, w.HWND)
         self.visible = win('IsWindowVisible', w.BOOL, w.HWND)
         self.popup = win('GetLastActivePopup', w.HWND, w.HWND)
         self.owner = win('GetWindow', w.HWND, w.HWND, w.UINT)
-        self.win, self.source = win, source
         self.game, self.magpie, self.scaled_window = game, magpie, scaled_window
         self.capture_window = capture_window
         self.was_minimized = False
@@ -242,7 +248,7 @@ class WindowBar:
     def direct_input(self, foreground, scaled, now):
         # Don't activate anything or forward a mouse message. Remove only our
         # own conflicting scale surface. AIR receives both halves of the next
-        # physical press at native size before HD may resume.
+        # physical press with AIR fitted to exactly the previous render area.
         if (not foreground or not scaled or self.suspended == scaled or self.drag
                 or self.iconic(self.source) or now < self.minimize_sent or
                 not self.enabled(self.source) or self.get_prop(scaled, 'Magpie.SrcHWND') != self.source
@@ -254,16 +260,29 @@ class WindowBar:
             self.foreign_since = now
             self.obstruction = (foreground, scaled)
         elif (now - self.foreign_since >= .18 and self.capture_window() == scaled
-              and self.foreground() == foreground and self.post(scaled, 0x0010, 0, 0)):
+              and self.foreground() == foreground
+              and (not self.surface or self.surface.remember(scaled))
+              and self.post(scaled, 0x0010, 0, 0)):
             self.suspend_time = now
             self.suspended = scaled
             self.restore_pending = True
             self.ready_since = None
             self.activation['direct'] = self.activation.get('direct', 0) + 1
+            if self.surface:
+                self.surface.cover(self.surface.target)
+                # Close is asynchronous. Check again before the next ordinary
+                # 50 ms tick so the smaller source doesn't show for a full tick.
+                for _ in range(8):
+                    if not self.capture_window():
+                        self.surface.fit()
+                        self.surface.clear_preview()
+                        self.suspended = None
+                        break
+                    time.sleep(.002)
 
     def place(self, placement):
         if not self.shown or self.placement != placement:
-            self.move(self.caption, w.HWND(-1), *placement, 0x0050)
+            self.move(self.caption, w.HWND(-2 if self.background else -1), *placement, 0x0250 if self.explore else 0x0050)
             self.shown, self.placement = True, placement
 
     def toggle_strip(self):
@@ -350,8 +369,14 @@ class WindowBar:
         if scaled and foreground == scaled and not self.restore_pending:
             self.activate_source(scaled)
             foreground = self.foreground()
+        if self.surface:
+            self.surface.update(scaled, now)
         if self.explore and self.suspended:
             if self.capture_window() != self.suspended:
+                if self.surface and not self.capture_window():
+                    self.surface.fit()
+                if self.surface:
+                    self.surface.clear_preview()
                 self.suspended = None
             elif now - self.suspend_time >= 2.0:
                 # A posted WM_CLOSE is not confirmation. Never toggle a live
@@ -360,6 +385,8 @@ class WindowBar:
                 self.restore_pending = False
                 self.suspended = None
                 self.foreign_since = now + 8
+                if self.surface:
+                    self.surface.clear_preview()
         if self.restore_pending and not self.suspended:
             if foreground in (self.caption, scaled) and foreground:
                 # Only hand back activation from windows belonging to this session.
@@ -379,6 +406,10 @@ class WindowBar:
                     if (self.send_timeout(self.source, 0, 0, 0, 2, 100, c.byref(result))
                             and self.foreground() == self.source and not self.capture_window()):
                         self.restore_pending = False
+                        if self.surface and not self.surface.resume(now):
+                            self.restore_pending = True
+                            self.ready_since = None
+                            return
                         sent = self.send_hotkey(1)
                         if self.explore:
                             self.activation['restoreSent'] = bool(sent)
@@ -392,9 +423,18 @@ class WindowBar:
             self.last_active = now
         active = now - self.last_active < 0.45
         if self.explore:
-            if foreground not in (self.source, self.caption, scaled) and pid.value not in (self.game.pid, self.magpie.pid):
+            foreign = (not foreground or (foreground not in (self.source, self.caption, scaled)
+                       and pid.value not in (self.game.pid, self.magpie.pid)))
+            if self.background != foreign:
+                self.background = foreign
+                self.placement = None
+            if foreign:
                 self.direct_input(foreground, scaled, now)
-                self.hide()
+                if (scaled and not self.restore_pending and self.enabled(self.source)
+                        and self.get_prop(scaled, 'Magpie.Windowed') and self.get_rect(scaled, c.byref(rect))):
+                    self.display_strip(scaled, rect, True)
+                else:
+                    self.hide()
                 return
             self.foreign_since = None
             if not self.enabled(self.source) or foreground not in (self.source, scaled, self.caption):
@@ -478,6 +518,8 @@ class WindowBar:
         return self.default(hwnd, message, wp, lp)
 
     def dispose(self):
+        if self.surface:
+            self.surface.clear_preview()
         if self.foreground_hook:
             self.unhook(self.foreground_hook)
         if self.restore_hook:
