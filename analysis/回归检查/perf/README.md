@@ -32,6 +32,7 @@ python -B -X utf8 "$tools/summary.py"
 ~~~powershell
 python -B -X utf8 analysis/回归检查/perf/replay.py first
 python -B -X utf8 analysis/回归检查/perf/replay.py firstDense
+python -B -X utf8 analysis/回归检查/perf/replay.py battleRest
 python -B -X utf8 analysis/回归检查/perf/replay.py battle
 python -B -X utf8 analysis/回归检查/perf/replay.py dense
 python -B -X utf8 analysis/回归检查/perf/replay.py fire
@@ -108,6 +109,7 @@ python -B -X utf8 "$tools/summary.py" --detail $prefixes[0]
 |rush、rushDense|朱雀街、未央宫，首次可控立即向前按一次 U。须确认动作 72、耗蓝 19、实际前冲和刷出活敌，记录施法及位移|
 |cast、castDense|两关首次可控按 A 左移，在松开后第一个可控待机帧按 U，按计划在 19200 ms 再放。完整观察区段无活敌、命中与受击，两次均须在 1.5 秒内出现动作 72 且真实耗蓝 19|
 |stagger|未央宫接敌后在掉血、受击动作 5 且不可操作时只按一次 U。须核对按下、松开和恢复可控，另报 1.5 秒内是否真的施法|
+|battleRest|单进程连续五次朱雀街 battle。核对每圈 6 个死亡、峰值 3 个活敌、连击、两次 U 实际扣蓝、开包、回图和静置。固定 54 秒再次选关，每进程约 284 秒|
 |battle、dense|朱雀街和未央宫。行走、跳跃、普攻、两次 U、开关背包、回图。用实际关卡、角色移动、敌人、掉血或死亡、连击、技能挂接状态与耗蓝核对|
 |bare、visual|相同操作，前者关掉角色观察以估计开销，后者保留六处截图与显示树。两者都不纳入交付对照|
 |burst、burstLong|未央宫按在场敌人决定移动、普攻和技能，自然蓄力后发空格。需达到阈值、归零、实际无双开启和持续期结束（至少 14 秒）。长版只增加 100 次追击决策，退出及检查向后平移 22.5 秒|
@@ -236,6 +238,7 @@ python -B -X utf8 "$tools/role_trace.py" --check @prefixes --kit $kit
 ### 资源与 GPU 分开观察
 
 - resource_trace.py --buffers 在 --owners 的插桩基础上增加版本检查诊断。用生成物先跑 smoke，再跑 cross。summary.py --detail 列出 keyMemory，先核对每次匹配、输入位置、复制与结构字节。每个事件的明细为 URL、原长、复制长、结束长度、提取长、原位置及结束位置，随后是六组 System.totalMemoryNumber 和 System.freeMemory，分别在读取 loaderInfo.bytes 之前和之后、复制后、提取后、哈希前、哈希后取样。相邻差分累加按 total 和 free 分列，单位字节。inventory 的 born 与 live 中 keyCopy 为临时副本累计创建数和采样时弱键可见数。各次分配不能直接相加当作驻留或泄漏，不能跨构建用插桩时长判断收益。
+- `performance.py battleRest` 沿用 battle 到 town 的操作时间。早窗为回图确认前 2250 ms，晚窗为选关后计划 50000 到 53500 ms 的实际派发时点，对应回图键后约 18.4–21.9 秒。原始报告 runs 下每个 cycles 的 early 和顶层内存值分别给出两个窗口的低点。窗口均要求至少 10 条进程采样。每圈 controls、back 分别为原战斗与回图帧统计，compare.py 统一用回图键后 1.5 秒复算 firstReturn 等字段。growthWS 为第五圈减第一圈的晚窗工作集低点，growthPrivate、growthHeap 和 growthHandles 同理。内存输出 MiB，原始 heapKiB 用 KiB。battleMax 与 battleOver100 分别为五圈战斗段的最大间隔和 ≥100 ms 合计。
 - `performance.py soak` 单进程约 21 分钟。每轮取从 closed 到 checkpoint 的静置窗。建议按连续每十圈比较 wsMiB、privateMiB、heapKiB 和 handles 的中位，同时复查每圈 whole.over100 和回图帧与写入重叠。测试壳保留帧、操作及死亡记录至进程退出，比较同样长度、相同采样的两组。不按工作集单项判断泄漏。
 - `performance.py cycleReload --from-cycle <报告前八位>` 单独验证已完成的 endurance 或 soak 干净计时轮。使用当次同版的构建（若非默认，请加同一 --build 参数）。必须保留 sandbox 中自动生成的匿名档、前一备份和关联记录。请在再次执行 run.py 清理临时目录前完成 cycleReload。会先从原始记录复核长测，再按会话日志定位匿名档，只读核对末次经验、长度和备份。将末档复制到全新随机名，单独重启进城核对经验、灵魂、装备、技能、背包及关卡记录。原始文件保持不动，不接受任意存档路径，不用于配对计时。
 - resource_trace.py --owners 在诊断副本记录构造数、弱引用可见数及 Juggler、BUFF、加载器等存量。运行该版本的 endurance 后检查 trace.json 中每个 inventory。弱键可见包含未被自然回收的对象。报告会给出有无持续增加的线索，不能只靠弱键或工作集认定泄漏。

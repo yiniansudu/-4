@@ -19,6 +19,7 @@ class ReplayTests(unittest.TestCase):
             set(replay.MODES),
             {
                 "battle",
+                "battleRest",
                 "dense",
                 "first",
                 "firstDense",

@@ -45,7 +45,7 @@ FIRST = ("first", "firstDense")
 RUSH = ("rush", "rushDense")
 CAST = ("cast", "castDense")
 RELOAD = {"gear": "gearReload", "field": "gearReload", "upgrade": "check"}
-MODES = FIRST + ("battle", "dense", "fire", "cross") + RUSH + CAST + tuple(RELOAD)
+MODES = FIRST + ("battle", "battleRest", "dense", "fire", "cross") + RUSH + CAST + tuple(RELOAD)
 
 
 def check_actor_frames(samples, frames):
@@ -279,7 +279,7 @@ def checked_session(run, folder):
 
 def measurements(run, folder, restart=None):
     frames, times = checked_session(run, folder)
-    if run["kind"] in cycles.COUNTS:
+    if run["kind"] in cycles.COUNTS or run["kind"] == "battleRest":
         samples = list(actors(folder / "actors.csv"))
         check_actor_frames(samples, frames)
         return cycles.measure(run, folder, samples, frames, times)
@@ -466,6 +466,8 @@ def describe(pairs):
         print(
             "entry、second、finalEntry 为首次、第二次和末次进关最大。firstWrite 为首次回图最大帧与写入重叠毫秒。"
         )
+        if "growthWS" in pairs[0][0][2]:
+            print("battleRest 的 growth 为第五圈与第一圈静置末段低点之差，early 为首尾两圈的早期低点。")
         print("回图按 1.5 秒窗口最大值汇总。last 为末次静置低点，内存为 MiB。阈值次数合计各圈全段。")
         print(
             "工作量为圈数、连续帧中可见的敌方掉血次数、确认死亡数、自身掉血次数、写入数、逐圈回图最大和对应写入重叠。"

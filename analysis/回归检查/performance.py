@@ -155,6 +155,20 @@ def session(game, profile, steps, kind, report):
             assert sum(event[0] == "inventory" for event in trace) == sum(
                 step[1] == "checkpoint" for step in steps
             )
+    if kind == "battleRest":
+        from perf.compare import check_actor_frames
+
+        samples = list(stats.actors(dest / "actors.csv"))
+        check_actor_frames(samples, frames)
+        log["cycles"] = cycles.battle_rest(
+            samples,
+            frames,
+            usage,
+            offset,
+            times,
+            log["observations"],
+            r.load(dest / "combat.json")["terminal"],
+        )
     if kind in CYCLES:
         samples = list(stats.actors(dest / "actors.csv"))
         log["cycles"] = []
@@ -694,6 +708,8 @@ def run_scene(game, mode, report):
             from perf import cycle_reload
 
             cycle_reload.reload_copy(game, report, session)
+        elif mode == "battleRest":
+            session(game, r.profile(), scenes.battle_rest(), mode, report)
         elif mode in CYCLES:
             session(game, r.profile(), scenes.cycles(CYCLES[mode], mode == "cross"), mode, report)
         elif mode in ("cast", "castDense", "rush", "rushDense"):
@@ -822,6 +838,7 @@ def main():
         choices=[
             "smoke",
             "battle",
+            "battleRest",
             "first",
             "firstDense",
             "cast",

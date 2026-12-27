@@ -105,6 +105,24 @@ def battle(probe=True):
     ]
 
 
+def battle_rest():
+    """Repeat the actual battle script, extending only the time spent in town."""
+    steps = list(r.BASE)
+    script = battle()[len(r.BASE) : -1]
+    for i in range(5):
+        offset = i * 54000
+        for when, cmd, *args in script:
+            if cmd == "exists":
+                args[0] += str(i)
+            steps.append([when + offset, cmd, *args])
+        steps += [
+            r.obs(49500 + offset, "closed" + str(i), r.BAG),
+            r.obs(61300 + offset, "rest" + str(i), TOWN),
+            [64800 + offset, "checkpoint"],
+        ]
+    return steps + [[65200 + offset, "exit"]]
+
+
 def fire_seed(fixture):
     """Only equip two additional first-level active skills in the anonymous starter."""
     role = fixture[0]["data"]["p1"]

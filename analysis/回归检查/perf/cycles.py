@@ -34,6 +34,87 @@ def verify_cycle(fight, level, press, release):
         raise ValueError("U 未对应动作 72 和实际扣蓝")
 
 
+def check_battle_steps(steps):
+    for i in range(5):
+        offset = i * 54000
+        required = {
+            11300: ["click", "s2"],
+            11500: ["perf", True],
+            38300: ["key", "keyUp", 67],
+            41000: ["key", "keyUp", 67],
+            42900: ["key", "keyUp", 13],
+            64800: ["checkpoint"],
+        }
+        for t in (27500, 31500):
+            required[t] = ["key", "keyDown", 85]
+            required[t + 350] = ["key", "keyUp", 85]
+        for t, label in (
+            (17100, "left"),
+            (40000, "bag"),
+            (48700, "town"),
+            (49500, "closed"),
+            (61300, "rest"),
+        ):
+            if steps.get(t + offset, [])[:2] != ["exists", label + str(i)]:
+                raise ValueError("缺少实战状态检查")
+        if any(steps.get(t + offset) != args for t, args in required.items()):
+            raise ValueError("实战输入或静置步骤不符")
+
+
+def verify_battle(fight, presses):
+    if (
+        fight["levels"] != [2]
+        or fight["peakLiving"] != 3
+        or fight["deaths"] != 6
+        or fight["combo"] <= 0
+        or 41 not in fight["states"]
+        or fight["position"][0] >= fight["position"][1]
+        or len(fight["spent"]) != 2
+        or len(presses) != 2
+    ):
+        raise ValueError("朱雀街实战未达到六次死亡、两次 U 和连击条件")
+    for event, (press, release) in zip(fight["spent"], presses):
+        verify_cycle(dict(levels=fight["levels"], spent=[event]), 2, press, release)
+
+
+def battle_rest(samples, frames, usage, offset, times, observations, deaths):
+    """Return one early and one late low point for each fully matched encounter."""
+    check_deaths(samples, deaths)
+    result = []
+    for i in range(5):
+        labels = ("left", "bag", "town", "closed", "rest")
+        if [observations[name + str(i)] for name in labels] != [False, True, True, False, True]:
+            raise ValueError("未按顺序实战、开关背包并回到城镇")
+        shift = i * 54000
+        start, back, town, rest, end = [times[x + shift] for x in (11300, 42900, 48700, 61300, 64800)]
+        rows = [x for x in samples if start < x["t"] <= end]
+        combatants = [x for x in rows if x["t"] < back]
+        fight = combat(combatants)
+        fight["deaths"] = sum(start < t < back for t, *_ in deaths)
+        fight["peakLiving"] = max(
+            sum(unit[1] > 0 for unit in x["enemies"].values()) for x in combatants
+        )
+        presses = [(times[x + shift], times[x + 350 + shift]) for x in (27500, 31500)]
+        verify_battle(fight, presses)
+        if any(x["state"] != -1 for x in rows if x["t"] > town - 2250):
+            raise ValueError("回图静置时仍有战斗角色")
+        result.append(
+            dict(
+                fight=fight,
+                whole=metrics(frames, start, end),
+                entry=metrics(frames, start, times[17100 + shift]),
+                controls=metrics(frames, times[18000 + shift], times[38300 + shift]),
+                back=metrics(frames, back, town),
+                early=resting(rows, usage, town - 2250, town, offset),
+                **resting(rows, usage, rest, end, offset),
+            )
+        )
+        for key in ("whole", "entry", "controls", "back"):
+            window = result[-1][key]
+            window["top"] = [list(item) for item in window["top"]]
+    return result
+
+
 def return_peak(frames, saves, sent):
     """Choose the earliest maximum, matching the frame-end convention."""
     end, peak = max(((t, dt) for t, dt in frames if sent < t <= sent + 1500), key=lambda row: row[1])
@@ -64,7 +145,7 @@ def measure(run, folder, samples, frames, times):
     rows = checked_usage(usage)
     offset, spread = align(marks.get("clocks", []), usage["created"])
     if (
-        len(entries) != COUNTS[kind]
+        len(entries) != (5 if kind == "battleRest" else COUNTS[kind])
         or usage["pid"] != run["pid"]
         or offset != run["alignOffsetMs"]
         or spread != run["clockSpreadMs"]
@@ -75,10 +156,35 @@ def measure(run, folder, samples, frames, times):
     saves = checked_saves(read(folder / "saves.json"), run)
     steps = {t: args for t, *args in run["steps"]}
     deaths = read(folder / "combat.json")["terminal"]
+    if kind == "battleRest":
+        check_battle_steps(steps)
+        observed = {
+            name + str(i): read(folder / f"obs-{name}{i}.json")
+            for i in range(5)
+            for name in ("left", "bag", "town", "closed", "rest")
+        }
+        raw = battle_rest(samples, frames, rows, offset, times, observed, deaths)
+        if observed != run["observations"] or entries != raw or len(deaths) != 30:
+            raise ValueError("朱雀街实战原始记录与摘要不符")
+        returns = [return_peak(frames, saves, times[42900 + i * 54000]) for i in range(5)]
+        peaks, overlaps = zip(*returns)
+        result = totals(run, deaths, saves, peaks, overlaps)
+        first, last = entries[0], entries[-1]
+        result.update(
+            earlyFirstWS=first["early"]["wsMiB"],
+            earlyLastWS=last["early"]["wsMiB"],
+            firstWS=first["wsMiB"],
+            growthWS=last["wsMiB"] - first["wsMiB"],
+            growthPrivate=last["privateMiB"] - first["privateMiB"],
+            growthHeap=(last["heapKiB"] - first["heapKiB"]) / 1024,
+            growthHandles=last["handles"] - first["handles"],
+            battleMax=max(x["controls"]["worst"] for x in entries),
+            battleOver100=sum(x["controls"]["over100"] for x in entries),
+        )
+        return result
     check_deaths(samples, deaths)
     peaks = []
     overlaps = []
-    hits = hurt = 0
     for i, data in enumerate(entries):
         plan = 11300 + i * 24500
         level = 3 if kind == "cross" and i % 2 else 2
@@ -116,8 +222,13 @@ def measure(run, folder, samples, frames, times):
         peak, overlap = return_peak(frames, saves, sent)
         peaks.append(peak)
         overlaps.append(overlap)
-        hits += len(fight["hits"])
-        hurt += len(fight["hurt"])
+    return totals(run, deaths, saves, peaks, overlaps)
+
+
+def totals(run, deaths, saves, peaks, overlaps):
+    entries = run["cycles"]
+    hits = sum(len(x["fight"]["hits"]) for x in entries)
+    hurt = sum(len(x["fight"]["hurt"]) for x in entries)
     last = entries[-1]
     return dict(
         entry=entries[0]["entry"]["worst"],

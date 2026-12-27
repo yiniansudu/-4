@@ -13,6 +13,7 @@ class ScriptTest(unittest.TestCase):
         for script in (
             scenes.burst,
             scenes.burstLong,
+            scenes.battle_rest,
             scenes.field_capacity,
             scenes.equipped,
             scenes.fire,
@@ -27,6 +28,18 @@ class ScriptTest(unittest.TestCase):
             with self.subTest(script=script):
                 self.assertTrue(all(x[0] < y[0] for x, y in zip(steps, steps[1:])))
                 self.assertEqual(steps[-1][1:], ["exit"])
+
+    def test_five_battles_repeat_existing_inputs(self):
+        seq = scenes.battle_rest()
+        source = [r for r in scenes.battle() if r[0] >= 11300 and r[1] in ("key", "perf", "click")]
+        actions = [r for r in seq if r[0] >= 11300 and r[1] in ("key", "perf", "click")]
+        self.assertEqual(actions, [[t + i * 54000, *args] for i in range(5) for t, *args in source])
+        self.assertEqual(
+            [t for t, cmd, *_ in seq if cmd == "checkpoint"], [64800 + i * 54000 for i in range(5)]
+        )
+        names = [r[2] for r in seq if r[1] == "exists" and r[0] >= 11300]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertEqual(seq[-1], [281200, "exit"])
 
     def test_same_soak_loop(self):
         seq = scenes.cycles(cycles.COUNTS["soak"])

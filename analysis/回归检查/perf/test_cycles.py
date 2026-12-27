@@ -1,6 +1,13 @@
 import unittest
 
-from .cycles import check_deaths, resting, return_peak, verify_cycle
+from .cycles import (
+    check_battle_steps,
+    check_deaths,
+    resting,
+    return_peak,
+    verify_battle,
+    verify_cycle,
+)
 
 
 class CycleTests(unittest.TestCase):
@@ -26,6 +33,40 @@ class CycleTests(unittest.TestCase):
         for bad in ([event, event], [[50, 6, 12, 3017, 100, 1]], [[50, 6, 11, 3017, 10, 1]]):
             with self.assertRaisesRegex(ValueError, "死亡"):
                 check_deaths(rows, bad)
+
+    def test_battle_rest_detects_missing_u_or_town(self):
+        from .scenes import battle_rest
+
+        steps = {t: command for t, *command in battle_rest()}
+        check_battle_steps(steps)
+        for t in [11300, 27500, 31850, 42900, 61300, 64800]:
+            with self.subTest(t=t), self.assertRaisesRegex(ValueError, "实战"):
+                check_battle_steps({**steps, t + 4 * 54000: ["checkpoint", "extra"]})
+
+    def test_full_battle_workload(self):
+        fight = dict(
+            levels=[2],
+            states=[41, 72],
+            position=[1, 250],
+            combo=3,
+            peakLiving=3,
+            deaths=6,
+            spent=[[200, 20, 19, 72], [4110, 137, 19, 72]],
+        )
+        presses = [(160, 510), (4100, 4450)]
+        verify_battle(fight, presses)
+        for bad in (
+            dict(levels=[3]),
+            dict(states=[72]),
+            dict(position=[1, 1]),
+            dict(combo=0),
+            dict(peakLiving=2),
+            dict(deaths=5),
+            dict(spent=fight["spent"][:1]),
+            dict(spent=list(reversed(fight["spent"]))),
+        ):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                verify_battle({**fight, **bad}, presses)
 
     def test_actual_cast(self):
         valid = dict(levels=[3], spent=[[100, 80, 19, 72]])
