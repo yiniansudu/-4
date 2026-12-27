@@ -259,7 +259,20 @@ def exercise(report, mode):
                 capture=output
                 hd("restored")
                 assert surface.preview is None
-                remove(output,"Magpie.Windowed")
+                # Exercise the actual caption command. Model only the compositor response.
+                commands=[]
+                def switch(command):
+                    commands.append(command)
+                    if command:
+                        assert prop(output,"Magpie.Windowed",1)
+                    else:
+                        assert remove(output,"Magpie.Windowed")
+                    return True
+                bar.send_hotkey=switch
+                bar.focus=lambda hwnd: hwnd==source
+                send=api("SendMessageW",c.c_ssize_t,w.HWND,w.UINT,w.WPARAM,w.LPARAM)
+                send(bar.caption,0x112,0xF030,0)
+                assert commands==[0]
                 bar.follow()
                 assert bar.full and bar.shown
                 bar.on_message(bar.caption,0x00A5,0,0)
@@ -268,6 +281,10 @@ def exercise(report, mode):
                 bar.follow()
                 report["toolbar"]=bar.shown
                 assert bar.shown
+                send(bar.caption,0x112,0xF030,0)
+                bar.follow()
+                assert commands==[0,1] and not bar.full and bar.shown
+                report["captionCommands"]=commands
             finally:
                 bar.dispose()
                 bar.destroy(output)

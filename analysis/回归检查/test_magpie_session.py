@@ -75,6 +75,28 @@ class SessionTests(unittest.TestCase):
         send.assert_called_once()
         proc.close()
 
+    def test_border_belongs_to_this_capture_only(self):
+        proc = self.idle()
+        classes = {30:launch.MAGPIE_CLASS, 31:'Magpie_ScalingBorderHelper'}
+        owners = {30:10,31:30}
+        def name(h, buf, size):
+            buf.value = classes[h]
+            return len(buf.value)
+        self.api.update(FindWindowExW=lambda parent,prev,*a:{None:31,31:30}.get(prev),
+                        GetClassNameW=name, GetWindow=lambda h,rel:owners[h],
+                        IsWindowVisible=lambda h:True)
+        self.assertTrue(proc.available_for(10))
+        self.assertFalse(proc.available_for(None))
+        owners[31] = 10
+        self.assertFalse(proc.available_for(10))
+        owners[31] = 30
+        owners[30] = 99
+        self.assertFalse(proc.available_for(10))
+        owners[30] = 10
+        classes[31] = 'Magpie_Main'
+        self.assertFalse(proc.available_for(10))
+        proc.close()
+
     def test_foreign_or_live(self):
         self.identity.return_value = False
         self.assertRaises(RuntimeError, self.idle)

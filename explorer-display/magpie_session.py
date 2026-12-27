@@ -83,6 +83,15 @@ class BorrowedMagpie:
                 if not source or owner(hwnd, 4) != source:
                     return False
             elif visible(hwnd):
+                # Magpie 0.13 creates visible top-level resize helpers. Verify
+                # helper -> scaling window -> this AIR, even if listed first.
+                if source and buf.value == 'Magpie_ScalingBorderHelper':
+                    output = owner(hwnd, 4)
+                    if (not output or self.window_pid(output) != self.pid
+                            or not name(output, buf, len(buf)) or buf.value != self.output_class
+                            or owner(output, 4) != source):
+                        return False
+                    continue
                 # The tray helper has a visible but empty toast even while idle.
                 if (buf.value != 'Magpie_Toast' or not rect(hwnd, c.byref(r))
                         or r.right != r.left or r.bottom != r.top):
