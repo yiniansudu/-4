@@ -647,7 +647,7 @@ def fallbacks(r):
         on=native(r.game,profile(),BASE+[[10900,"fixture"]]+enter[len(BASE):]+[[16500,"giftlist"],[17400,"exit"]])
         def dedup():
             d=load(off/"gifts.json")
-            expected=(2811,1824) if r.variant=="explore" else (2495,1604)
+            expected=(2811,1824) if r.game!=LEGACY_GAME else (2495,1604)
             assert (len(d["raw"]),len(d["kept"]))==expected,(len(d["raw"]),len(d["kept"]))
             return {"原条数":len(d["raw"]),"去商城重复后":len(d["kept"])}
         def unknown():
@@ -808,7 +808,7 @@ def execute(launcher, variant, selected, jobs=1):
         if drag:
             result.rows.update(run_isolated_group(variant, game, drag, play_behaviors))
         fallbacks(result)
-    if variant == "explore":
+    if game != LEGACY_GAME:
         from round_four import round_four
         round_four(result)
         from round_six import round_six
@@ -817,8 +817,12 @@ def execute(launcher, variant, selected, jobs=1):
         row["状态"] for row in result.rows.values()))}
 
 
+LEGACY_GAME = "game-a8094f3a99e03941.swf"
+
+
 def automatic_cases(rows, version):
-    if version == "stable":
+    if version == "stable" and ('StableGameFile = "' + LEGACY_GAME + '"') in (
+            PROJECT / "Start-Game.cs").read_text("utf-8-sig"):
         rows=[x for x in rows if x["方式"] != "探索自动"]
     automated={x["编号"] for x in rows if x["方式"] in ("自动","探索自动")}
     return rows, automated

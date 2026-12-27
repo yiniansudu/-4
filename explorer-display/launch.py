@@ -168,6 +168,9 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
         raise ValueError('只支持 hd 或 native。')
     app = project / '造梦西游4'
     game_file = selected_build(project, version)
+    # Round six promotes the resizable AIR/HD path with the game, including stable.
+    modern_window = game_file != 'game-a8094f3a99e03941.swf'
+
     adl = AIR_ENTRY if mode == 'hd' else AIR / 'bin/adl.exe'
     for path in (adl, AIR / 'runtime', app / descriptor, app / game_file, app / 'launcher.swf'):
         if not path.exists():
@@ -193,7 +196,7 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
         say(f'正在启动{label} {game_file}')
         say(f'本次会话 {session}')
         env = dict(os.environ, __COMPAT_LAYER='HIGHDPIAWARE')
-        if version == 'explore':
+        if modern_window:
             descriptor = explore_descriptor(app / descriptor, session)
         args = [str(adl), '-runtime', str(AIR / 'runtime'), '-nodebug', str(app / descriptor),
                 str(app), '--', session.name, game_file, profile,
@@ -208,7 +211,7 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
                     hwnd = find_window(SOURCE_CLASS, SOURCE_TITLE)
                     if hwnd and window_pid(hwnd) == game.pid and visible(hwnd):
                         shape = describe(hwnd)
-                        if (shape['width'], shape['height']) == (940, 590) or (version == 'explore' and min(shape['width'], shape['height']) > 0):
+                        if (shape['width'], shape['height']) == (940, 590) or (modern_window and min(shape['width'], shape['height']) > 0):
                             return hwnd
 
                 hwnd = await_value(source_window, 18, game)
@@ -244,7 +247,7 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
                                 raise RuntimeError('游戏窗口暂未响应，无法接入高清。')
                             if existing_magpie():
                                 raise RuntimeError('已运行其他 Magpie，请正常关闭它后重启本入口。')
-                            configure_magpie(session, version == 'explore')
+                            configure_magpie(session, modern_window)
                             magpie = subprocess.Popen([str(MAGPIE / 'Magpie.exe'), '-t'], cwd=MAGPIE,
                                                       creationflags=subprocess.CREATE_NO_WINDOW)
 
@@ -259,7 +262,7 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
                                 if target and visible(target):
                                     return target
 
-                            if version == 'explore':
+                            if modern_window:
                                 from window_bar import session_command
                                 key = api('GetAsyncKeyState', c.c_short, w.INT)
                                 ready_at = time.monotonic() + .75
@@ -291,7 +294,7 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
                         if magpie and magpie.poll() is None:
                             magpie.terminate()
                             magpie.wait(timeout=8)
-                        if version == 'explore' and game.poll() is None and window_pid(hwnd) == game.pid:
+                        if modern_window and game.poll() is None and window_pid(hwnd) == game.pid:
                             center_source(hwnd, fallback=True)
                             state['fallback'] = describe(hwnd)
                 write_json(report, state)
@@ -299,8 +302,8 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
                     try:
                         from window_bar import WindowBar
                         controls = WindowBar(api, hwnd, game, magpie, scaled_window, capture_window,
-                                             explore=version == 'explore')
-                        if version == 'explore':
+                                             explore=modern_window)
+                        if modern_window:
                             state['activation'] = controls.activation
                         state['controls'] = True
                         write_json(report, state)

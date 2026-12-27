@@ -43,7 +43,7 @@ def windows(report,launcher,name,version):
                 v=launcher.describe(h)
                 data[key]=[v[k] for k in ("left","top","width","height")]
             rect("start")
-            if version=="stable":
+            if report["game"]==run.LEGACY_GAME:
                 assert not data["resize"] and not data["maximize"]
                 return
             assert data["resize"] and data["maximize"]
@@ -69,7 +69,7 @@ def windows(report,launcher,name,version):
         d=launcher.run(mode,run.SANDBOX,run.DESCRIPTOR,name,run.BASE+[[t,"r3-xumi",label,[],[]] for t,label in
             [(11900,"start"),(12900,"size"),(14200,"max"),(18100,"normal")]]+[[19800,"exit"]],version)
         data["world"]=[run.get_obs(d,k)["world"] for k in ("start","size","max","normal")]
-        if version=="explore":
+        if report["game"]!=run.LEGACY_GAME:
             for key,world in zip(("start","sized","max","normal"),data["world"]):
                 width,height=data[key][2:]
                 ratio=min(width/940,height/590)
@@ -79,7 +79,8 @@ def windows(report,launcher,name,version):
         assert data and run.result_ok(d) and run.load(d/"explorer-display.json")["game_exit"]==0
 
 
-def exercise(report, mode, launcher=None):
+def exercise(report, mode, launcher=None, version="explore"):
+    if mode=="stable": version="stable"
     launcher=launcher or run.prepare()
     if ":" in mode:
         mode,build=mode.split(":")
@@ -92,7 +93,7 @@ def exercise(report, mode, launcher=None):
         old=launcher.selected_build(run.SANDBOX,"explore")
         cs.write_bytes(cs.read_bytes().replace(old.encode(),game.encode()))
     else:
-        game,digest=run.copy_build(launcher,"stable" if mode=="stable" else "explore")
+        game,digest=run.copy_build(launcher,version)
     report.update(game=game,sha256=digest,sessions=[])
     name=run.profile(seed)
 
@@ -105,7 +106,7 @@ def exercise(report, mode, launcher=None):
     def snap(t,label,action="",value=0):
         return [t,"r3-six",label,action,value]
     if mode in ("windows","stable"):
-        windows(report,launcher,name,"stable" if mode=="stable" else "explore")
+        windows(report,launcher,name,version)
     elif mode=="cave":
         d=play([[12000,"notify","cmdCreateBattle",23],[18200,"shot"],[22000,"shot"],[22900,"exit"]])
         # Compare the five glyphs against manually verified stage captures.
@@ -237,7 +238,7 @@ def round_six(result, launcher):
         original=launcher.write_json,launcher.existing_magpie
         def check():
             try:
-                exercise(data,mode,launcher)
+                exercise(data,mode,launcher,result.variant)
                 assert data["game"]==result.game
                 return {k:v for k,v in data.items() if k!="sessions"}
             finally:

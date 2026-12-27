@@ -6,7 +6,7 @@ using System.Text;
 
 internal static class StartGame
 {
-    private const string StableGameFile = "game-a8094f3a99e03941.swf";
+    private const string StableGameFile = "game-fa0875e046a5a5d3.swf";
     private const string ExplorerGameFile = "game-fa0875e046a5a5d3.swf";
     private const string RuntimeRoot = @"D:\Codex\Tools\AIR-Runtime-30.0.0.107";
 

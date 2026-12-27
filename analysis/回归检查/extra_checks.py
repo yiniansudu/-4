@@ -4,7 +4,7 @@ import re
 import uuid
 import xml.etree.ElementTree as ET
 
-from run import (APP, BASE, BAG, GIFT_VIEW, WARN, click, count, get_obs, get_state, goods,
+from run import (LEGACY_GAME, APP, BASE, BAG, GIFT_VIEW, WARN, click, count, get_obs, get_state, goods,
                  load, log, native, nth, probes, profile, result_ok, state)
 
 
@@ -35,7 +35,7 @@ def alpaca(r):
             d = get_obs(dest, label)
             assert d["open"] and d["id"] == 478 and d["copy"] == 1008, (label, d)
             assert d["enter"], (label, d)
-            if r.game == "game-a8094f3a99e03941.swf":
+            if r.game == LEGACY_GAME:
                 assert "今日可挑战次数" in d["text"], (label, d)
             else:
                 assert d["text"].strip() == "挑战次数不限", (label, d)
@@ -363,7 +363,7 @@ def reward_eggs(r):
 
 def pet_shop(r):
     from run import HERE
-    expected=load(HERE/"fixtures"/("探索斗宠商店.json" if r.variant=="explore" else "斗宠商店.json"))
+    expected=load(HERE/"fixtures"/("探索斗宠商店.json" if r.game!=LEGACY_GAME else "斗宠商店.json"))
     item=143300013
     def seed(f):
         f[0]["data"].update(petArenaCoin=1500,shopBuyNum={"6024":9})
