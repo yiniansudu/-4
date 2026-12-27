@@ -10,9 +10,9 @@ from pathlib import Path
 from uuid import uuid4
 
 if __package__:
-    from .compare import MODES, describe, load, pair, read, require
+    from .compare import MODES, RELOAD, describe, load, pair, read, require
 else:
-    from compare import MODES, describe, load, pair, read, require
+    from compare import MODES, RELOAD, describe, load, pair, read, require
 
 
 HERE = Path(__file__).resolve().parents[1]
@@ -59,7 +59,10 @@ def benchmark(mode, repeats, baseline):
     result.check_returncode()
     (key,) = re.findall(r"ZaomengRegression-([a-f0-9]{32})\.json", result.stdout)
     data = read(HERE / "sandbox/reports" / ("ZaomengRegression-" + key + ".json"))
-    require(data["mode"] == mode and len(data["runs"]) == repeats, "模式或轮数不符")
+    require(
+        data["mode"] == mode and len(data["runs"]) == repeats * (2 if mode in RELOAD else 1),
+        "模式或轮数不符",
+    )
     require((data["sha256"] == DIGEST) == (baseline is not None), "加载版本异常或两版相同")
     return key
 

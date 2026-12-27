@@ -38,9 +38,14 @@ python -B -X utf8 analysis/回归检查/perf/replay.py rush
 python -B -X utf8 analysis/回归检查/perf/replay.py rushDense
 python -B -X utf8 analysis/回归检查/perf/replay.py cast
 python -B -X utf8 analysis/回归检查/perf/replay.py castDense
+python -B -X utf8 analysis/回归检查/perf/replay.py upgrade
+python -B -X utf8 analysis/回归检查/perf/replay.py gear
+python -B -X utf8 analysis/回归检查/perf/replay.py field
 ~~~
 
 first、firstDense 的重点是从选关到实际右移。对照从原始帧、角色记录、可控标记与内部按键重算，要求按住窗口中每帧都有同一关的存活角色。battle、dense 检查常规战斗。rush、rushDense 在首个可控帧按 U，突进后须出现活敌。cast、castDense 先按 A 移到左侧，松开后第一次恢复可控待机时按 U，间隔数秒再按一次。必须两次消耗 19 点蓝并观察到动作 72，且全程无活敌。clickToCast 从选关计到首次观察到耗蓝和相应动作，包含加载和可能的转身等待。cast 和 warm 分别从对应的 U 派发时点起算，afterKey 和 afterWarm 是各自按下后 1.5 秒的最长帧。均为应用内观测。
+
+upgrade、gear、field 每轮均启动独立的第二进程验证重载。主进程序号为 .1、.3 等，第二进程不计为新一轮。upgrade 用首次从 6 级升到 7 级的实际帧，与同帧死亡和重启经验核对。three 是该帧及随后两帧合计。gear 在城镇点开背包，field 在无活敌的朱雀街用 C 开包。两种脚本均重验八次换装、再开和重载后的装备、背包、战力和 BUFF。typical 和 worst 为穿脱后各 1.5 秒内最长帧的中位和最大值。overlap 是升级间隔或换装 ≥100 ms 间隔与沙盒写入的交集总长，保留原始长帧。所有这些命令都要求退出与保护检查成功。
 
 复跑脚本只读取本地 Git 的 8ab0db11 里的原探索 SWF，核对完整 SHA-256，保存到唯一的 builds/reference-* 目录。历史深度不足时需有包含该提交的本地仓库。不会访问远端、切换工作树或替换正式入口。配对结果分开解释，不能把死亡数和实际用蓝次数不同的场次当作相同战斗负载。
 

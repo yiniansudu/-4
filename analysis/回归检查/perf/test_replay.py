@@ -17,8 +17,34 @@ class ReplayTests(unittest.TestCase):
     def test_supported_modes(self):
         self.assertEqual(
             set(replay.MODES),
-            {"battle", "dense", "first", "firstDense", "cast", "castDense", "rush", "rushDense"},
+            {
+                "battle",
+                "dense",
+                "first",
+                "firstDense",
+                "cast",
+                "castDense",
+                "rush",
+                "rushDense",
+                "gear",
+                "field",
+                "upgrade",
+            },
         )
+
+    def test_reload_process_count(self):
+        with (
+            patch.object(replay.subprocess, "run") as run,
+            patch.object(replay, "read") as read,
+            patch("builtins.print"),
+        ):
+            key = "3" * 32
+            run.return_value.stdout = "ZaomengRegression-" + key + ".json"
+            read.return_value = dict(sha256=replay.DIGEST, runs=[{}] * 4, mode="field")
+            self.assertEqual(replay.benchmark("field", 2, "local"), key)
+            read.return_value["runs"].pop()
+            with self.assertRaisesRegex(ValueError, "模式或轮数"):
+                replay.benchmark("field", 2, "local")
 
     def test_subprocess_argument_and_mode(self):
         with (

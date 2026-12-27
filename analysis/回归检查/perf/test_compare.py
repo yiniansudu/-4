@@ -9,6 +9,79 @@ from .summary import key_events
 
 
 class TestPairs(unittest.TestCase):
+    def test_pair_requires_own_reload(self):
+        with (
+            patch.object(Path, "glob", return_value=[Path("report")]),
+            patch.object(compare, "read") as read,
+        ):
+            report = dict(
+                ok=True,
+                exit=0,
+                workerExit=0,
+                保护检查={"变化路径": [], "对比路径数": 256},
+                mode="gear",
+                sha256="a" * 64,
+                game="game-" + "a" * 16 + ".swf",
+                runs=[dict(kind="gear", session="run-" + "0" * 12)],
+            )
+            read.return_value = report
+            with self.assertRaisesRegex(ValueError, "缺少重启"):
+                load(["1234"])
+            report["runs"].append(dict(kind="check", session="run-" + "1" * 12))
+            with self.assertRaisesRegex(ValueError, "重启会话类型"):
+                load(["1234"])
+            report["runs"][-1].update(kind="gearReload", session=report["runs"][0]["session"])
+            with self.assertRaisesRegex(ValueError, "重复"):
+                load(["1234"])
+
+    def test_equipment_after_restart(self):
+        items = [[n, "gear-" + str(n)] for n in (200001001, 201001001, 210001001, 211001001)]
+        rows = []
+        live = [None, None]
+        labels = ["start", *map(str, range(8)), "again", "reload"]
+        for i, label in enumerate(labels):
+            if 1 <= i <= 8:
+                item = [0, 1, 2, 3, None, None, 0, 1][i - 1]
+                live[(i - 1) % 2] = items[item] if item is not None else None
+            bag = [x for x in items if x not in live]
+            power = sum(x[0] for x in live if x)
+            rows.append(
+                dict(
+                    label=label,
+                    bag=True,
+                    items=bag,
+                    savedItems=bag,
+                    live=live[:],
+                    stored=live[:],
+                    stats=[power],
+                    equipmentBuffs=[],
+                    buffs=[],
+                    spirit=12,
+                )
+            )
+        compare.gear_state(rows)
+        for field, value in (
+            ("stored", [None, None]),
+            ("savedItems", []),
+            ("stats", [0]),
+            ("equipmentBuffs", [1]),
+        ):
+            with self.assertRaises(ValueError):
+                compare.gear_state(rows[:-1] + [dict(rows[-1], **{field: value})])
+
+    def test_upgrade_overlap_and_experience(self):
+        frames = [[40, 40], [130, 90], [143, 13], [161, 18]]
+        events = dict(rewards=[[40, 1, 6, 699, 5], [130, 2, 7, 23, 5]], terminal=[[120, 2]])
+        data = {"work": ()}
+        with patch.object(compare, "read", return_value=dict(level=7, diskExp=23)) as read:
+            compare.upgrade_measurements(
+                data, events, frames, Path("reload"), [[125, 125, 126, 132, 140, 147, 10]]
+            )
+            self.assertEqual((data["level"], data["three"], data["overlap"]), (90, 121, 5))
+            read.return_value["diskExp"] = 0
+            with self.assertRaisesRegex(ValueError, "重载经验"):
+                compare.upgrade_measurements(data, events, frames, Path("reload"), [])
+
     def test_order(self):
         a = ("aa", "A", {})
         b = ("bb", "B", {})

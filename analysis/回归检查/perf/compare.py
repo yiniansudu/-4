@@ -1,4 +1,4 @@
-"""Compare consecutive A/B or B/A process pairs from the isolated battle runner."""
+"""Rebuild adjacent A/B or B/A comparisons from isolated sessions and required reloads."""
 
 import argparse
 import re
@@ -16,7 +16,7 @@ if __package__:
         rush_cast,
         validate,
     )
-    from .summary import ROOT, read
+    from .summary import ROOT, checked_saves, read, save_stages
 else:
     from stats import (
         actors,
@@ -29,7 +29,7 @@ else:
         rush_cast,
         validate,
     )
-    from summary import ROOT, read
+    from summary import ROOT, checked_saves, read, save_stages
 
 
 def require(ok, message):
@@ -40,11 +40,12 @@ def require(ok, message):
 FIRST = ("first", "firstDense")
 RUSH = ("rush", "rushDense")
 CAST = ("cast", "castDense")
-MODES = FIRST + ("battle", "dense") + RUSH + CAST
+RELOAD = {"gear": "gearReload", "field": "gearReload", "upgrade": "check"}
+MODES = FIRST + ("battle", "dense") + RUSH + CAST + tuple(RELOAD)
 
 
-def checked_combat(samples, evidence, frames, summary):
-    """Replay the rows used for workload comparisons, including frames without a player."""
+def check_actor_frames(samples, frames):
+    """Include observations without a player to keep frame indices aligned."""
     require(
         samples
         and samples[0]["frame"] > 0
@@ -55,6 +56,10 @@ def checked_combat(samples, evidence, frames, summary):
         ),
         "角色记录有缺帧或错位",
     )
+
+
+def checked_combat(samples, evidence, frames, summary):
+    check_actor_frames(samples, frames)
     observed = combat(samples)
     alive = [sum(unit[1] > 0 for unit in row["enemies"].values()) for row in samples]
     observed.update(
@@ -129,7 +134,127 @@ def first_measurements(run, samples, control, events, frames, times, notice):
     return data
 
 
-def measurements(run, folder):
+def gear_state(rows):
+    """The eight switches include removing both items and restoring the first pair."""
+    require(
+        [row["label"] for row in rows] == ["start", *map(str, range(8)), "again", "reload"],
+        "换装、再开或重载观测不全",
+    )
+    gear = [[n, f"gear-{n}"] for n in (200001001, 201001001, 210001001, 211001001)]
+    a, b, c, d = gear
+    expected = [
+        [None, None],
+        [a, None],
+        [a, b],
+        [c, b],
+        [c, d],
+        [None, d],
+        [None, None],
+        [a, None],
+        [a, b],
+        [a, b],
+        [a, b],
+    ]
+    for row, equipped in zip(rows, expected):
+        require(
+            row["bag"]
+            and row["live"] == row["stored"] == equipped
+            and sorted(row["items"])
+            == sorted(row["savedItems"])
+            == sorted(x for x in gear if x not in equipped),
+            "换装或读档后的装备与背包不符",
+        )
+        require(
+            sorted(row["buffs"]) == sorted(rows[0]["buffs"]) and row["spirit"] == rows[0]["spirit"],
+            "BUFF 或灵魂不符",
+        )
+    require(
+        rows[0]["stats"] == rows[6]["stats"]
+        and rows[0]["stats"][-1] < rows[2]["stats"][-1] < rows[4]["stats"][-1],
+        "穿脱战力不符",
+    )
+    for row in rows[-3:]:
+        require(
+            row["stats"] == rows[2]["stats"] and row["equipmentBuffs"] == rows[2]["equipmentBuffs"],
+            "重复装备、重开或读档的属性不符",
+        )
+
+
+def gear_measurements(run, folder, frames, times, restart):
+    gear_state(read(folder / "gear.json") + read(restart / "gear.json"))
+    ops = [t for t, cmd, *_ in run["steps"] if cmd in ("r3-wear", "gear-off")]
+    opener = ["click", "btn_bb"]
+    for label in ("closed", "closedAgain"):
+        require(read(folder / f"obs-{label}.json") is False, "背包关闭失败")
+    if run["kind"] == "field":
+        opener = ["key", "keyUp", 67]
+        samples = list(actors(folder / "actors.csv"))
+        check_actor_frames(samples, frames)
+        state = combat(samples)
+        require(
+            not read(folder / "obs-left.json")
+            and read(folder / "obs-town.json")
+            and state["levels"] == [2]
+            and not state["hurt"]
+            and not any(hp > 0 for row in samples for _, hp, *_ in row["enemies"].values()),
+            "未进入朱雀街空场或未回镇",
+        )
+    opens = [t for t, *cmd in run["steps"] if cmd == opener]
+    require(len(ops) == 8 and len(opens) == 2, "穿脱或开包步骤数不符")
+    saves = checked_saves(read(folder / "saves.json"), run)
+
+    def worst(t):
+        window = metrics(frames, times[t], times[t] + 1500)
+        window["top"] = [list(r) for r in window["top"]]
+        require(window == run["windows"][str(t)], "换装帧统计不一致")
+        return window["worst"]
+
+    peaks = [worst(t) for t in ops]
+    starts = [times[t] for t in ops]
+    require(all(b - a >= 1500 for a, b in zip(starts, starts[1:])), "操作窗口重叠")
+    active = [(t, dt) for t, dt in frames if any(start < t <= start + 1500 for start in starts)]
+    slow = [(t, dt) for t, dt in active if dt >= 100]
+    return dict(
+        openBag=worst(opens[0]),
+        reopen=worst(opens[1]),
+        typical=median(peaks),
+        worst=max(peaks),
+        over50=sum(dt >= 50 for _, dt in active),
+        over100=len(slow),
+        slowMs=sum(dt for _, dt in slow),
+        overlap=sum(sum(save_stages(saves, t - dt, t)) for t, dt in slow),
+        saves=run["saveMs"],
+        cpu=run["cpu"],
+        peak=run["peakMiB"],
+        work=(len(active), len(saves), run["saveBytes"], peaks),
+    )
+
+
+def upgrade_measurements(data, evidence, frames, restart, saves):
+    rewards = evidence["rewards"]
+    require(len(rewards) > 1 and rewards[0][2:4] == [6, 699], "升级起点不符")
+    t, n, level, _, _ = rewards[1]
+    end = read(restart / "state-reload.json")
+    require(
+        level == rewards[-1][2] == end["level"] == 7 and end["diskExp"] == rewards[-1][3],
+        "升级或重载经验不符",
+    )
+    require(
+        1 < n <= len(frames) - 2
+        and frames[n - 1][0] == t
+        and any(row[1] == n for row in evidence["terminal"]),
+        "未对齐升级帧与死亡事件",
+    )
+    duration = frames[n - 1][1]
+    data.update(
+        level=duration,
+        three=sum(row[1] for row in frames[n - 1 : n + 2]),
+        overlap=sum(save_stages(saves, t - duration, t)),
+        work=(*data["work"], n, sum(row[1] == n for row in evidence["terminal"]), end["diskExp"]),
+    )
+
+
+def checked_session(run, folder):
     require(run["exit"] == 0 and read(folder / "process.json")["exit"] == 0, "进程退出异常")
     require(not (folder / "trace.json").exists(), "诊断版不得参与性能对照")
     require(not (folder / "gpu.json").exists(), "GPU 观察轮不纳入计时对比")
@@ -145,6 +270,13 @@ def measurements(run, folder):
     times = validate(frames, read(folder / "marks.json"), run["steps"])
     require({str(k): v for k, v in times.items()} == run["times"], "步骤时间不一致")
     require(not any(row[1] == "shot" for row in run["steps"]), "计时窗口包含截图")
+    return frames, times
+
+
+def measurements(run, folder, restart=None):
+    frames, times = checked_session(run, folder)
+    if run["kind"] in ("gear", "field"):
+        return gear_measurements(run, folder, frames, times, restart)
     event = (folder / "events.log").read_text(encoding="utf-8", errors="replace")
     (notice,) = re.findall(r"NF_START_BATTLE,(\d+)", event)
     samples = list(actors(folder / "actors.csv"))
@@ -162,7 +294,7 @@ def measurements(run, folder):
         evidence.get("enabled")
         and evidence.get("firstEnemy")
         and evidence["peakLiving"] > 0
-        and evidence["levels"] == ([2] if run["kind"] == "battle" else [3])
+        and evidence["levels"] == ([3] if run["kind"] == "dense" else [2])
         and evidence["combo"]
         and (evidence["hits"] or evidence["terminal"])
         and evidence["spent"],
@@ -206,6 +338,11 @@ def measurements(run, folder):
         len(evidence["hurt"]),
         "/".join(releases),
     )
+    if run["kind"] == "upgrade":
+        require(raw["rewards"] == run["combat"]["rewards"], "角色升级记录与报告不一致")
+        upgrade_measurements(
+            data, raw, frames, restart, checked_saves(read(folder / "saves.json"), run)
+        )
     return data
 
 
@@ -233,9 +370,26 @@ def load(prefixes, root=ROOT):
         )
         require(
             p["mode"] in MODES and p["runs"],
-            "仅比较常规战斗、首键、突进或空放的有效计时轮",
+            "不支持该模式或缺少计时轮",
         )
-        for i, run in enumerate(p["runs"], 1):
+        reload_kind = RELOAD.get(p["mode"])
+        stride = 2 if reload_kind else 1
+        require(len(p["runs"]) % stride == 0, "缺少重启会话")
+        for run in p["runs"]:
+            name = run["session"]
+            require(re.fullmatch("run-[0-9a-f]{12}", name) and name not in sessions, "会话名异常或重复")
+            sessions.add(name)
+        directory = root / "造梦西游4/sessions"
+        for index in range(0, len(p["runs"]), stride):
+            run = p["runs"][index]
+            restart = restart_steps = None
+            if reload_kind:
+                check = p["runs"][index + 1]
+                require(check["kind"] == reload_kind, "重启会话类型不符")
+                restart = directory / check["session"]
+                restart_steps = check["steps"]
+                checked_session(check, restart)
+                checked_saves(read(restart / "saves.json"), check)
             env = (
                 p["mode"],
                 p["fixture"],
@@ -243,6 +397,7 @@ def load(prefixes, root=ROOT):
                 p["python"],
                 p["dpi"],
                 run["steps"],
+                restart_steps,
                 p.get("probeSource"),
             )
             require(
@@ -250,11 +405,8 @@ def load(prefixes, root=ROOT):
                 "夹具、系统、模式或操作序列不同",
             )
             previous = env
-            name = run["session"]
-            require(re.fullmatch("run-[0-9a-f]{12}", name) and name not in sessions, "会话名异常或重复")
-            sessions.add(name)
-            data = measurements(run, root / "造梦西游4/sessions" / name)
-            runs.append((digest, key + "." + str(i), data))
+            data = measurements(run, directory / run["session"], restart)
+            runs.append((digest, key + "." + str(index + 1), data))
     return runs
 
 
@@ -272,7 +424,27 @@ def pair(runs, baseline):
 
 def describe(pairs):
     print("A", pairs[0][0][0], "\nB", pairs[0][1][0])
-    if "clickToShift" in pairs[0][0][2]:
+    if "openBag" in pairs[0][0][2]:
+        fields = (
+            "openBag",
+            "reopen",
+            "typical",
+            "worst",
+            "over50",
+            "over100",
+            "slowMs",
+            "overlap",
+            "saves",
+            "cpu",
+            "peak",
+        )
+        print(
+            "八步 1.5 秒窗口最大间隔的中位和最大值为 typical、worst。over50、over100 含等号，slowMs 和 overlap 为 ≥100 ms 的间隔与其中写入重叠总长。"
+        )
+        print(
+            "saves 是主会话写入总耗时。工作量依次为窗口内间隔数、主会话写入次数、写入字节和各步最长帧。"
+        )
+    elif "clickToShift" in pairs[0][0][2]:
         fields = (
             "entry",
             "notice",
@@ -318,9 +490,16 @@ def describe(pairs):
         print(
             "按输入顺序相邻配对。版内工作量依次为峰值活敌、确认死亡、掉血次数、两次 U 至动作 72 耗蓝的毫秒数。缺失不计释放成功。"
         )
+        if "level" in pairs[0][0][2]:
+            fields += ("level", "three", "overlap")
+            print(
+                "level 是升级间隔，three 包括后两帧，overlap 为升级间隔内的写入时间。工作量另附帧号、同帧死亡及重载经验。"
+            )
     for a, b in pairs:
         print(a[1], b[1], "工作量", a[2]["work"], b[2]["work"])
-    print("各对 A/B/差，A 中位和范围，B 中位和范围，配对差中位。单位为毫秒，CPU 为秒，峰值为 MiB。")
+    print(
+        "各对 A/B/差，A 中位和范围，B 中位和范围，配对差中位。用时单位为毫秒，CPU 为秒，峰值为 MiB，over50 和 over100 为次数。"
+    )
     for field in fields:
         values = [(a[2][field], b[2][field]) for a, b in pairs]
         one, two = zip(*values)
