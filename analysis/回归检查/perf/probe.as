@@ -68,7 +68,7 @@ private function readShelf(label:String):void {
       if(!view.visible || !("getBuyItems" in view)) continue;
       for each(var slot:Object in view.getBuyItems()) {
          if(!slot.visible || !slot.mallVo) continue;
-         var prop:Object=find(slot,"modules.utils.prop::Prop");
+         var prop:Object=find(DisplayObject(slot),"modules.utils.prop::Prop");
          var image:Bitmap=prop && prop.numChildren ? prop.getChildAt(0) as Bitmap : null;
          var loaded:Boolean=prop && prop.hasIcon && image && image.visible && image.alpha>0 &&
             image.bitmapData && !image.bitmapData.getColorBoundsRect(0xff000000,0,false).isEmpty();
