@@ -751,7 +751,7 @@ package
             data.charID=role.charID;
             data.settings=Boolean(find(stage,"modules.systemset::SystemSetModule"));
             data.store=save.clientStore;
-            data.bag=Boolean(bag);
+            data.bagOpen=Boolean(bag);
             data.worn=[];
             data.saved=[];
             for each(var part:String in ["suit","fashionWeapon"]) {

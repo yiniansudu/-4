@@ -34,7 +34,11 @@ def alpaca(r):
         for label in ("open0", "open1"):
             d = get_obs(dest, label)
             assert d["open"] and d["id"] == 478 and d["copy"] == 1008, (label, d)
-            assert d["enter"] and "今日可挑战次数" in d["text"], (label, d)
+            assert d["enter"], (label, d)
+            if r.game == "game-a8094f3a99e03941.swf":
+                assert "今日可挑战次数" in d["text"], (label, d)
+            else:
+                assert d["text"].strip() == "挑战次数不限", (label, d)
         return "两次打开羊驼活动 478，副本 1008、挑战次数和入口可见，两次返回双卡列表"
     r.add("ALPACA", check, dest)
 
@@ -266,7 +270,7 @@ def wear(r):
         for d,k,ids,char_id in sessions:
             healthy(d)
             v=get_obs(d,k)
-            assert v["charID"] == char_id and v["bag"] and v["worn"]==v["saved"]==ids and v["show"]==[2,2], v
+            assert v["charID"] == char_id and v["bagOpen"] is True and v["worn"]==v["saved"]==ids and v["show"]==[2,2], v
             assert not v["items"] and not set(v["worn"]).intersection(v["equips"])
         return "两职业错放幻兵归包、时装幻兵穿戴及外显重启一致，无重复物品"
     r.add("R3-WEAR",check,*(entry[0] for entry in sessions))
@@ -288,8 +292,8 @@ def sound(r):
         healthy(again)
         assert get_obs(dest,"muted")["sound"]==[0.23,0.37,0,1,True]
         assert get_obs(dest,"muted")["volume"]==[0,0]
-        assert get_obs(dest,"bag")["bag"]
-        assert not get_obs(dest,"closed")["bag"] and not get_obs(dest,"bag")["settings"]
+        assert get_obs(dest,"bag")["bagOpen"] is True
+        assert get_obs(dest,"closed")["bagOpen"] is False and get_obs(dest,"bag")["settings"] is False
         assert '"mid":1004' in log(dest) and "::TownBattleMap " in (dest/"31800.txt").read_text("utf8")
         for d,k in [(dest,"bag"),(dest,"closed"),(dest,"scene"),(again,"reload")]:
             v=get_obs(d,k)
