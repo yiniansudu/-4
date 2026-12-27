@@ -1,8 +1,6 @@
 """Behaviour checks for the exploration build. Every save is a sandbox copy."""
 from run import BASE, BAG, HERE, click, get_obs, get_state, state, count, profile, native, nth, obs, load
 from extra_checks import healthy
-from pathlib import Path
-import re
 import xml.etree.ElementTree as ET
 
 
@@ -51,36 +49,41 @@ def test_skill(r):
         p=f[0]["data"]["petList"]["pets"][0]
         p.update(id=2002011,devPetId=2002011,name="嘤嘤狐",capacity=3,
                  fightSkills=[dict(skillId=8103520,level=1,type="atk")])
-    steps = BASE + [[11400,"notify","CMD_CREATE_PET"],probe(14000,"slots"),
-                    probe(14600,"lastpage","skillPage",13),[14900,"shot"],[15500,"exit"]]
+    steps = BASE + [[11400,"notify","CMD_CREATE_PET"],probe(14000,"slots"),[14900,"shot"],[15500,"exit"]]
     dest, second = [native(r.game,profile(seed),steps) for seed in (pet_seed,fox)]
 
     def check():
         healthy(dest)
-        slots = get_obs(dest,"slots")["skills"]
-        table=ET.parse(HERE.parents[1]/"造梦西游4"/"config"/"PetSkill.xml").getroot()
-        skill_ids=[int(row.findtext("id")) for row in table.findall("RECORD")]
-        assert len(skill_ids)==len(set(skill_ids)) and len(skill_ids)==get_obs(dest,"slots")["skillCapacity"], skill_ids
-        assert get_obs(dest,"slots")["skillPageCount"]==(len(skill_ids)+16)//17, get_obs(dest,"slots")
-        assert (len(skill_ids)-1)//17==12 and len(skill_ids)-12*17==7, len(skill_ids)
-        assert len(slots)==17 and sum(x[1] for x in slots)==0, slots
-        assert sum(x[2] and not x[0] for x in slots)==16 and any(x[0]==8100110 and x[5]>0 for x in slots), slots
-        assert sum(x[6] for x in slots)==17, slots
+        pet_table=ET.parse(HERE.parents[1]/"造梦西游4"/"config"/"Pet.xml").getroot()
+        skill_table=ET.parse(HERE.parents[1]/"造梦西游4"/"config"/"PetSkill.xml").getroot()
+        skill_rows={int(row.findtext("id")):int(row.findtext("type")) for row in skill_table.findall("RECORD")}
+        shared={skill_id for skill_id,skill_type in skill_rows.items() if skill_type==1}
+
+        def eligible_count(pet_id):
+            config=next(row for row in pet_table.findall("RECORD") if int(row.findtext("id"))==pet_id)
+            native={int(value) for value in config.findtext("skillId").split(",") if value}
+            aoyi=int(config.findtext("aoyiSkill") or 0)
+            return len(native|shared|({aoyi} if aoyi>0 else set()))
+
+        slots=get_obs(dest,"slots")["skills"]
+        observed=get_obs(dest,"slots")
+        assert observed["skillTableRecordCount"]==211 and observed["skillCapacity"]==eligible_count(2000100)==14,observed
+        assert observed["skillPageCount"]==1 and len(slots)==14 and sum(x[1] for x in slots)==0,slots
+        assert sum(x[2] and not x[0] for x in slots)==13 and any(x[0]==8100110 and x[5]>0 for x in slots),slots
+        assert sum(x[6] for x in slots)==14,slots
         assert all(x[3]<=797 and x[4]<=507 for x in slots), slots
-        last=get_obs(dest,"lastpage")
-        last_slots=last["skills"]
-        assert last["pageBarFound"] and sum(x[6] for x in last_slots)==7, last
-        assert len(last_slots)==7 and sum(x[1] for x in last_slots)==0 and sum(x[2] for x in last_slots)==7,last_slots
         healthy(second)
         other=get_obs(second,"slots")["skills"]
-        assert len(other)==17 and sum(x[1] for x in other)==0,other
-        assert sum(x[2] and not x[0] for x in other)==16 and any(x[0]==8103520 and x[5]>0 for x in other),other
-        assert sum(x[6] for x in other)==17,other
-        source=(HERE.parents[1]/"analysis"/"AS3Project"/"src"/"LocalServerAnimalHandler.as").read_text(encoding="utf-8")
-        assert "row.type == 1 ? type != 0 : nativeIds.indexOf(String(row.id)) < 0" in source
-        assert "var slots:int = PetModelManager.getIns().petSkillConfigVos.length;" in source
-        assert not re.search(r"var slots:int = int\(pet.capacity\)",source)
-        return f"两只宠物各 17 个可用显示槽；技能表 {len(skill_ids)} 条、共 {(len(skill_ids)+16)//17} 页，末页 7 格；原生/共享被动筛选规则保留"
+        other_obs=get_obs(second,"slots")
+        assert other_obs["skillCapacity"]==eligible_count(2002011)==15 and other_obs["skillPageCount"]==1,other_obs
+        assert len(other)==15 and sum(x[1] for x in other)==0,other
+        assert sum(x[2] and not x[0] for x in other)==14 and any(x[0]==8103520 and x[5]>0 for x in other),other
+        assert sum(x[6] for x in other)==15,other
+        all_counts={eligible_count(int(row.findtext("id"))) for row in pet_table.findall("RECORD")}
+        assert all_counts=={14,15,16,17},all_counts
+        rules=(HERE.parents[1]/"analysis"/"AS3Project"/"src"/"modules"/"pet"/"model"/"PetSkillRules.as").read_text(encoding="utf-8")
+        assert "return row.type == 1 ? type == 0 : nativeIds.indexOf(String(row.id)) >= 0;" in rules
+        return f"两种宠物运行时栏位分别为 14/15，与各自技能池一致；全配置范围 14–17 格，全球技能表 211 条没有被误作单宠容量"
     r.add("R4-SKILL", check, dest, second)
 
 

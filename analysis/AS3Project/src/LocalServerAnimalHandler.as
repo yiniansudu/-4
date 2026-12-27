@@ -14,6 +14,7 @@ package
    import models.vo.module.ItemVoManager;
    import modules.horse.model.HorseModelManager;
    import modules.pet.model.PetModelManager;
+   import modules.pet.model.PetSkillRules;
    import modules.petPk.model.PetPkModelManager;
    import models.managers.SkillModelManager;
    import modules.utils.CreateComponent;
@@ -889,20 +890,19 @@ package
 
       public static function addPetSkill(pet:Object, type:int = 0) : Object
       {
-         // PetSkill.xml defines the learned-skill capacity. Potential remains
-         // a pet attribute, but no longer caps the number of stored skills.
-         var slots:int = PetModelManager.getIns().petSkillConfigVos.length;
+         // Capacity matches this pet's own configured skills, shared passives
+         // and (when present) its configured special skill.
+         var slots:int = PetSkillRules.getLearnableSkillIds(ManModelManager.getIns().getPetConfigById(pet.id)).length;
          if(slots <= 0 || (pet.fightSkills && pet.fightSkills.length >= slots)) return null;
          var cfg:Object = ManModelManager.getIns().getPetConfigById(pet.id);
          if(type == 2) return learn(pet,cfg.aoyiSkill);
          // Keep the existing rule: level-ups learn configured native skills,
          // while enlightenment items may also draw from shared passive skills.
-         var nativeIds:Array = String(cfg.skillId).split(",");
          var choices:Array = [];
          var total:int = 0;
          for each(var row:Object in PetModelManager.getIns().petSkillConfigVos)
          {
-            if(row.type == 1 ? type != 0 : nativeIds.indexOf(String(row.id)) < 0) continue;
+            if(!PetSkillRules.isRandomLearnCandidate(row,cfg,type)) continue;
             if(row.id <= 0 || row.startLevel > pet.level || row.weight <= 0 || known(pet,row.id)) continue;
             choices.push(row);
             total += row.weight;
