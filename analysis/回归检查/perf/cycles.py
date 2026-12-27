@@ -3,10 +3,10 @@
 from statistics import median
 
 if __package__:
-    from .stats import align, combat, metrics
+    from .stats import align, checked_usage, combat, metrics
     from .summary import checked_saves, read, save_stages
 else:
-    from stats import align, combat, metrics
+    from stats import align, checked_usage, combat, metrics
     from summary import checked_saves, read, save_stages
 
 COUNTS = {"reentry": 2, "cross": 3, "long": 10, "endurance": 20, "soak": 50}
@@ -61,15 +61,13 @@ def measure(run, folder, samples, frames, times):
     entries = run["cycles"]
     marks = read(folder / "marks.json")
     usage = read(folder / "usage.json")
-    rows = usage["rows"]
+    rows = checked_usage(usage)
     offset, spread = align(marks.get("clocks", []), usage["created"])
     if (
         len(entries) != COUNTS[kind]
         or usage["pid"] != run["pid"]
         or offset != run["alignOffsetMs"]
         or spread != run["clockSpreadMs"]
-        or len(rows) < 2
-        or any(x[0] >= y[0] for x, y in zip(rows, rows[1:]))
         or rows[-1][1] - rows[0][1] != run["cpu"]
         or rows[-1][4] / 1048576 != run["peakMiB"]
     ):

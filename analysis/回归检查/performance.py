@@ -102,8 +102,7 @@ def session(game, profile, steps, kind, report):
     assert sampled["pid"] == log["pid"]
     if report["treeProbe"]:
         log["tree"] = monitor.check_tree(r.load(dest / "tree.json"), sampled)
-    usage = sampled["rows"]
-    assert len(usage) >= 2
+    usage = stats.checked_usage(sampled)
     idle, kernel, user = [b - a for a, b in zip(usage[0][6:], usage[-1][6:])]
     log["systemBusyPercent"] = round(100 * (1 - idle / (kernel + user)), 2)
     log.update(

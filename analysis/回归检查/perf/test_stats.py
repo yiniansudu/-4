@@ -51,6 +51,27 @@ class LoadWindowTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "无序"):
             self.load()
 
+    def test_clock_step_before_marks(self):
+        self.usage["rows"][0][0] = 3267.76
+        self.usage["rows"][1][0] = 1788.67
+        with self.assertRaisesRegex(ValueError, "无序"):
+            self.load()
+
+    def test_elapsed_clock_checks_whole_capture(self):
+        # A forward jump can be gone again before the first common mark.
+        self.usage["elapsedMs"] = [0, 200, 600, 800]
+        self.assertTrue(self.load())
+        self.usage["rows"][1][0] = 300
+        with self.assertRaisesRegex(ValueError, "偏差"):
+            self.load()
+
+    def test_bad_elapsed_clock(self):
+        for elapsed in ([], [0, 200, 800], [0, 200, 200, 800], [0, 200, float("nan"), 800]):
+            with self.subTest(elapsed=elapsed):
+                self.usage["elapsedMs"] = elapsed
+                with self.assertRaisesRegex(ValueError, "单调时钟"):
+                    self.load()
+
     def test_no_alignment_no_load(self):
         del self.log["alignOffsetMs"]
         self.assertEqual(self.load(), [])

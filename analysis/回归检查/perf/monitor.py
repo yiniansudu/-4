@@ -24,6 +24,7 @@ def monitor(proc, dest):
     stamps = [c.c_ulonglong() for _ in range(4)]
     system = [c.c_ulonglong() for _ in range(3)]
     rows = []
+    elapsed = []
     start = time.monotonic()
     while proc.poll() is None and time.monotonic() - start < 1700:
         if not (
@@ -37,6 +38,7 @@ def monitor(proc, dest):
         if not kernel.GetSystemTimes(*(c.byref(x) for x in system)):
             raise c.WinError(c.get_last_error())
         age = (time.time_ns() // 100 - (stamps[0].value - 116444736000000000)) / 10000
+        elapsed.append(round((time.monotonic() - start) * 1000, 2))
         rows.append(
             [
                 round(age, 2),
@@ -49,7 +51,9 @@ def monitor(proc, dest):
             ]
         )
         time.sleep(0.2)
-    r.dump(dest / "usage.json", dict(pid=proc.pid, created=stamps[0].value, rows=rows))
+    r.dump(
+        dest / "usage.json", dict(pid=proc.pid, created=stamps[0].value, rows=rows, elapsedMs=elapsed)
+    )
 
 
 class ProcessEntry(c.Structure):

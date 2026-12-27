@@ -4,6 +4,31 @@ import math
 from statistics import median
 
 
+def checked_usage(usage):
+    """Check the full ADL sampling interval, including time before the first app mark."""
+    rows = usage["rows"]
+    ages = [row[0] for row in rows]
+    if (
+        len(rows) < 2
+        or not all(map(math.isfinite, ages))
+        or any(b <= a for a, b in zip(ages, ages[1:]))
+    ):
+        raise ValueError("进程采样时刻不足或无序")
+    if "elapsedMs" in usage:
+        elapsed = usage["elapsedMs"]
+        if (
+            not isinstance(elapsed, list)
+            or len(elapsed) != len(ages)
+            or not all(map(math.isfinite, elapsed))
+            or any(b <= a for a, b in zip(elapsed, elapsed[1:]))
+        ):
+            raise ValueError("进程采样单调时钟缺失或无序")
+        offsets = [a - b for a, b in zip(ages, elapsed)]
+        if max(offsets) - min(offsets) > 50:
+            raise ValueError("进程采样与单调时钟偏差超过 50 ms")
+    return rows
+
+
 def align(clocks, created):
     """Return app ms minus ADL age ms using the same UTC wall clock."""
     birth = (created - 116444736000000000) / 10000

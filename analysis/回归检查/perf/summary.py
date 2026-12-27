@@ -8,9 +8,9 @@ from collections import defaultdict
 from pathlib import Path
 
 if __package__:
-    from .stats import align
+    from .stats import align, checked_usage
 else:
-    from stats import align
+    from stats import align, checked_usage
 
 ROOT = Path(__file__).resolve().parents[1] / "sandbox"
 
@@ -203,10 +203,8 @@ def frame_load(report, usage, marks, frames, origin):
     offset, _ = align(marks["clocks"], usage["created"])
     if abs(report["alignOffsetMs"] - offset) > 0.01:
         raise ValueError("报告和进程采样的时钟偏差不符")
-    rows = usage["rows"]
+    rows = checked_usage(usage)
     times = [row[0] + offset for row in rows]
-    if len(rows) < 2 or any(b <= a for a, b in zip(times, times[1:])):
-        raise ValueError("进程采样时刻不足或无序")
     for number, (end, dt) in enumerate(frames, 1):
         if end <= origin or dt < 100:
             continue
@@ -239,7 +237,7 @@ def session(folder, log, detail):
     raw_marks = read(folder / "marks.json")
     samples = read(folder / "usage.json")
     marks = raw_marks["steps"]
-    usage = samples["rows"]
+    usage = checked_usage(samples)
     origin = marks[2][0]
     if detail:
         print("时间戳、帧号、计划操作、累计写档", marks)
