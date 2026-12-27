@@ -4,7 +4,7 @@ import json
 import subprocess
 import unittest
 
-from perf import scenes
+from perf import cycles, scenes
 from perf.encounters import WINDOWS
 
 
@@ -27,6 +27,25 @@ class ScriptTest(unittest.TestCase):
             with self.subTest(script=script):
                 self.assertTrue(all(x[0] < y[0] for x, y in zip(steps, steps[1:])))
                 self.assertEqual(steps[-1][1:], ["exit"])
+
+    def test_same_soak_loop(self):
+        seq = scenes.cycles(cycles.COUNTS["soak"])
+        shorter = scenes.cycles(cycles.COUNTS["endurance"])
+        self.assertEqual(seq[: len(shorter) - 1], shorter[:-1])
+        ticks = [x[0] for x in seq]
+        self.assertEqual(ticks, sorted(set(ticks)))
+        self.assertEqual(seq[-1], [11300 + 49 * 24500 + 24400, "exit"])
+        self.assertLess(seq[-1][0] + 55000, 1700000)
+        for offset, step in (
+            (0, ["click", "s2"]),
+            (8750, ["key", "keyDown", 85]),
+            (9100, ["key", "keyUp", 85]),
+            (11500, ["key", "keyUp", 13]),
+            (16600, ["click", "btn_bb"]),
+            (24000, ["checkpoint"]),
+        ):
+            observed = [t for t, *args in seq if args == step]
+            self.assertEqual(observed, [11300 + 24500 * j + offset for j in range(50)])
 
     def test_fire_seed_and_keys(self):
         role = dict(

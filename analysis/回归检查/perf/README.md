@@ -95,7 +95,7 @@ python -B -X utf8 "$tools/summary.py" --detail $prefixes[0]
 
 ## 操作和无效样本
 
-`performance.py` 接受下列模式。`--repeat N` 为 1–10，`smoke`、`long` 和 `endurance` 限一次。启动后只在专用桌面内部派发游戏事件，无系统键鼠。长场景单批总时间应小于控制器的 30 分钟上限。不要从日常桌面调用 `native()` 或 `--worker`。若隔离或采集失败，保留 JSON 和日志排查。
+`performance.py` 接受下列模式。`--repeat N` 为 1–10，`smoke`、`long`、`endurance` 和 `soak` 限一次。启动后只在专用桌面内部派发游戏事件，无系统键鼠。长场景单批总时间应小于控制器的 30 分钟上限。不要从日常桌面调用 `native()` 或 `--worker`。若隔离或采集失败，保留 JSON 和日志排查。
 
 |模式|实际动作与核对|
 |---|---|
@@ -119,7 +119,7 @@ python -B -X utf8 "$tools/summary.py" --detail $prefixes[0]
 |lightbag、packed|4 或 196 件装备，翻页、穿一套、关闭、重开和重载。装备实体编号唯一|
 |fieldLight、fieldPacked|相同 4 / 196 件装备，在朱雀街出生点用 C 开包，逐次核对 1→8→1，穿戴、重开、回图、重启。关内版本要求无受击和存活敌人|
 |mall|商城首开、道具页、7 次下一页和 7 次上一页。核对每次 9 件商品、返回顺序和非全透明图标，关闭。检查记录在 shelves.json，不购买|
-|reentry、cross、long、endurance|同进程进关、使用 U、回图、开关背包和静置。分别为 2 圈、关卡 2→3→2、10 圈或 20 圈。检查每圈消耗和实际地图|
+|reentry、cross、long、endurance、soak|同进程进关、使用 U、回图、开关背包和静置。分别为 2 圈、关卡 2→3→2、10 圈、20 圈或 50 圈。每圈检查实际地图、派发后 U 的动作与 19 点蓝消耗|
 
 `run.profile` 每次从仓库的 `fixtures/角色样例.json` 创建全新测试档，只有重载检查复用同一档。具体变换与时间表在 `scenes.py`、`performance.py` 和 `run.items`。不控制随机数。`pursue` 的实际选择记录在 `inputs.json`。未达到要求的施法、受击、胜负和升级不作成功事件，单个事件缺失即使其余阶段通过也须另标。读档失败、内容异常、保护变化或错误退出不能当作通过。控制器打印总退出码，原始结果以本次报告为准。
 
@@ -138,7 +138,7 @@ poses 使用 battle 的相同输入，在独立的测试壳中按角色实际动
 
 一轮 cross 用同一进程和同一匿名档进 2→3→2。读回重算先执行完整的步骤、退出、保护、帧与版本检查，再按 perf/cycles.py 从原始事件、角色、死亡、写入、内存与观测文件复核。U 必须在该次派发后 1.5 秒内触发动作 72 且扣蓝 19。确认死亡指原观测对象变为死亡且前一帧仍看到它存活，另列相邻帧可见掉血。各圈末 3.5 秒要有至少 10 次进程采样。每次回图按实际回车后 1.5 秒最大帧计，若并列取最早一次。另列该帧内的写入重叠，保留所有帧。
 
-在项目根目录使用 python -B -X utf8 analysis/回归检查/perf/compare.py --baseline <A的哈希前缀> <报告前缀1> <报告前缀2> ...。同样可以对照 reentry、long 和 endurance 的同模式新报告，分别连续 2、10、20 圈。long 和 endurance 每次只启动一个进程，按 A、B 再 B、A 等顺序分开运行，禁止同时启动。每个进程才是一个配对单位。旧采集若没有完整时钟及末圈静置覆盖，不能用于此对照。
+在项目根目录使用 python -B -X utf8 analysis/回归检查/perf/compare.py --baseline <A的哈希前缀> <报告前缀1> <报告前缀2> ...。同样可以对照 reentry、long、endurance 和 soak 的同模式新报告，分别连续 2、10、20、50 圈。后面三种长测每次只启动一个进程，按 A、B 再 B、A 等顺序分开运行，禁止同时启动。每个进程才是一个配对单位。旧采集若没有完整时钟及末圈静置覆盖，不能用于此对照。
 
 ### 核对首次操作
 
@@ -220,6 +220,7 @@ python -B -X utf8 "$tools/check_frames.py" --stale --quick --check @prefixes
 ### 资源与 GPU 分开观察
 
 - resource_trace.py --buffers 在 --owners 的插桩基础上增加版本检查诊断。用生成物先跑 smoke，再跑 cross。summary.py --detail 列出 keyMemory，先核对每次匹配、输入位置、复制与结构字节。每个事件的明细为 URL、原长、复制长、结束长度、提取长、原位置及结束位置，随后是六组 System.totalMemoryNumber 和 System.freeMemory，分别在读取 loaderInfo.bytes 之前和之后、复制后、提取后、哈希前、哈希后取样。相邻差分累加按 total 和 free 分列，单位字节。inventory 的 born 与 live 中 keyCopy 为临时副本累计创建数和采样时弱键可见数。各次分配不能直接相加当作驻留或泄漏，不能跨构建用插桩时长判断收益。
+- `performance.py soak` 单进程约 21 分钟。每轮取从 closed 到 checkpoint 的静置窗。建议按连续每十圈比较 wsMiB、privateMiB、heapKiB 和 handles 的中位，同时复查每圈 whole.over100 和回图帧与写入重叠。测试壳保留帧、操作及死亡记录至进程退出，比较同样长度、相同采样的两组。不按工作集单项判断泄漏。
 - resource_trace.py --owners 在诊断副本记录构造数、弱引用可见数及 Juggler、BUFF、加载器等存量。运行该版本的 endurance 后检查 trace.json 中每个 inventory。弱键可见包含未被自然回收的对象。报告会给出有无持续增加的线索，不能只靠弱键或工作集认定泄漏。
 - performance.py gear --tree 单独观察本次 ADL 的线程数和进程树。每秒读取一次 Windows 父子进程关系快照，核对已持有的 ADL 进程句柄、PID 与创建时刻，丢弃跨进程结束的快照。tree.json 的 rows 每行是 ADL 启动后的毫秒、线程数、后代与采样开销毫秒。后代每行是 PID、父 PID、线程数、类型。仅保留本次 ADL 对应的关系，非已知类型只标 other。父 PID 是采样时的关系线索，可能错过短进程或有 PID 重用，不将后代 CPU 计入游戏，不能与 --gpu 同时使用。compare 和 encounters 均拒收附带此观察的轮次。
 - performance.py battle --gpu 或 dense --gpu 单独观察 Windows GPU Engine 计数器，需要系统提供可读的 PDH 引擎实例。按本轮 ADL 进程句柄和创建时间定位，每秒采一次，按 PID 过滤，按适配器、引擎分别列值。不启动 ETW。gpu.json 各行为上次及本次采集的进程年龄毫秒、本次采集跨度毫秒、引擎百分比字典。仅统计完整落入窗口的相邻区间。计数缺失、覆盖不足或状态错误则缺测。成功时记录引擎数量，active 只列有非零样本的引擎及各自中位和峰值。该数据不代表显示器呈现。compare.py 拒收这种观察轮。

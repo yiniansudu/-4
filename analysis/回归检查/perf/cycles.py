@@ -9,7 +9,7 @@ else:
     from stats import align, combat, metrics
     from summary import checked_saves, read, save_stages
 
-COUNTS = {"reentry": 2, "cross": 3, "long": 10, "endurance": 20}
+COUNTS = {"reentry": 2, "cross": 3, "long": 10, "endurance": 20, "soak": 50}
 
 
 def resting(samples, usage, start, end, offset):

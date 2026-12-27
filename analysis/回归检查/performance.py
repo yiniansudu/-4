@@ -16,11 +16,11 @@ from pathlib import Path
 
 import background_desktop as desktop
 import run as r
-from perf import monitor, scenes, stats, summary
+from perf import cycles, monitor, scenes, stats, summary
 
 SHOT_MODES = ("poses", "whiffShots", "fireShots", "kitFire")
 FIELD_PAGES = ("fieldLight", "fieldPacked")
-CYCLES = {"reentry": 2, "cross": 3, "long": 10, "endurance": 20}
+CYCLES = cycles.COUNTS
 
 
 def smoke(game, report):
@@ -184,6 +184,7 @@ def session(game, profile, steps, kind, report):
             )
             expected = 3 if kind == "cross" and i % 2 else 2
             assert fight["levels"] == [expected] and 72 in fight["states"] and fight["spent"]
+            cycles.verify_cycle(fight, expected, times[t + 8750], times[t + 9100])
             assert [log["observations"][k + str(i)] for k in ("left", "town", "bag", "closed")] == [
                 False,
                 True,
@@ -864,7 +865,7 @@ def main():
         parser.error("--tree 单独使用，且不适用于冒烟")
     if args.gpu and args.mode not in ("battle", "dense"):
         parser.error("--gpu 仅适用于 battle 和 dense")
-    if args.mode in ("smoke", "long", "endurance") and args.repeat != 1:
+    if (args.mode == "smoke" or CYCLES.get(args.mode, 0) >= 10) and args.repeat != 1:
         parser.error("冒烟与长测每次只执行一组")
     if not __debug__:
         raise RuntimeError("需要启用断言")
