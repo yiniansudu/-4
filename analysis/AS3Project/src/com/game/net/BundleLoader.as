@@ -34,7 +34,7 @@ package com.game.net
          }
          _urls.push(param1);
          SimpleTextLog.getIns().log("REAL_BUNDLE_ADD " + param1 + " type=" + param2);
-         ass.addAssets(param1,param2,onPreAssetsLoadComplete,onPreAssetsLoadProgress);
+         ass.addAssets(param1,param2,onPreAssetsLoadComplete,onPreAssetsLoadProgress,0,0,onPreAssetsLoadError);
          SimpleTextLog.getIns().log2("add====",param1);
          ApplicationFacade.getInstance().sendNotification("nfLoadingAssets","tip");
       }
@@ -64,6 +64,31 @@ package com.game.net
             _urls.splice(_loc3_,1);
          }
          SimpleTextLog.getIns().log("REAL_BUNDLE_DONE " + _loc2_.url + " left=" + _urls.length + " remain=" + JSON.stringify(_urls));
+         _nowShowUrl = null;
+         if(_urls.length == 0)
+         {
+            ApplicationFacade.getInstance().sendNotification("nfLoadingAssets",[1,0,_total]);
+            dispatchEvent(new Event("loadcomplete"));
+         }
+         else
+         {
+            ApplicationFacade.getInstance().sendNotification("nfLoadingAssets",[1,_urls.length,_total]);
+         }
+      }
+
+      protected function onPreAssetsLoadError(... rest) : void
+      {
+         var item:AssetItem = rest[0] as AssetItem;
+         if(!item)
+         {
+            return;
+         }
+         var index:int = int(_urls.indexOf(item.url));
+         if(index != -1)
+         {
+            _urls.splice(index,1);
+         }
+         SimpleTextLog.getIns().log("REAL_BUNDLE_FAIL " + item.url + " left=" + _urls.length);
          _nowShowUrl = null;
          if(_urls.length == 0)
          {

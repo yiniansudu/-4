@@ -53,7 +53,7 @@ package com.game.net
          return _nowStartLoadURLs;
       }
       
-      public function loadAsset(param1:String, param2:String = "swf", param3:Function = null, param4:Function = null, param5:int = 0, param6:int = 0, param7:Object = null) : void
+      public function loadAsset(param1:String, param2:String = "swf", param3:Function = null, param4:Function = null, param5:int = 0, param6:int = 0, param7:Object = null, param8:Function = null) : void
       {
          var _loc8_:AssetLoader = null;
          var _loc9_:AssetItem = new AssetItem();
@@ -64,6 +64,7 @@ package com.game.net
          _loc9_.param = param7;
          _loc9_.onCompleteFunc = param3;
          _loc9_.onProgressFunc = param4;
+         _loc9_.onErrorFunc = param8;
          if(param6 == 1)
          {
             _loc8_ = _assetLoaders[0];
@@ -116,7 +117,7 @@ package com.game.net
          _loc8_.push(_loc10_);
       }
       
-      public function addAssets(param1:String, param2:String = "texture", param3:Function = null, param4:Function = null, param5:int = 0, param6:int = 0) : void
+      public function addAssets(param1:String, param2:String = "texture", param3:Function = null, param4:Function = null, param5:int = 0, param6:int = 0, param7:Function = null) : void
       {
          var _loc7_:AssetItem = new AssetItem();
          _loc7_.id = AssetLoader.ID++;
@@ -126,6 +127,7 @@ package com.game.net
          _nowStartLoadURLs.push(param1);
          _loc7_.onCompleteFunc = param3;
          _loc7_.onProgressFunc = param4;
+         _loc7_.onErrorFunc = param7;
          _readyLoadAssets.push(_loc7_);
       }
       

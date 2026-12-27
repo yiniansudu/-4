@@ -28,6 +28,8 @@ package com.game.net
       public var containComm:Array;
       
       public var param:Object;
+
+      public var onErrorFunc:Function;
       
       private var _textureAltasVec:Vector.<TextureAtlas>;
       
@@ -129,6 +131,7 @@ package com.game.net
          parent = null;
          param = null;
          onCompleteFunc = null;
+         onErrorFunc = null;
          this.type = null;
       }
       

@@ -6,6 +6,10 @@ package viewers.entitys.others
    import com.game.net.AssetsURL;
    import flash.display.Bitmap;
    import flash.display.MovieClip;
+   import flash.display.Shape;
+   import flash.text.TextField;
+   import flash.text.TextFormat;
+   import com.game.engine.utils.SimpleTextLog;
    import models.managers.ResourceManager;
    import models.vo.DropVO;
    import models.vo.ResourceVO;
@@ -140,7 +144,33 @@ package viewers.entitys.others
          {
             _loc1_ = "swf";
          }
-         AssetManager.getIns().loadAsset(_normalUrl,_loc1_,onNormalLoadComplete);
+         AssetManager.getIns().loadAsset(_normalUrl,_loc1_,onNormalLoadComplete,null,0,0,null,onNormalLoadError);
+      }
+
+      private function onNormalLoadError(... rest) : void
+      {
+         if(this.deleted || isDie)
+         {
+            return;
+         }
+         SimpleTextLog.getIns().log("掉落物图标加载失败，显示静态占位：",String(_drovo ? _drovo.id : 0) + "_" + _normalUrl);
+         _display.removeChildren();
+         var marker:Shape = new Shape();
+         marker.graphics.beginFill(0x3E3630,0.95);
+         marker.graphics.lineStyle(2,0xD8B868);
+         marker.graphics.drawRoundRect(-23,-23,46,46,8,8);
+         marker.graphics.endFill();
+         _display.addChild(marker);
+         var label:TextField = new TextField();
+         label.defaultTextFormat = new TextFormat("Arial",24,0xFFFFFF,true,null,null,null,null,"center");
+         label.text = "?";
+         label.width = 40;
+         label.height = 36;
+         label.x = -20;
+         label.y = -20;
+         label.selectable = false;
+         label.mouseEnabled = false;
+         _display.addChild(label);
       }
       
       override protected function onNormalLoadedAfter(param1:AssetItem) : void

@@ -230,6 +230,22 @@ package com.game.net
       {
          return this._queueList.length;
       }
+
+      override protected function handleErrorEvent(param1:IQueueVO) : void
+      {
+         var item:AssetItem = param1 as AssetItem;
+         if(item && item.onErrorFunc != null)
+         {
+            try
+            {
+               item.onErrorFunc.call(null,item);
+            }
+            catch(error:Error)
+            {
+               SimpleTextLog.getIns().log("资源失败回调异常：",item.url + "_" + error.message);
+            }
+         }
+      }
       
       private function handTexture() : void
       {
@@ -309,7 +325,16 @@ package com.game.net
          textureItem = AssetItem(_queueList[0]);
          loader = new Loader();
          loader.contentLoaderInfo.addEventListener("complete",onLoaderComplete);
-         loader.loadBytes(param1,lContext);
+         loader.contentLoaderInfo.addEventListener(IOErrorEvent.IO_ERROR,onLoaderIoError);
+         loader.contentLoaderInfo.addEventListener(SecurityErrorEvent.SECURITY_ERROR,onLoaderSecurityError);
+         try
+         {
+            loader.loadBytes(param1,lContext);
+         }
+         catch(error:Error)
+         {
+            onLoaderDecodeError(loader.contentLoaderInfo,error.message);
+         }
          param1.clear();
          param1 = null;
          lContext = null;
@@ -426,6 +451,8 @@ package com.game.net
       {
          var info:LoaderInfo = LoaderInfo(param1.currentTarget);
          info.removeEventListener("complete",onLoaderComplete);
+         info.removeEventListener(IOErrorEvent.IO_ERROR,onLoaderIoError);
+         info.removeEventListener(SecurityErrorEvent.SECURITY_ERROR,onLoaderSecurityError);
          // 取消后旧解码事件不能推进新队首，即便两次请求的 URL 相同。
          if(!loader || info !== loader.contentLoaderInfo || !_queueList.length || textureItem !== _queueList[0])
          {
@@ -454,6 +481,31 @@ package com.game.net
             item.buildSwf(info);
          }
          handleComplete();
+      }
+
+      private function onLoaderIoError(param1:IOErrorEvent) : void
+      {
+         onLoaderDecodeError(LoaderInfo(param1.currentTarget),param1.text);
+      }
+
+      private function onLoaderSecurityError(param1:SecurityErrorEvent) : void
+      {
+         onLoaderDecodeError(LoaderInfo(param1.currentTarget),param1.text);
+      }
+
+      private function onLoaderDecodeError(param1:LoaderInfo, param2:String) : void
+      {
+         if(!loader || param1 !== loader.contentLoaderInfo || !_queueList.length || textureItem !== _queueList[0])
+         {
+            return;
+         }
+         param1.removeEventListener("complete",onLoaderComplete);
+         param1.removeEventListener(IOErrorEvent.IO_ERROR,onLoaderIoError);
+         param1.removeEventListener(SecurityErrorEvent.SECURITY_ERROR,onLoaderSecurityError);
+         SimpleTextLog.getIns().log("素材解码失败，重试或跳过当前资源：",textureItem.url + "_" + param2);
+         textureItem = null;
+         loader = null;
+         handleError();
       }
       
       override protected function handleComplete() : void
@@ -558,6 +610,8 @@ package com.game.net
          if(loader)
          {
             loader.contentLoaderInfo.removeEventListener("complete",onLoaderComplete);
+            loader.contentLoaderInfo.removeEventListener(IOErrorEvent.IO_ERROR,onLoaderIoError);
+            loader.contentLoaderInfo.removeEventListener(SecurityErrorEvent.SECURITY_ERROR,onLoaderSecurityError);
             try
             {
                loader.close();
