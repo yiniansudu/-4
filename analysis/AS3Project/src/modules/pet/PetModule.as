@@ -456,7 +456,7 @@ package modules.pet
          var _loc3_:String = "";
          if(_loc2_.name == "n_0")
          {
-            _loc3_ = "潜力：影响最大技能个数。";
+            _loc3_ = "潜力：宠物培养属性。技能栏数量按宠物技能表开放，不再受潜力上限影响。";
          }
          else if(_loc2_.name == "n_1")
          {

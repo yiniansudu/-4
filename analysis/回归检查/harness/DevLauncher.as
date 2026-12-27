@@ -693,13 +693,32 @@ package
             for(var mod:String in domain.getDefinition("models.managers.ModuleManager")["getIns"]().module) data.modules.push(mod);
             var slots:Array=[];
             var skills:Array=[];
+            var petSkillConfigs:Object=domain.getDefinition("modules.pet.model.PetModelManager")["getIns"]().petSkillConfigVos;
+            data.skillCapacity=petSkillConfigs.length;
+            data.skillPageCount=Math.ceil(petSkillConfigs.length/17);
             walk(stage,"modules.utils.propskill::PropBodySkill",slots);
             for each(var cell:Object in slots) {
                var area:Rectangle=cell.getBounds(stage);
                skills.push([cell.prop ? cell.prop.ID : 0,Boolean(cell.lock),Boolean(cell.learnBtn),area.right,area.bottom,
-                            cell.prop && cell.prop.numChildren ? cell.prop.getChildAt(0).width : 0]);
+                            cell.prop && cell.prop.numChildren ? cell.prop.getChildAt(0).width : 0,Boolean(cell.visible)]);
             }
             data.skills=skills;
+            if(a[3]=="skillPage") {
+               var petSkillView:Object=find(stage,"modules.pet.view::PetSkillView");
+               var pageBars:Array=[];
+               walk(petSkillView as DisplayObject,"org.moon.sun::McNextPrevNumBar",pageBars);
+               data.pageBarFound=pageBars.length>0;
+               if(pageBars.length) pageBars[0].newDispatchEvent("change",int(a[4]));
+               slots=[];
+               skills=[];
+               walk(petSkillView as DisplayObject,"modules.utils.propskill::PropBodySkill",slots);
+               for each(cell in slots) {
+                  area=cell.getBounds(stage);
+                  skills.push([cell.prop ? cell.prop.ID : 0,Boolean(cell.lock),Boolean(cell.learnBtn),area.right,area.bottom,
+                               cell.prop && cell.prop.numChildren ? cell.prop.getChildAt(0).width : 0,Boolean(cell.visible)]);
+               }
+               data.skills=skills;
+            }
             slots=[];
             walk(find(stage,"modules.backPack.view::SelectPropBoxView"),"modules.utils.prop::PropBody",slots);
             data.icons=[];

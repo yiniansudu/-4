@@ -889,11 +889,14 @@ package
 
       public static function addPetSkill(pet:Object, type:int = 0) : Object
       {
-         var slots:int = int(pet.capacity) + (pet.fosters ? int(pet.fosters[0]) : 0);
+         // PetSkill.xml defines the learned-skill capacity. Potential remains
+         // a pet attribute, but no longer caps the number of stored skills.
+         var slots:int = PetModelManager.getIns().petSkillConfigVos.length;
          if(slots <= 0 || (pet.fightSkills && pet.fightSkills.length >= slots)) return null;
          var cfg:Object = ManModelManager.getIns().getPetConfigById(pet.id);
          if(type == 2) return learn(pet,cfg.aoyiSkill);
-         // Level-up: native abilities. 启灵果: native and shared skills, weighted as in tip 572.
+         // Keep the existing rule: level-ups learn configured native skills,
+         // while enlightenment items may also draw from shared passive skills.
          var nativeIds:Array = String(cfg.skillId).split(",");
          var choices:Array = [];
          var total:int = 0;

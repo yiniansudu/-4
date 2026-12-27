@@ -22,6 +22,7 @@ package modules.pet.view
    import org.moon.WarnBar;
    import org.moon.event.MoonEvent;
    import org.moon.sun.McButton;
+   import org.moon.sun.McNextPrevNumBar;
    import org.moon.sun.McProgressBar;
    
    public class PetSkillView extends BasicView
@@ -36,6 +37,10 @@ package modules.pet.view
       protected var propMessage:PropMessage;
       
       protected var onePageNum:int = 17;
+
+      protected var skillPage:int = 1;
+
+      protected var skillPageBar:McNextPrevNumBar;
       
       protected var clickPropBody:PropBodySkill;
       
@@ -68,6 +73,28 @@ package modules.pet.view
          propMessage.x = 498;
          propMessage.y = 364;
          this.addChild(propMessage);
+         skillPageBar = new McNextPrevNumBar();
+         skillPageBar.setPageNum(9);
+         skillPageBar.setData(getSkillPageCount());
+         skillPageBar.createPageBar(640,520);
+         skillPageBar.newAddEventListener("change",onNumTabBarHandler);
+         this.addChild(skillPageBar);
+      }
+
+      private function getSkillSlotCount() : int
+      {
+         return PetModelManager.getIns().petSkillConfigVos.length;
+      }
+
+      private function getSkillPageCount() : int
+      {
+         return Math.max(1,Math.ceil(getSkillSlotCount() / onePageNum));
+      }
+
+      override protected function onNumTabBarHandler(param1:MoonEvent) : void
+      {
+         skillPage = Math.max(1,Math.min(getSkillPageCount(),int(param1.data)));
+         updateSkill();
       }
       
       private function removePropAll() : void
@@ -98,7 +125,7 @@ package modules.pet.view
          {
             if(clickPropBody.lock)
             {
-               TipsManager.getIns().showSimple(TipsManager.white("技能格数等于潜力。培养页用升潜果提高潜力，开放格可用启灵果学习技能。当前形态最多" + (PetModelManager.getIns().currentPet.petConfigVo.capacityMax + 5) + "格"),clickPropBody);
+               TipsManager.getIns().showSimple(TipsManager.white("悟性不再限制技能栏数量。技能栏按宠物技能表开放，共" + getSkillSlotCount() + "格，当前第" + skillPage + "/" + getSkillPageCount() + "页。启灵果仍只会从本宠物原生技能和共享被动中领悟，不会领悟其他宠物专属技能。"),clickPropBody);
             }
             else
             {
@@ -176,7 +203,7 @@ package modules.pet.view
          {
             petItemVo = vo.petItemVo;
             num = petItemVo.getFosterValue();
-            isSkill = vo.petSkillVos.length < petItemVo.capacity;
+            isSkill = vo.petSkillVos.length < getSkillSlotCount();
             isItem = Boolean(UserModelManager.getIns().getCurretPlayerInfo().itemsBag.hasItemById(vo.petConfigVo.aoyiItemId));
             if(num < vo.petConfigVo.aoyiTrainMax)
             {
@@ -217,7 +244,15 @@ package modules.pet.view
          var _loc11_:PetInfoVo = PetModelManager.getIns().currentPet;
          var _loc9_:int = 0;
          removePropAll();
-         var _loc1_:int = PetModelManager.getIns().currentPet.petItemVo.capacity;
+         var _loc1_:int = getSkillSlotCount();
+         var _loc10_:int = (skillPage - 1) * onePageNum;
+         var _loc12_:int = Math.min(onePageNum,_loc1_ - _loc10_);
+         if(_loc10_ >= _loc1_)
+         {
+            skillPage = 1;
+            _loc10_ = 0;
+            _loc12_ = Math.min(onePageNum,_loc1_);
+         }
          _loc9_ = 0;
          while(_loc9_ < mcBtns.length)
          {
@@ -230,9 +265,10 @@ package modules.pet.view
          }
          mcBtns.length = 0;
          _loc9_ = 0;
-         while(_loc9_ < _loc1_)
+         while(_loc9_ < _loc12_)
          {
             _loc6_ = propMessage.propBodys[_loc9_];
+            _loc6_.visible = true;
             _loc6_.removeLock();
             _loc6_.removeLearnBtn();
             _loc2_ = getMovieClip("addSkill");
@@ -250,12 +286,12 @@ package modules.pet.view
             _loc6_.newAddEventListener("mouseOver",onMouseHandler);
          }
          Unify.arraySortByParam(_loc11_.petSkillVos,"order");
-         _loc9_ = 0;
-         while(_loc9_ < _loc11_.petSkillVos.length)
+         _loc9_ = _loc10_;
+         while(_loc9_ < _loc11_.petSkillVos.length && _loc9_ < _loc10_ + _loc12_)
          {
             _loc7_ = _loc11_.petSkillVos[_loc9_];
             _loc8_ = int(_loc7_.skillId);
-            _loc6_ = propMessage.propBodys[_loc9_];
+            _loc6_ = propMessage.propBodys[_loc9_ - _loc10_];
             _loc6_.visible = true;
             _loc6_.addEvent();
             _loc6_.newAddEventListener("click",onMouseHandler);
@@ -281,6 +317,12 @@ package modules.pet.view
             }
             mcBtns.push(_loc3_);
             _loc9_++;
+         }
+         _loc9_ = _loc12_;
+         while(_loc9_ < onePageNum)
+         {
+            _loc6_ = propMessage.propBodys[_loc9_++];
+            _loc6_.visible = false;
          }
          _loc9_ = 0;
          while(_loc9_ < mcBtns.length)
@@ -359,6 +401,12 @@ package modules.pet.view
             gj_progress.dispose();
             fy_progress.dispose();
             propMessage.dispose();
+         }
+         if(skillPageBar)
+         {
+            skillPageBar.newRemoveEventListener("change",onNumTabBarHandler);
+            skillPageBar.removeFromParent(true);
+            skillPageBar = null;
          }
          super.dispose();
       }
