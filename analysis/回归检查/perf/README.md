@@ -219,6 +219,7 @@ python -B -X utf8 "$tools/check_frames.py" --stale --quick --check @prefixes
 
 ### 资源与 GPU 分开观察
 
+- resource_trace.py --buffers 在 --owners 的插桩基础上增加版本检查诊断。用生成物先跑 smoke，再跑 cross。summary.py --detail 列出 keyMemory，先核对每次匹配、输入位置、复制与结构字节。每个事件的明细为 URL、原长、复制长、结束长度、提取长、原位置及结束位置，随后是六组 System.totalMemoryNumber 和 System.freeMemory，分别在读取 loaderInfo.bytes 之前和之后、复制后、提取后、哈希前、哈希后取样。相邻差分累加按 total 和 free 分列，单位字节。inventory 的 born 与 live 中 keyCopy 为临时副本累计创建数和采样时弱键可见数。各次分配不能直接相加当作驻留或泄漏，不能跨构建用插桩时长判断收益。
 - resource_trace.py --owners 在诊断副本记录构造数、弱引用可见数及 Juggler、BUFF、加载器等存量。运行该版本的 endurance 后检查 trace.json 中每个 inventory。弱键可见包含未被自然回收的对象。报告会给出有无持续增加的线索，不能只靠弱键或工作集认定泄漏。
 - performance.py battle --gpu 或 dense --gpu 单独观察 Windows GPU Engine 计数器，需要系统提供可读的 PDH 引擎实例。按本轮 ADL 进程句柄和创建时间定位，每秒采一次，按 PID 过滤，按适配器、引擎分别列值。不启动 ETW。gpu.json 各行为上次及本次采集的进程年龄毫秒、本次采集跨度毫秒、引擎百分比字典。仅统计完整落入窗口的相邻区间。计数缺失、覆盖不足或状态错误则缺测。成功时记录引擎数量，active 只列有非零样本的引擎及各自中位和峰值。该数据不代表显示器呈现。compare.py 拒收这种观察轮。
 
@@ -236,6 +237,10 @@ python -B -X utf8 "$tools/check_frames.py" --stale --quick --check @prefixes
 ### 升级与装备属性诊断
 
 `level_trace.py` 在独立副本记录死亡和掉落、加经验、等级变化、角色与装备属性刷新、状态快照、场景 BUFF、HUD 和五种通知。单独构建后，依次测该文件的 smoke、battle、upgrade 和需要的 gear 或 field，使用 `summary.py --detail` 核对。trace.json 内 updateExp 末两项为角色 ID 和等级差，levelNotice 为通知名和当次观察者副本长度。入口时间包含下级调用，不可相加。核实同一帧的 rewards 和写入记录，区分生命变化、经验、实际升级和重载。不要把诊断版当作性能计时轮。
+
+### 核对长帧附近的进程负载
+
+用 python -B -X utf8 "$tools/summary.py" --detail <报告前缀> 回读，每个 ≥100 ms 的完整帧按应用时钟划定起止。核对 PID 和共同时间戳后，找不晚于开始和不早于结束的两条最近采样。fromMs 与 untilMs 是这段外围窗口的应用时钟，wallMs 为其跨度，cpuMs 为期间整个 ADL 进程累计的 CPU 毫秒，多核并行时可超过墙钟。busyPercent 为同区间的整机忙碌百分比，取 100 × (1 − 空闲增量 / (内核增量 + 用户增量))。gapMs 是其中最长的采样间隔，可识别采样器自身的延迟。缺首尾不插值，旧版无共同时间戳不提供此项。不能把外围估计归给某个线程、回调或单帧，不能据此剔除停顿。
 
 ### 检查写入与慢帧的交集
 

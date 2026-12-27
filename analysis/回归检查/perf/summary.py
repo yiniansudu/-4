@@ -3,8 +3,14 @@
 import argparse
 import json
 import re
+from bisect import bisect_left, bisect_right
 from collections import defaultdict
 from pathlib import Path
+
+if __package__:
+    from .stats import align
+else:
+    from stats import align
 
 ROOT = Path(__file__).resolve().parents[1] / "sandbox"
 
@@ -42,6 +48,29 @@ def key_events(marks, events):
         yield (t, code, seen)
 
 
+def key_copies(events):
+    """Report cumulative changes only, never treat them as simultaneous resident bytes."""
+    samples = []
+    delta = []
+    for elapsed, _, detail, matched in events:
+        url, length, copied, final, kept, before, after, *sizes = detail
+        if (
+            not matched
+            or not url
+            or elapsed < 0
+            or copied != length
+            or final not in (0, length)
+            or not 0 < kept <= copied
+            or before != after
+            or len(sizes) != 12
+        ):
+            raise ValueError("版本检查副本、输入位置、结构长度或内存采样不符")
+        total, free = sizes[::2], sizes[1::2]
+        delta.append([b - a for series in (total, free) for a, b in zip(series, series[1:])])
+        samples.append((copied, final, kept))
+    return [sum(col) for col in zip(*samples)], [sum(col) for col in zip(*delta)]
+
+
 def attribution(trace, start, end):
     groups = defaultdict(list)
     for tag, t0, t1, value, extra in trace:
@@ -51,6 +80,15 @@ def attribution(trace, start, end):
         total = sum(x[0] for x in events)
         worst = max(events, key=lambda x: x[0])
         print(tag, len(events), total, worst)
+        if tag == "keyMemory":
+            lengths, delta = key_copies(events)
+            print(
+                "复制、剩余、提取的累计字节",
+                lengths,
+                "各步 total 和 free 累计变化字节",
+                delta[:5],
+                delta[5:],
+            )
         if tag == "checks":
             print("精检调用、碰撞回调配对", sum(x[2] for x in events), sum(x[3] for x in events))
         if tag == "collision":
@@ -127,15 +165,59 @@ def save_context(frames, marks, rows, origin):
             print("长帧编号、结束、间隔、写入重叠、各段", index, t, dt, sum(parts), parts)
 
 
+def frame_load(report, usage, marks, frames, origin):
+    """Only use samples bracketing the entire interval, never prorate process CPU."""
+    if "alignOffsetMs" not in report:
+        return
+    if report["pid"] != usage["pid"]:
+        raise ValueError("进程采样的 PID 不符")
+    offset, _ = align(marks["clocks"], usage["created"])
+    if abs(report["alignOffsetMs"] - offset) > 0.01:
+        raise ValueError("报告和进程采样的时钟偏差不符")
+    rows = usage["rows"]
+    times = [row[0] + offset for row in rows]
+    if len(rows) < 2 or any(b <= a for a, b in zip(times, times[1:])):
+        raise ValueError("进程采样时刻不足或无序")
+    for number, (end, dt) in enumerate(frames, 1):
+        if end <= origin or dt < 100:
+            continue
+        first = bisect_right(times, end - dt) - 1
+        last = bisect_left(times, end)
+        if first < 0 or last == len(rows):
+            yield number, end, dt, None
+            continue
+        a, b = rows[first], rows[last]
+        idle, kernel, user = (y - x for x, y in zip(a[6:], b[6:]))
+        if b[1] < a[1] or min(idle, kernel, user) < 0 or kernel + user <= 0 or idle > kernel + user:
+            raise ValueError("进程或系统累计计数异常")
+        yield (
+            number,
+            end,
+            dt,
+            dict(
+                fromMs=round(times[first], 2),
+                untilMs=round(times[last], 2),
+                wallMs=round(times[last] - times[first], 2),
+                cpuMs=round(1000 * (b[1] - a[1]), 2),
+                busyPercent=round(100 * (1 - idle / (kernel + user)), 2),
+                gapMs=round(max(times[n + 1] - times[n] for n in range(first, last)), 2),
+            ),
+        )
+
+
 def session(folder, log, detail):
     frames = read(folder / "frames.json")
-    marks = read(folder / "marks.json")["steps"]
-    usage = read(folder / "usage.json")["rows"]
+    raw_marks = read(folder / "marks.json")
+    samples = read(folder / "usage.json")
+    marks = raw_marks["steps"]
+    usage = samples["rows"]
     origin = marks[2][0]
     if detail:
         print("时间戳、帧号、计划操作、累计写档", marks)
         if "saveMs" in log:
             save_context(frames, marks, checked_saves(read(folder / "saves.json"), log), origin)
+        for number, end, dt, usage_window in frame_load(log, samples, raw_marks, frames, origin):
+            print("长帧号、帧结束、间隔与外围进程采样", number, end, dt, usage_window or "未完整覆盖")
         events = trace_events(folder)
         attribution(events, origin, frames[-1][0])
         if any(e[0] == "handKey" for e in events):

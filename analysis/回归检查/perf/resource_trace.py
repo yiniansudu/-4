@@ -288,8 +288,66 @@ def owners(src):
     target.write_bytes(body.encode())
 
 
+def buffers(src):
+    """Track the local copy only. Do not keep a reference to the loader, input or copy."""
+    owners(src)
+    path = src / "com/game/engine/utils/StillFrames.as"
+    body = path.read_text(encoding="utf-8")
+    body = splice(
+        body,
+        "   import flash.utils.ByteArray;",
+        """   import flash.system.System;
+   import flash.utils.getTimer;
+   import devlocal.BenchTrace;
+   import flash.utils.ByteArray;""",
+    )
+    start = "            var source:ByteArray = item.loaderInfo.bytes;"
+    body = splice(
+        body,
+        start,
+        """            var begin:int = getTimer();
+            var m0:Number = System.totalMemoryNumber, f0:Number = System.freeMemory;
+"""
+        + start
+        + """
+            var m1:Number = System.totalMemoryNumber, f1:Number = System.freeMemory;
+            var pos:uint = source ? source.position : 0;""",
+    )
+    copy = "            data.writeBytes(source);"
+    body = splice(
+        body,
+        copy,
+        copy
+        + """
+            var m2:Number = System.totalMemoryNumber, f2:Number = System.freeMemory;
+            var copyLength:uint = data.length;
+            BenchTrace.remember(data,"keyCopy");""",
+    )
+    end = "                  kept.writeBytes(data,start);"
+    body = splice(
+        body,
+        end,
+        end
+        + """
+                  var m3:Number = System.totalMemoryNumber, f3:Number = System.freeMemory;""",
+    )
+    body = splice(
+        body,
+        "                  return MD5.hashBinary(kept) == key;",
+        """                  var m4:Number = System.totalMemoryNumber, f4:Number = System.freeMemory;
+                  var ok:Boolean = MD5.hashBinary(kept) == key;
+                  var m5:Number = System.totalMemoryNumber, f5:Number = System.freeMemory;
+                  BenchTrace.save("keyMemory",begin,[item.url,source.length,copyLength,data.length,
+                      kept.length,pos,source.position,m0,f0,m1,f1,m2,f2,m3,f3,m4,f4,m5,f5],int(ok));
+                  return ok;""",
+    )
+    path.write_bytes(body.encode())
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--owners", action="store_true", help="按类别记录弱键存量和累计构造数")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--buffers", action="store_true", help="加入版本检查临时副本和分段内存计数")
+    mode.add_argument("--owners", action="store_true", help="按类别记录弱键存量和累计构造数")
     args = parser.parse_args()
-    build(owners if args.owners else inventory)
+    build(buffers if args.buffers else owners if args.owners else inventory)
