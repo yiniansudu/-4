@@ -110,6 +110,11 @@ class WindowActivation(unittest.TestCase):
                 props["Magpie." + key + side] = value
         b.get_prop.side_effect = lambda hwnd, key: props.get(key)
         b.bounds = Mock(return_value=RECT(20, 50, 400, 610))
+        # Visible at (10,200), but AIR's mapped point (135,237) is behind the other window.
+        def pointer(ptr):
+            ptr._obj.x, ptr._obj.y = 10,200
+            return True
+        b.pointer = pointer
         return props
 
     def test_partial_occlusion_switches_once_and_never_activates(self):
@@ -123,6 +128,49 @@ class WindowActivation(unittest.TestCase):
         b.post.assert_called_once_with(30,0x10,0,0)
         self.assertTrue(b.restore_pending)
         b.focus.assert_not_called()
+
+    def test_keep_hd_when_pointer_is_not_in_a_blocked_mapping(self):
+        self.obstruction()
+        b = self.bar
+        for x,y in ((100,200),(600,200),(1200,100),(12,730)):
+            def pointer(ptr):
+                ptr._obj.x, ptr._obj.y = x,y
+                return True
+            b.pointer = pointer
+            b.direct_input(40,30,1)
+            b.direct_input(40,30,3)
+            b.post.assert_not_called()
+            b.focus.assert_not_called()
+        b.pointer = Mock(return_value=False)
+        b.direct_input(40,30,4)
+        b.direct_input(40,30,5)
+        b.post.assert_not_called()
+
+    def test_negative_screen_origin_and_pixel_rounding(self):
+        from ctypes.wintypes import RECT
+        b = self.bar
+        def pointer(ptr):
+            ptr._obj.x, ptr._obj.y = -999, 100
+            return True
+        b.pointer = pointer
+        # Destination offset 1 maps to source offset 1, not 0.
+        src = RECT(-870, 40, 70, 630)
+        dest = RECT(-1000, 0, 192, 748)
+        self.assertTrue(b.input_conflict((RECT(-869,0,-800,600),src,dest)))
+        self.assertFalse(b.input_conflict((RECT(-920,0,-869,600),src,dest)))
+        self.assertFalse(b.input_conflict((src,src,RECT(-999,0,-998,748))))
+
+    def test_keep_hd_does_not_lose_first_click_fallback(self):
+        self.obstruction()
+        b = self.bar
+        risk = b.pointer
+        b.pointer = Mock(return_value=False)
+        b.direct_input(40,30,1)
+        b.direct_input(40,30,2)
+        b.post.assert_not_called()
+        b.pointer = risk
+        b.direct_input(40,30,2.05)
+        b.post.assert_called_once_with(30,0x10,0,0)
 
     def test_unobstructed_and_fully_hidden(self):
         from ctypes.wintypes import RECT
@@ -231,6 +279,44 @@ class WindowActivation(unittest.TestCase):
             self.assertFalse(b.restore_pending)
             self.assertEqual(b.restore_attempts,0)
             self.assertEqual(b.send_hotkey.call_count,3)
+            b.focus.assert_not_called()
+
+    def test_hd_disappearance_and_flashing_output(self):
+        from unittest.mock import patch
+        self.obstruction()
+        b = self.bar
+        b.was_minimized = b.shown = b.restore_pending = False
+        b.foreground.return_value = b.source
+        b.magpie = Mock()
+        b.get_rect = Mock(return_value=False)
+        b.send_timeout = Mock(return_value=1)
+        b.send_hotkey = Mock(return_value=True)
+        with patch('window_bar.time.monotonic') as clock:
+            def tick(t,visible=True,hidden=False):
+                clock.return_value = t
+                b.capture_window.return_value = 30 if visible or hidden else None
+                b.scaled_window.return_value = 30 if visible else None
+                b.follow()
+            tick(1)
+            tick(5)
+            tick(6,False,True)
+            tick(8,False,True)
+            tick(9)
+            b.send_hotkey.assert_not_called()
+            tick(10,False)
+            tick(11,False)
+            b.send_hotkey.assert_called_once_with(1)
+            tick(11.2)
+            tick(11.3,False)
+            tick(15,False)
+            tick(16,False)
+            self.assertEqual(b.send_hotkey.call_count,2)
+            tick(16.1)
+            tick(16.2,False)
+            for t in (20,21,23,30):
+                tick(t,False)
+            self.assertEqual(b.send_hotkey.call_count,2)
+            self.assertFalse(b.restore_pending)
             b.focus.assert_not_called()
 
     def test_full_controls_only_own_game(self):

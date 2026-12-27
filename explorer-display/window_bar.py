@@ -57,10 +57,15 @@ class WindowBar:
     background = False
     restore_after = 0.0
     restore_attempts = 0
+    had_windowed = False
+    live_output = None
+    live_since = None
 
     def __init__(self, win, source, game, magpie, scaled_window, capture_window, *, explore=False):
         self.win, self.source = win, source
         self.explore = explore
+        # launch.py has already seen a windowed output before constructing us.
+        self.had_windowed = explore
         if explore:
             from direct_surface import DirectSurface
             self.surface = DirectSurface(self)
@@ -243,11 +248,36 @@ class WindowBar:
             return w.RECT(*(c.c_ssize_t(self.get_prop(scaled, 'Magpie.' + prefix + side) or 0).value
                             for side in ('Left', 'Top', 'Right', 'Bottom')))
         src, dest = rectangle('Src'), rectangle('Dest')
-        return (src.left < src.right and src.top < src.bottom and dest.left < dest.right
+        if (src.left < src.right and src.top < src.bottom and dest.left < dest.right
                 and dest.top < dest.bottom and other.left < src.right and other.right > src.left
                 and other.top < src.bottom and other.bottom > src.top
                 and (other.left > dest.left or other.right < dest.right or
-                     other.top > dest.top or other.bottom < dest.bottom))
+                     other.top > dest.top or other.bottom < dest.bottom)):
+            return other, src, dest
+
+    def input_conflict(self, rectangles):
+        # Magpie maps the cursor itself except when a visible destination pixel
+        # maps behind a different foreground window (ScalingWindow, WM_LBUTTONDOWN).
+        other, src, dest = rectangles
+        point = w.POINT()
+        if not self.pointer(c.byref(point)):
+            return False
+
+        def contains(rect, x, y):
+            return rect.left <= x < rect.right and rect.top <= y < rect.bottom
+
+        if not contains(dest, point.x, point.y) or contains(other, point.x, point.y):
+            return False
+        # Match CursorManager::ScalingToSrc in Magpie 0.13.0. Pixel centers
+        # run from 0 to size-1, rounded to nearest (including at negative origins).
+        def offset(position, source_size, output_size):
+            return int(position / (output_size - 1) * (source_size - 1) + .5)
+
+        if dest.right - dest.left <= 1 or dest.bottom - dest.top <= 1:
+            return False
+        x = src.left + offset(point.x - dest.left, src.right - src.left, dest.right - dest.left)
+        y = src.top + offset(point.y - dest.top, src.bottom - src.top, dest.bottom - dest.top)
+        return contains(other, x, y)
 
     def direct_input(self, foreground, scaled, now):
         # Don't activate anything or forward a mouse message. Remove only our
@@ -257,13 +287,18 @@ class WindowBar:
                 or self.iconic(self.source) or now < self.minimize_sent or
                 not self.enabled(self.source) or self.get_prop(scaled, 'Magpie.SrcHWND') != self.source
                 or any(self.key(k) & 0x8000 for k in (1, 2, 4))
-                or not self.get_prop(scaled, 'Magpie.Windowed') or not self.blocked(foreground, scaled)):
+                or not self.get_prop(scaled, 'Magpie.Windowed')):
+            self.foreign_since = None
+            return
+        rectangles = self.blocked(foreground, scaled)
+        if not rectangles:
             self.foreign_since = None
             return
         if self.foreign_since is None or self.obstruction != (foreground, scaled):
             self.foreign_since = now
             self.obstruction = (foreground, scaled)
-        elif (now - self.foreign_since >= .18 and self.capture_window() == scaled
+        elif (now - self.foreign_since >= .18 and self.input_conflict(rectangles)
+              and self.capture_window() == scaled
               and self.foreground() == foreground
               and (not self.surface or self.surface.remember(scaled))
               and self.post(scaled, 0x0010, 0, 0)):
@@ -346,6 +381,25 @@ class WindowBar:
                 self.place((rect.left, edge - height + inset, rect.right - rect.left, height))
             self.activation['frameInset'] = self.frame_inset
 
+    def monitor_output(self, scaled, now):
+        # An output can briefly appear and vanish after WGC restarts. A single
+        # visible tick clears pending input work, but must not refill retries.
+        if scaled:
+            self.had_windowed = bool(self.get_prop(scaled, 'Magpie.Windowed'))
+            if self.live_output != scaled:
+                self.live_output = scaled
+                self.live_since = now
+            elif now - self.live_since >= 1.1:
+                self.restore_attempts = 0
+                self.restore_after = 0.0
+            return
+        self.live_output = None
+        if self.had_windowed and not self.suspended and not self.restore_pending:
+            self.restore_pending = True
+            self.ready_since = None
+            self.activation['outputLosses'] = self.activation.get('outputLosses', 0) + 1
+        self.had_windowed = False
+
     def follow(self):
         if self.game.poll() is not None:
             self.quit = True
@@ -373,6 +427,8 @@ class WindowBar:
         if scaled and foreground == scaled and not self.restore_pending:
             self.activate_source(scaled)
             foreground = self.foreground()
+        if self.explore:
+            self.monitor_output(scaled, now)
         if self.surface:
             self.surface.update(scaled, now)
         if self.explore and self.suspended:
@@ -398,8 +454,9 @@ class WindowBar:
                 foreground = self.foreground()
             if scaled:
                 self.restore_pending = False
-                self.restore_attempts = 0
-                self.restore_after = 0.0
+                if not self.explore:
+                    self.restore_attempts = 0
+                    self.restore_after = 0.0
                 self.ready_since = None
             elif now < self.restore_after:
                 self.ready_since = None
