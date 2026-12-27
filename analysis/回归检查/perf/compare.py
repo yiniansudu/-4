@@ -5,16 +5,48 @@ import re
 from statistics import median
 
 if __package__:
-    from .stats import metrics, validate
+    from .stats import actors, arrival, first_move, metrics, validate
     from .summary import ROOT, read
 else:
-    from stats import metrics, validate
+    from stats import actors, arrival, first_move, metrics, validate
     from summary import ROOT, read
 
 
 def require(ok, message):
     if not ok:
         raise ValueError(message)
+
+
+def first_measurements(run, folder, frames, times, notice):
+    level = 2 if run["kind"] == "first" else 3
+    require(run["observations"] == dict(left=False, town=True), "未离开和返回城镇")
+    start = times[11300]
+    samples = list(actors(folder / "actors.csv"))
+    evidence = read(folder / "combat.json")
+    arrival_data = arrival(samples, evidence["control"], frames, start, level)
+    require(arrival_data == run["arrival"], "实际可控时点与报告不一致")
+    move = first_move(samples, frames, read(folder / "inputs.json"), arrival_data, start)
+    move["window"]["top"] = [list(x) for x in move["window"]["top"]]
+    require(move == run["firstMove"], "实际位移与报告不一致")
+    require(run["combat"]["levels"] == [level], "未进入目标关卡")
+    data = dict(
+        enabled=arrival_data["enabled"],
+        notice=notice,
+        sent=move["sent"],
+        move=move["move"],
+        shift=move["shift"],
+        clickToShift=move["clickToShift"],
+        afterKey=move["window"]["worst"],
+        cpu=run["cpu"],
+        peak=run["peakMiB"],
+        work=(arrival_data["before"], move["held"], move["x0"], move["x1"]),
+    )
+    for label, begin, end in (("entry", 11300, 17100), ("return", 18400, 23200)):
+        current = metrics(frames, times[begin], times[end])
+        current["top"] = [list(x) for x in current["top"]]
+        require(current == run[label], "原始帧和摘要不一致")
+        data[label] = current["worst"]
+    return data
 
 
 def measurements(run, folder):
@@ -33,6 +65,10 @@ def measurements(run, folder):
     times = validate(frames, read(folder / "marks.json"), run["steps"])
     require({str(k): v for k, v in times.items()} == run["times"], "步骤时间不一致")
     require(not any(row[1] == "shot" for row in run["steps"]), "计时窗口包含截图")
+    event = (folder / "events.log").read_text(encoding="utf-8", errors="replace")
+    (notice,) = re.findall(r"NF_START_BATTLE,(\d+)", event)
+    if run["kind"] in ("first", "firstDense"):
+        return first_measurements(run, folder, frames, times, int(notice))
     evidence = run["combat"]
     start = times[11300]
     require(
@@ -45,8 +81,6 @@ def measurements(run, folder):
         and evidence["spent"],
         "没有进入指定关卡、命中或耗蓝的证据",
     )
-    event = (folder / "events.log").read_text(encoding="utf-8", errors="replace")
-    (notice,) = re.findall(r"NF_START_BATTLE,(\d+)", event)
     data = {}
     for label, begin, end in (
         ("entry", 11300, 17100),
@@ -95,8 +129,8 @@ def load(prefixes, root=ROOT):
         (path,) = (root / "reports").glob("ZaomengRegression-" + key + "*.json")
         p = read(path)
         require(
-            p.get("exit", 0) == 0
-            and p.get("workerExit", 0) == 0
+            p.get("exit") == 0
+            and p.get("workerExit") == 0
             and p["ok"]
             and p["保护检查"]["变化路径"] == []
             and p["保护检查"]["对比路径数"] > 0,
@@ -104,8 +138,14 @@ def load(prefixes, root=ROOT):
         )
         require(not p.get("gpuProbe"), "GPU 观察轮不纳入计时对比")
         digest = p["sha256"]
-        require(len(digest) == 64 and p["game"] == "game-" + digest[:16] + ".swf", "版本不符")
-        require(p["mode"] in ("battle", "dense") and p["runs"], "仅比较 battle 或 dense 的有效计时轮")
+        require(
+            re.fullmatch("[0-9a-f]{64}", digest) and p["game"] == "game-" + digest[:16] + ".swf",
+            "版本不符",
+        )
+        require(
+            p["mode"] in ("battle", "dense", "first", "firstDense") and p["runs"],
+            "仅比较 battle、dense、first 或 firstDense 的有效计时轮",
+        )
         for i, run in enumerate(p["runs"], 1):
             env = (
                 p["mode"],
@@ -143,13 +183,33 @@ def pair(runs, baseline):
 
 def describe(pairs):
     print("A", pairs[0][0][0], "\nB", pairs[0][1][0])
-    print(
-        "按输入顺序相邻配对。版内工作量依次为峰值活敌、确认死亡、掉血次数、两次 U 至动作 72 耗蓝的毫秒数。缺失不计释放成功。"
-    )
+    if "clickToShift" in pairs[0][0][2]:
+        fields = (
+            "entry",
+            "notice",
+            "enabled",
+            "sent",
+            "move",
+            "shift",
+            "clickToShift",
+            "afterKey",
+            "return",
+            "cpu",
+            "peak",
+        )
+        print("工作量依次为角色出现前的观测帧数、按住 D 的时长、起点 x 与释放帧 x。")
+        print(
+            "sent 为选关至按下。move、shift 为按下至动作、位移。clickToShift 为选关至位移。afterKey 为按下后 1.5 秒最大间隔。"
+        )
+    else:
+        fields = ("entry", "enabled", "notice", "enemy", "controls", "return", "cpu", "peak")
+        print(
+            "按输入顺序相邻配对。版内工作量依次为峰值活敌、确认死亡、掉血次数、两次 U 至动作 72 耗蓝的毫秒数。缺失不计释放成功。"
+        )
     for a, b in pairs:
         print(a[1], b[1], "工作量", a[2]["work"], b[2]["work"])
     print("各对 A/B/差，A 中位和范围，B 中位和范围，配对差中位。单位为毫秒，CPU 为秒，峰值为 MiB。")
-    for field in ("entry", "enabled", "notice", "enemy", "controls", "return", "cpu", "peak"):
+    for field in fields:
         values = [(a[2][field], b[2][field]) for a, b in pairs]
         one, two = zip(*values)
         print(

@@ -141,22 +141,37 @@ def arrival(samples, control, frames, click, level):
     return dict(before=before, appearance=first["t"] - click, enabled=ready[0] - click, frame=ready[1])
 
 
+def input_frames(samples, frames, down, index, up, last):
+    """Both key edges must belong to their reported frame, with no missing actor rows."""
+    if not (
+        1 <= index < last < len(frames)
+        and frames[index - 1][0] <= down <= frames[index][0]
+        and frames[last - 1][0] <= up <= frames[last][0]
+        and down < up
+    ):
+        raise ValueError("按键与帧时点不符")
+    rows = [r for r in samples if index <= r["frame"] <= last]
+    if len(rows) != last - index + 1 or any(
+        row["frame"] != i
+        or row["t"] != frames[i - 1][0]
+        or row["hp"] <= 0
+        or row["level"] != rows[0]["level"]
+        for i, row in enumerate(rows, index)
+    ):
+        raise ValueError("按下至释放期间角色采样不连续")
+    return rows
+
+
 def first_move(samples, frames, events, arrival, click):
     if len(events) != 2 or events[0][2:] != [68, 1] or events[1][2:] != [68, 0]:
         raise ValueError("应有且仅有一次 D 按下和释放")
     (sent, index, *_), (released, last, *_) = events
-    origin = next((x for x in samples if x["frame"] == index), None)
-    if (
-        not origin
-        or origin["state"] != 1
-        or arrival["frame"] != index
-        or not origin["t"] <= sent < released
-    ):
+    origin, *during = input_frames(samples, frames, sent, index, released, last)
+    if origin["state"] != 1 or arrival["frame"] != index or not origin["t"] <= sent < released:
         raise ValueError("没有在首次可控的待机帧按下")
-    during = [x for x in samples if index < x["frame"] <= last and sent <= x["t"] <= released]
     moving = next((x for x in during if x["state"] == 2), None)
     changed = next((x for x in during if x["x"] > origin["x"]), None)
-    if not moving or not changed or not during or during[-1]["frame"] != last:
+    if not moving or not changed or during[-1]["x"] <= origin["x"]:
         raise ValueError("按下后未确认移动状态、右移或完整间隔")
     return dict(
         sent=sent - click,
@@ -169,3 +184,90 @@ def first_move(samples, frames, events, arrival, click):
         clickToShift=changed["t"] - click,
         window=metrics(frames, sent, sent + 1500),
     )
+
+
+def stagger(samples, frames, events, control, fight, start, end):
+    """Measure a single internal U key while hurt. Report any actual cast separately."""
+    if fight["levels"] != [3] or len(events) != 2 or [s[2:] for s in events] != [[85, 1], [85, 0]]:
+        raise ValueError("需在未央宫有且仅有一次实际 U 按下及释放")
+    (down, frame, *_), (up, last, *_) = events
+    if not (start <= down < up < down + 600 and down + 1500 <= end and frame < last):
+        raise ValueError("受击按键未覆盖完整区间")
+    input_frames(samples, frames, down, frame, up, last)
+    rows = {s["frame"]: s for s in samples}
+    seen = [c for c in control if c[1] <= frame]
+    ready = next((c for c in control if c[1] > frame and c[2] == 1), None)
+    if not seen or seen[-1][2] != 0 or seen[-1][0] > down or not ready or not down <= ready[0] < end:
+        raise ValueError("没有观察到不可控和恢复")
+    for i in range(frame, max(last, ready[1]) + 1):
+        if (
+            i not in rows
+            or not 1 <= i <= len(frames)
+            or rows[i]["t"] != frames[i - 1][0]
+            or rows[i]["level"] != 3
+            or rows[i]["hp"] <= 0
+        ):
+            raise ValueError("受击期角色采样缺失")
+    hit = rows[frame]
+    if (
+        hit["state"] != 5
+        or rows[ready[1]]["t"] != ready[0]
+        or not any(x[1] == frame and x[2] > 0 for x in fight["hurt"])
+    ):
+        raise ValueError("未在受伤掉血帧派发或按键帧号错位")
+    return dict(
+        frame=frame,
+        held=up - down,
+        recovery=ready[0] - down,
+        casts=[x for x in fight["spent"] if down <= x[0] < down + 1500 and x[3] == 72],
+        near=metrics(frames, down - 1500, down + 1500),
+    )
+
+
+def first_cast(samples, frames, events, arrival, fight, click, warm):
+    """Measure real skill cost at the spawn point on first control, then stationary reuse."""
+    if len(events) != 2 or [x[2:] for x in events] != [[85, 1], [85, 0]]:
+        raise ValueError("首次 U 的内部输入缺失或重复")
+    (sent, index, *_), (released, last, *_) = events
+    origin = input_frames(samples, frames, sent, index, released, last)[0]
+    if index != arrival["frame"] or origin["state"] != 1 or released + 1500 >= warm:
+        raise ValueError("首次 U 没在可以操作的待机帧触发，或两次相距过近")
+    if (
+        fight["hurt"]
+        or fight["hits"]
+        or fight["terminal"]
+        or any(hp > 0 for row in samples for _, hp, *_ in row["enemies"].values())
+    ):
+        raise ValueError("出生点出现交战")
+    if len(fight["spent"]) != 2:
+        raise ValueError("必须有两次实际耗蓝")
+    rows = {r["frame"]: r for r in samples}
+    casts = []
+    for t, (when, frame, mp, state) in zip((sent, warm), fight["spent"]):
+        if (
+            not t <= when < t + 1500
+            or state != 72
+            or mp != 19
+            or frame not in rows
+            or rows[frame]["t"] != when
+            or rows[frame]["state"] != state
+        ):
+            raise ValueError("未在窗口内核对到 U 的动作和消耗")
+        for i, (stamp, _) in enumerate(frames, 1):
+            if t < stamp <= t + 1500 and (
+                i not in rows
+                or rows[i]["t"] != stamp
+                or rows[i]["level"] != origin["level"]
+                or rows[i]["hp"] <= 0
+            ):
+                raise ValueError("技能窗口帧不完整")
+        casts.append(
+            dict(
+                frame=frame,
+                delay=when - t,
+                clickToCast=when - click,
+                mp=mp,
+                window=metrics(frames, t, t + 1500),
+            )
+        )
+    return casts

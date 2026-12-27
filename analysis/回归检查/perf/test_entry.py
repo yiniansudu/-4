@@ -1,6 +1,6 @@
 import unittest
 
-from perf.stats import arrival, first_move
+from perf.stats import arrival, first_cast, first_move
 
 
 class StartTest(unittest.TestCase):
@@ -38,3 +38,43 @@ class StartTest(unittest.TestCase):
             row["x"] = 90
         with self.assertRaises(ValueError):
             first_move(self.rows, self.frames, self.events, capture, 50)
+
+    def test_drop_or_repeat_frame(self):
+        found = arrival(self.rows, self.control, self.frames, 50, 3)
+        for altered in (self.rows[:2] + self.rows[3:], self.rows[:3] + self.rows[2:]):
+            with self.assertRaisesRegex(ValueError, "不连续"):
+                first_move(altered, self.frames, self.events, found, 50)
+
+    def test_wrong_key_frame(self):
+        found = arrival(self.rows, self.control, self.frames, 50, 3)
+        for events in (
+            [[560, 2, 68, 1], self.events[1]],
+            [self.events[0], [1201, 4, 68, 0]],
+        ):
+            with self.assertRaisesRegex(ValueError, "帧时点"):
+                first_move(self.rows, self.frames, events, found, 50)
+
+    def test_early_and_warm_cast(self):
+        frames = [[t, 40] for t in range(40, 6800, 40)]
+        rows = [
+            dict(frame=i, t=t, level=2, hp=200, state=72 if t in (840, 4240) else 1, enemies={})
+            for i, (t, _) in enumerate(frames, 1)
+        ]
+        events = [[801, 20, 85, 1], [1401, 35, 85, 0]]
+        stats = dict(hurt=[], hits=[], terminal=[], spent=[[840, 21, 19, 72], [4240, 106, 19, 72]])
+
+        def measure():
+            return first_cast(rows, frames, events, dict(frame=20), stats, 100, 4200)
+
+        self.assertEqual([x["delay"] for x in measure()], [39, 40])
+        rows[5]["enemies"] = {11: (20, 1, 150, 60)}
+        with self.assertRaisesRegex(ValueError, "交战"):
+            measure()
+        rows[5]["enemies"] = {}
+        rows[39]["t"] -= 1
+        with self.assertRaisesRegex(ValueError, "不完整"):
+            measure()
+        rows[39]["t"] += 1
+        stats["spent"].pop()
+        with self.assertRaisesRegex(ValueError, "两次"):
+            measure()
