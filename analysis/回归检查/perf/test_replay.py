@@ -28,6 +28,7 @@ class ReplayTests(unittest.TestCase):
                 "rushDense",
                 "gear",
                 "fire",
+                "cross",
                 "field",
                 "upgrade",
             },

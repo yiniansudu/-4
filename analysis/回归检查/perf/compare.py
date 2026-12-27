@@ -5,6 +5,7 @@ import re
 from statistics import median
 
 if __package__:
+    from . import cycles
     from .stats import (
         actors,
         arrival,
@@ -19,6 +20,7 @@ if __package__:
     )
     from .summary import ROOT, checked_saves, read, save_stages
 else:
+    import cycles
     from stats import (
         actors,
         arrival,
@@ -43,7 +45,7 @@ FIRST = ("first", "firstDense")
 RUSH = ("rush", "rushDense")
 CAST = ("cast", "castDense")
 RELOAD = {"gear": "gearReload", "field": "gearReload", "upgrade": "check"}
-MODES = FIRST + ("battle", "dense", "fire") + RUSH + CAST + tuple(RELOAD)
+MODES = FIRST + ("battle", "dense", "fire", "cross") + RUSH + CAST + tuple(RELOAD)
 
 
 def check_actor_frames(samples, frames):
@@ -277,6 +279,10 @@ def checked_session(run, folder):
 
 def measurements(run, folder, restart=None):
     frames, times = checked_session(run, folder)
+    if run["kind"] in cycles.COUNTS:
+        samples = list(actors(folder / "actors.csv"))
+        check_actor_frames(samples, frames)
+        return cycles.measure(run, folder, samples, frames, times)
     if run["kind"] in ("gear", "field"):
         return gear_measurements(run, folder, frames, times, restart)
     event = (folder / "events.log").read_text(encoding="utf-8", errors="replace")
@@ -399,7 +405,7 @@ def load(prefixes, root=ROOT):
             "版本不符",
         )
         require(
-            p["mode"] in MODES and p["runs"],
+            (p["mode"] in MODES or p["mode"] in cycles.COUNTS) and p["runs"],
             "不支持该模式或缺少计时轮",
         )
         reload_kind = RELOAD.get(p["mode"])
@@ -454,7 +460,16 @@ def pair(runs, baseline):
 
 def describe(pairs):
     print("A", pairs[0][0][0], "\nB", pairs[0][1][0])
-    if "firstL" in pairs[0][0][2]:
+    if "finalEntry" in pairs[0][0][2]:
+        fields = tuple(k for k in pairs[0][0][2] if k != "work")
+        print(
+            "entry、second、finalEntry 为首次、第二次和末次进关最大。firstWrite 为首次回图最大帧与写入重叠毫秒。"
+        )
+        print("回图按 1.5 秒窗口最大值汇总。last 为末次静置低点，内存为 MiB。阈值次数合计各圈全段。")
+        print(
+            "工作量为圈数、连续帧中可见的敌方掉血次数、确认死亡数、自身掉血次数、写入数、逐圈回图最大和对应写入重叠。"
+        )
+    elif "firstL" in pairs[0][0][2]:
         fields = (
             "entry",
             "enabled",

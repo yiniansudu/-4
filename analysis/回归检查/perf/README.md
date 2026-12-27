@@ -12,7 +12,7 @@ $bench = 'analysis/回归检查/performance.py'
 $tools = 'analysis/回归检查/perf'
 python -B -X utf8 "$tools/check_timelines.py"
 Push-Location analysis/回归检查
-try { python -B -X utf8 -m unittest perf.test_fire perf.test_stats perf.test_compare perf.test_frames perf.test_gpu perf.test_encounters perf.test_entry perf.test_replay perf.test_stagger perf.test_scenes perf.test_saves perf.test_trace_windows } finally { Pop-Location }
+try { python -B -X utf8 -m unittest perf.test_cycles perf.test_fire perf.test_stats perf.test_compare perf.test_frames perf.test_gpu perf.test_encounters perf.test_entry perf.test_replay perf.test_stagger perf.test_scenes perf.test_saves perf.test_trace_windows } finally { Pop-Location }
 python -B -X utf8 $bench smoke
 python -B -X utf8 $bench battle --repeat 2
 python -B -X utf8 "$tools/summary.py"
@@ -35,6 +35,7 @@ python -B -X utf8 analysis/回归检查/perf/replay.py firstDense
 python -B -X utf8 analysis/回归检查/perf/replay.py battle
 python -B -X utf8 analysis/回归检查/perf/replay.py dense
 python -B -X utf8 analysis/回归检查/perf/replay.py fire
+python -B -X utf8 analysis/回归检查/perf/replay.py cross
 python -B -X utf8 analysis/回归检查/perf/replay.py rush
 python -B -X utf8 analysis/回归检查/perf/replay.py rushDense
 python -B -X utf8 analysis/回归检查/perf/replay.py cast
@@ -130,6 +131,12 @@ poses 使用 battle 的相同输入，在独立的测试壳中按角色实际动
 - `replay.py fire` 与常规计时一样按实测派发和帧时间复算。firstL / repeatL 为按键至动作被观测到，firstFull / repeatFull 为派发至收招的最大帧间隔，landed 为第二次起手至首次伤害或死亡。原始摘要还含两次派发起 1.5 秒的统计、动作帧数、目标、耗蓝和连击。实际调用处理器的时间另用诊断副本核对。
 - `performance.py fireShots` 要求两次施放各有局部帧 1、3、5、7、11、18、24、31、37、39、46、54、57 的 PNG。按 skill- 和 strike- 区分。空放时技能会越过左边界。第二次朝右的镜头、怪物、掉落和连击可能不同。即使局部帧一致，也要核对角色位置和现场状态。
 - 在项目根目录执行 `python -B -X utf8 analysis/回归检查/perf/fire_trace.py`。对输出的独立产物先执行 `performance.py smoke --build <路径>`，再执行 `performance.py fire --build <同一路径>`，最后执行 `python -B -X utf8 analysis/回归检查/perf/trace_windows.py fire <报告前缀>`。核对 L 的按键处理函数、动作 75、两段子技能 1101051 与 1101052，及角色局部第 58 帧的收招。这里的 RoleEntity.handKey 收到的是应用内按键事件。角色状态第一次被采样和 advanceTime 返回是两个不同的观察点。后者仍在 75 时应各有 59 条记录，与同轮的应用帧对齐。在这套角色和技能配置下，起止以原探索逻辑实测为准。诊断产物和截图轮都不能代替无探针性能对照。
+
+### 反复进关
+
+一轮 cross 用同一进程和同一匿名档进 2→3→2。读回重算先执行完整的步骤、退出、保护、帧与版本检查，再按 perf/cycles.py 从原始事件、角色、死亡、写入、内存与观测文件复核。U 必须在该次派发后 1.5 秒内触发动作 72 且扣蓝 19。确认死亡指原观测对象变为死亡且前一帧仍看到它存活，另列相邻帧可见掉血。各圈末 3.5 秒要有至少 10 次进程采样。每次回图按实际回车后 1.5 秒最大帧计，若并列取最早一次。另列该帧内的写入重叠，保留所有帧。
+
+在项目根目录使用 python -B -X utf8 analysis/回归检查/perf/compare.py --baseline <A的哈希前缀> <报告前缀1> <报告前缀2> ...。同样可以对照 reentry、long 和 endurance 的同模式新报告，分别连续 2、10、20 圈。long 和 endurance 每次只启动一个进程，按 A、B 再 B、A 等顺序分开运行，禁止同时启动。每个进程才是一个配对单位。旧采集若没有完整时钟及末圈静置覆盖，不能用于此对照。
 
 ### 核对首次操作
 
