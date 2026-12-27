@@ -75,9 +75,12 @@ package controllers
          _loc15_.fashionsBag.buildFromObject(_loc3_.curRecord.fashionsBag);
          _loc15_.itemsBag = new BagVO();
          _loc15_.itemsBag.buildFromObject(_loc3_.curRecord.itemsBag);
-         // The offline backpack UI exposes 500 item slots. Older saves may
-         // still carry the server-era 25-slot count, so normalize it before
-         // battle pickup checks run (opening the backpack must not be required).
+         // The offline backpack UI exposes 500 slots in each gear, fashion,
+         // and item tab. Older saves may still carry the server-era 25-slot
+         // count, so normalize these before battle pickup checks run. Opening
+         // the backpack must not be required to receive the offline capacity.
+         _loc15_.equipsBag.itemCount = 500;
+         _loc15_.fashionsBag.itemCount = 500;
          _loc15_.itemsBag.itemCount = 500;
          _loc15_.featherBag = new BagVO();
          _loc15_.featherBag.buildFromObject(_loc3_.curRecord.featherBag);
