@@ -55,6 +55,8 @@ def session_command(win, game, source, magpie, command):
 class WindowBar:
     surface = None
     background = False
+    restore_after = 0.0
+    restore_attempts = 0
 
     def __init__(self, win, source, game, magpie, scaled_window, capture_window, *, explore=False):
         self.win, self.source = win, source
@@ -396,6 +398,17 @@ class WindowBar:
                 foreground = self.foreground()
             if scaled:
                 self.restore_pending = False
+                self.restore_attempts = 0
+                self.restore_after = 0.0
+                self.ready_since = None
+            elif now < self.restore_after:
+                self.ready_since = None
+            elif self.restore_attempts >= 2:
+                self.activation['restoreTimeouts'] = self.activation.get('restoreTimeouts', 0) + 1
+                self.restore_pending = False
+                self.restore_attempts = 0
+                self.restore_after = 0.0
+                self.ready_since = None
             elif (foreground == self.source and not self.capture_window() and
                   (not self.explore or (self.enabled(self.source) and
                    not any(self.key(k) & 0x8000 for k in (1, 2, 4))))):
@@ -407,14 +420,17 @@ class WindowBar:
                     result = c.c_size_t()
                     if (self.send_timeout(self.source, 0, 0, 0, 2, 100, c.byref(result))
                             and self.foreground() == self.source and not self.capture_window()):
-                        self.restore_pending = False
+                        self.ready_since = None
                         if self.surface and not self.surface.resume(now):
-                            self.restore_pending = True
-                            self.ready_since = None
                             return
+                        # WM_HOTKEY acknowledgement is not proof of a live WGC
+                        # output. Keep watching through the direct surface timeout.
                         sent = self.send_hotkey(1)
+                        self.restore_attempts += 1
+                        self.restore_after = now + 3.5
                         if self.explore:
                             self.activation['restoreSent'] = bool(sent)
+                            self.activation['restoreCommands'] = self.activation.get('restoreCommands', 0) + 1
             else:
                 self.ready_since = None
         pid = w.DWORD()

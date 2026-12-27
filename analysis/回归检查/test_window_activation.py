@@ -188,6 +188,51 @@ class WindowActivation(unittest.TestCase):
         b.send_hotkey.assert_called_once_with(1)
         b.focus.assert_not_called()
 
+    def test_restore_requires_output_and_has_bounded_retries(self):
+        from unittest.mock import patch
+        self.obstruction()
+        b = self.bar
+        b.was_minimized = b.shown = False
+        b.ready_since = None
+        b.restore_pending = True
+        b.foreground.return_value = b.source
+        b.capture_window.return_value = b.scaled_window.return_value = None
+        b.magpie = Mock()
+        b.send_timeout = Mock(return_value=1)
+        b.send_hotkey = Mock(return_value=True)
+        with patch('window_bar.time.monotonic') as clock:
+            def follow(t):
+                clock.return_value = t
+                b.follow()
+            follow(1)
+            follow(1.7)
+            self.assertTrue(b.restore_pending)
+            follow(3)
+            b.capture_window.return_value = 30  # created, still invisible
+            follow(6)
+            follow(7)
+            b.send_hotkey.assert_called_once_with(1)
+            b.capture_window.return_value = None
+            follow(8)
+            follow(8.7)
+            self.assertEqual(b.send_hotkey.call_count,2)
+            follow(13)
+            follow(15)
+            self.assertFalse(b.restore_pending)
+            self.assertEqual(b.activation['restoreTimeouts'],1)
+            self.assertEqual(b.send_hotkey.call_count,2)
+            b.restore_pending = True
+            follow(16)
+            follow(17)
+            b.capture_window.return_value = b.scaled_window.return_value = 30
+            b.get_rect = Mock(return_value=False)
+            follow(17.1)
+            follow(25)
+            self.assertFalse(b.restore_pending)
+            self.assertEqual(b.restore_attempts,0)
+            self.assertEqual(b.send_hotkey.call_count,3)
+            b.focus.assert_not_called()
+
     def test_full_controls_only_own_game(self):
         b = self.bar
         b.full = b.shown = True

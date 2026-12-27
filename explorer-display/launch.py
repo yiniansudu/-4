@@ -105,6 +105,54 @@ def await_value(fn, timeout, process):
         time.sleep(.15)
 
 
+def start_windowed(game, hwnd, magpie, capture_window, state):
+    from window_bar import session_command
+    foreground = api('GetForegroundWindow', w.HWND)
+    key = api('GetAsyncKeyState', c.c_short, w.INT)
+    iconic = api('IsIconic', w.BOOL, w.HWND)
+    enabled = api('IsWindowEnabled', w.BOOL, w.HWND)
+    # Loading AIR can answer one WM_NULL between several long menu tasks.
+    # Require consecutive quick responses. Time spent in another app does
+    # not consume the retry budget and must not trigger a resize or shortcut.
+    since = None
+    samples = 0
+    remaining = 18.0
+    while game.poll() is None and magpie.poll() is None and remaining > 0:
+        if capture_window():
+            return False
+        if window_pid(hwnd) != game.pid:
+            return False
+        if foreground() != hwnd or iconic(hwnd) or not enabled(hwnd):
+            since, samples = None, 0
+            time.sleep(.2)
+            continue
+        start = time.monotonic()
+        result = c.c_size_t()
+        ok = not hung(hwnd) and send_timeout(hwnd, 0, 0, 0, 2, 160, c.byref(result))
+        now = time.monotonic()
+        if not ok or now - start > .2 or foreground() != hwnd:
+            since, samples = None, 0
+        else:
+            if since is None:
+                since = now
+            samples += 1
+            if now - since >= 1.1 and samples >= 6 and not any(key(k) & 0x8000 for k in (1, 2, 4)):
+                shape = describe(hwnd)
+                if (shape['width'], shape['height']) != (940, 590):
+                    raise RuntimeError('源窗口尺寸已改变，保留当前尺寸。')
+                # The shortcut toggles scaling. Never resend for a pending
+                # output, even one that isn't visible yet.
+                if capture_window():
+                    return False
+                if session_command(api, game, hwnd, magpie, 1):
+                    state.setdefault('readySamples', []).append(samples)
+                    return True
+                since, samples = None, 0
+        time.sleep(.12)
+        remaining -= time.monotonic() - start
+    return False
+
+
 def read_json(path):
     return json.loads(path.read_text(encoding='utf-8-sig'))
 
@@ -240,8 +288,11 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
 
                 if mode == 'hd':
                     try:
+                        immediate_fallback = False
                         if existing_magpie():
+                            immediate_fallback = True
                             borrowed = idle_magpie(app, profile, modern_window)
+                            immediate_fallback = False
                         if (state['source']['width'], state['source']['height']) != (940, 590):
                             raise RuntimeError('源客户区未保持 940×590。')
                         events = session / 'events.log'
@@ -255,6 +306,17 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
                             result = c.c_size_t()
                             return not hung(hwnd) and send_timeout(hwnd, 0, 0, 0, 2, 400, c.byref(result))
 
+                        def capture_window():
+                            target = find_window(MAGPIE_CLASS, None)
+                            if (target and window_pid(target) == magpie.pid
+                                    and get_window(target, 4) == hwnd):
+                                return target
+
+                        def scaled_window():
+                            target = capture_window()
+                            if target and visible(target):
+                                return target
+
                         for attempt in range(2):
                             # Save I/O completes before some of AIR's menu work. Give the window
                             # time to process it before Magpie checks whether the source is hung.
@@ -262,11 +324,14 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
                             if not await_value(responsive, 12, game):
                                 raise RuntimeError('游戏窗口暂未响应，无法接入高清。')
                             if borrowed:
+                                if attempt and capture_window():
+                                    scaled = await_value(scaled_window, 6, game)
+                                    break
                                 if not borrowed.available_for(None):
                                     raise RuntimeError('原有 Magpie 已退出或正在使用。')
                                 magpie = borrowed
                                 state['borrowed_magpie_pid'] = magpie.pid
-                                say('复用本项目上次留下的空闲高清进程。')
+                                say('等待源窗口稳定后重试高清。' if attempt else '复用本项目上次留下的空闲高清进程。')
                             else:
                                 if existing_magpie():
                                     raise RuntimeError('启动期间出现其他 Magpie。')
@@ -274,34 +339,21 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
                                 magpie = subprocess.Popen([str(MAGPIE / 'Magpie.exe'), '-t'], cwd=MAGPIE,
                                                           creationflags=subprocess.CREATE_NO_WINDOW)
 
-                            def capture_window():
-                                target = find_window(MAGPIE_CLASS, None)
-                                if (target and window_pid(target) == magpie.pid
-                                        and get_window(target, 4) == hwnd):
-                                    return target
-
-                            def scaled_window():
-                                target = capture_window()
-                                if target and visible(target):
-                                    return target
-
                             if modern_window:
-                                from window_bar import session_command
-                                key = api('GetAsyncKeyState', c.c_short, w.INT)
-                                ready_at = time.monotonic() + .75
-                                def start_capture():
-                                    if capture_window():
-                                        return True
-                                    if time.monotonic() < ready_at or any(key(k) & 0x8000 for k in (1,2,4)):
-                                        return False
-                                    return session_command(api, game, hwnd, magpie, 1)
-                                state['startCommand'] = bool(await_value(start_capture, 8, game))
-                            scaled = await_value(scaled_window, 12, game)
+                                sent = start_windowed(game, hwnd, magpie, capture_window, state)
+                                state['startCommand'] = state.get('startCommand', False) or sent
+                                state['capture_attempts'] = attempt + 1
+                                write_json(report, state)
+                            scaled = await_value(scaled_window, 6 if modern_window and not attempt else 12, game)
                             if scaled:
                                 state['capture_attempts'] = attempt + 1
                                 break
                             if borrowed:
-                                break  # Do not restart or terminate a pre-existing process.
+                                # A delivered shortcut may still fail (Magpie error 5).
+                                # Retry once with the same process, never restart it.
+                                if game.poll() is not None or borrowed.poll() is not None:
+                                    break
+                                continue
                             if magpie.poll() is None:
                                 magpie.terminate()
                                 magpie.wait(timeout=8)
@@ -320,7 +372,10 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
                             magpie.terminate()
                             magpie.wait(timeout=8)
                         if modern_window and game.poll() is None and window_pid(hwnd) == game.pid:
-                            center_source(hwnd, fallback=True)
+                            # Only use the large compatibility window if another
+                            # Magpie blocks HD immediately, never after waiting.
+                            if immediate_fallback:
+                                center_source(hwnd, fallback=True)
                             state['fallback'] = describe(hwnd)
                 write_json(report, state)
                 if state['capture']:
