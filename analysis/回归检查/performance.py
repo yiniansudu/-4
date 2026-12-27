@@ -18,6 +18,7 @@ import background_desktop as desktop
 import run as r
 from perf import monitor, scenes, stats, summary
 
+SHOT_MODES = ("poses", "whiffShots", "fireShots", "kitFire")
 FIELD_PAGES = ("fieldLight", "fieldPacked")
 CYCLES = {"reentry": 2, "cross": 3, "long": 10, "endurance": 20}
 
@@ -247,6 +248,7 @@ def session(game, profile, steps, kind, report):
         "poses",
         "fire",
         "fireShots",
+        "kitFire",
         "whiff",
         "whiffShots",
         "contact",
@@ -341,11 +343,21 @@ def session(game, profile, steps, kind, report):
             assert 41 in fight["states"] and len(fight["spent"]) == 2
             for event, step in zip(fight["spent"], (27500, 31500)):
                 assert event[2:] == [19, 72] and times[step] <= event[0] < times[step] + 1500
-        if kind in ("fire", "fireShots"):
-            assert log["observations"] == dict(left=False, bag=True, town=True)
+        if kind in ("fire", "fireShots", "kitFire"):
+            expected = dict(left=False, bag=True, town=True)
+            fire_times = stats.fire_times(times, kind == "kitFire")
+            if kind == "kitFire":
+                expected.update(closed=False, closedAgain=False)
+                log["entry"] = stats.metrics(frames, times[11300], times[17100])
+                log["controls"] = stats.metrics(frames, fire_times[18000], fire_times[38300])
+                log["return"] = stats.metrics(frames, fire_times[42900], fire_times[48700])
+                assert not any(r["enemies"] for r in samples if r["t"] < fire_times[18000])
+            assert log["observations"] == expected
             log["arrival"] = stats.arrival(samples, evidence["control"], frames, times[11300], 3)
-            log["fire"] = stats.fire_casts(samples, log["combat"], frames, times)
-        if kind in ("poses", "whiffShots", "fireShots"):
+            log["fire"] = stats.fire_casts(
+                samples, log["combat"], frames, fire_times, switched=kind == "kitFire"
+            )
+        if kind in SHOT_MODES:
             log["poses"] = poses = r.load(dest / "poses.json")
             by_frame = {row["frame"]: row for row in samples}
             assert len({x[0] for x in poses}) == len(poses)
@@ -364,12 +376,12 @@ def session(game, profile, steps, kind, report):
                 ]
                 if "-" in label:
                     assert local == int(label.split("-")[1])
-                    skill = 75 if kind == "fireShots" else 72
+                    skill = 75 if kind in ("fireShots", "kitFire") else 72
                     assert action == (41 if label.startswith("attack-") else skill)
             assert sum(p[0].startswith("skill-") for p in poses) >= 3, "缺少技能关键帧"
             assert any(p[0].startswith("attack-") for p in poses), "缺少普攻关键帧"
             assert any(p[0] == "recovery" for p in poses), "缺少收招"
-            if kind == "fireShots":
+            if kind in ("fireShots", "kitFire"):
                 assert any(p[0] == "combo" and p[3] == 75 and p[8] > 0 for p in poses), "缺少命中截图"
                 for cast, prefix in zip(log["fire"], ("skill-", "strike-")):
                     series = [p for p in poses if p[0].startswith(prefix)]
@@ -550,6 +562,53 @@ def gear_test(game, mode, report):
         report["inBattleGear"] = worn["live"]
 
 
+def kit_fire_test(game, report):
+    """Compare a partial redraw with a fresh load of the same two real equipment instances."""
+    name = r.profile(scenes.kit_seed)
+    path = r.APP / "test-data" / (name + ".json")
+    original = r.load(path)[0]["data"]
+    prior = [original["p1"][key] for key in ("level", "experience")]
+    buffs = sorted(x["buffId"] for x in original["buffs"])
+    equipped = [[n, "gear-" + str(n)] for n in scenes.GEAR[:2]]
+    for switch in (True, False):
+        kind = "kitFire" if switch else "fireShots"
+        log = session(game, name, scenes.kit_fire(switch), kind, report)
+        folder = r.APP / "sessions" / log["session"]
+        rows = r.load(folder / "gear.json")
+        if switch:
+            stats.check_switches(rows[:-1], scenes.GEAR, original["spirit"], buffs)
+            expected = rows[-2]
+        else:
+            assert len(rows) == 1
+        worn = rows[-1]
+        assert worn["label"] == "worn" and worn["bag"]
+        assert worn["live"] == worn["stored"] == expected["live"] == equipped
+        assert sorted(worn["items"]) == sorted(worn["savedItems"])
+        assert (
+            worn["stats"] == expected["stats"] and worn["equipmentBuffs"] == expected["equipmentBuffs"]
+        )
+        assert sorted(worn["buffs"]) == buffs
+        data = r.load(path)[0]["data"]
+        role = data["p1"]
+        assert [
+            [role["equipments"][slot][k] for k in ("id", "entityId")] for slot in ("weapon", "armor")
+        ] == equipped
+        assert sorted([x["id"], x["entityId"]] for x in data["equipsBag"]["items"] if x) == sorted(
+            worn["items"]
+        )
+        assert data["spirit"] == worn["spirit"] and sorted(x["buffId"] for x in data["buffs"]) == buffs
+        assert {
+            s["skillId"] for s in role["fightSkills"] if s["type"] == "attack" and s["level"] == 1
+        } >= {1101040, 1101050}
+        rewards = log["combat"]["rewards"]
+        assert rewards[0][2:4] == prior and len(rewards) > 1
+        prior = [role["level"], role["experience"]]
+        assert rewards[-1][2:4] == prior
+        log["worn"] = dict(
+            pair=worn["live"], stats=worn["stats"], spirit=worn["spirit"], progress=prior
+        )
+
+
 def run_scene(game, mode, report):
     def check(part):
         descriptor = r.APP / r.GROUP_DESCRIPTOR.get()
@@ -640,6 +699,8 @@ def run_scene(game, mode, report):
             session(game, r.profile(), getattr(scenes, mode)(), mode, report)
         elif mode in ("gear", "field", "equipped", "lightbag", "packed", *FIELD_PAGES):
             gear_test(game, mode, report)
+        elif mode == "kitFire":
+            kit_fire_test(game, report)
         elif mode in ("fire", "fireShots"):
             session(game, r.profile(scenes.fire_seed), scenes.fire(), mode, report)
         elif mode == "bag":
@@ -701,9 +762,7 @@ def worker(name, path, mode, build, repeat, gpu):
     with path.with_suffix(".log").open("x", encoding="utf-8", buffering=1) as log:
         sys.stdout = sys.stderr = log
         try:
-            launcher = r.prepare(
-                performance=mode != "smoke", poses=mode in ("poses", "whiffShots", "fireShots")
-            )
+            launcher = r.prepare(performance=mode != "smoke", poses=mode in SHOT_MODES)
             game, digest = select(launcher, build)
             assert r.sha(r.APP / game) == digest
             report.update(
@@ -717,11 +776,7 @@ def worker(name, path, mode, build, repeat, gpu):
                         *sorted((r.HERE / "harness").rglob("*.as")),
                         r.HERE / "perf/stage.py",
                         r.HERE / "perf/probe.as",
-                        *(
-                            [r.HERE / "perf/poses.as"]
-                            if mode in ("poses", "whiffShots", "fireShots")
-                            else []
-                        ),
+                        *([r.HERE / "perf/poses.as"] if mode in SHOT_MODES else []),
                     ]
                 }
                 if mode != "smoke"
@@ -788,6 +843,7 @@ def main():
             "poses",
             "fire",
             "fireShots",
+            "kitFire",
             "whiff",
             "whiffShots",
         ],

@@ -9,12 +9,12 @@ from collections import defaultdict
 if __package__:
     from .check_timelines import inspect
     from .compare import checked_combat, require
-    from .stats import actors, fire_casts, validate
+    from .stats import actors, fire_casts, fire_duration, fire_times, validate
     from .summary import ROOT, read, trace_events
 else:
     from check_timelines import inspect
     from compare import checked_combat, require
-    from stats import actors, fire_casts, validate
+    from stats import actors, fire_casts, fire_duration, fire_times, validate
     from summary import ROOT, read, trace_events
 
 ROLE = "2001/1V500_1"
@@ -162,29 +162,30 @@ def effects(events, project):
     return output
 
 
-def expected_fire_frames():
+def expected_fire_frames(switched=False):
     """D35A. Enter frame observes the state before WKEntity.advanceTime."""
-    for index in range(59):
+    for index in range(fire_duration(switched) - 1):
         role = max(0, index - 1)
         first = -1 if role < 5 else max(0, role - 7) if role < 37 else -2
         second = -1 if role < 37 else max(0, role - 39)
         yield [role, first, second]
 
 
-def fire_chain(events, frames, casts):
+def fire_chain(events, frames, casts, *, switched=False):
     """Require every frame of both effects, including removal and the switch back to idle."""
     require(len(casts) == 2, "需要两次火魔斩")
     chain = [event for event in events if event[0].startswith("fire")]
     inputs = [e for e in events if e[0] in ("handKey", "roleDown", "locked") and e[3] == 76]
     require(len(inputs) == 6, "L 到达次数错误或被锁定")
-    expected = list(expected_fire_frames())
+    duration = fire_duration(switched)
+    expected = list(expected_fire_frames(switched))
     results = []
     for cast in casts:
         n = cast["first"]
         down = cast["sent"]
         up = cast["released"]
-        require(1 < n <= len(frames) - 60 and cast["count"] == 60, "不完整的动作窗口")
-        end = frames[n + 59][0]
+        require(1 < n <= len(frames) - duration and cast["count"] == duration, "不完整的动作窗口")
+        end = frames[n + duration - 1][0]
         current = [e for e in chain if down <= e[1] < end]
         (role, press, release) = inputs[:3]
         inputs = inputs[3:]
@@ -202,7 +203,7 @@ def fire_chain(events, frames, casts):
                 ("fireStart", 1101050, 75),
                 ("firePart1", 1101051, 5),
                 ("firePart2", 1101052, 37),
-                ("fireEnd", 58, 0),
+                ("fireEnd", duration - 2, 0),
             ],
             "创建或收招时机不符",
         )
@@ -212,11 +213,11 @@ def fire_chain(events, frames, casts):
             require(frames[n + i - 1][0] <= e[1] <= e[2] <= frames[n + i][0], "动作与应用帧错位")
         for row, container in zip(stages[:3], (role, ticks[6], ticks[38])):
             require(container[1] <= row[1] <= row[2] <= container[2], "创建特效未命中对应回调")
-        require(frames[n + 58][0] <= stages[3][1] <= stages[3][2] <= end, "收招位置不符")
+        require(frames[n + duration - 2][0] <= stages[3][1] <= stages[3][2] <= end, "收招位置不符")
         results.append(
             dict(handlerMs=press[1] - down, stagesMs=[e[1] - down for e in stages], ticks=len(ticks))
         )
-    require(len(chain) == 126, "动作窗口外存在未解释的事件")
+    require(len(chain) == 2 * (duration + 3), "动作窗口外存在未解释的事件")
     return dict(casts=results)
 
 
@@ -233,15 +234,21 @@ def check(prefix, kind, root=ROOT):
         "报告失败或保护变化",
     )
     require(
-        report["mode"] in (("fire",) if kind == "fire" else ("battle", "dense", "upgrade", "field"))
+        report["mode"]
+        in (("fire", "kitFire") if kind == "fire" else ("battle", "dense", "upgrade", "field"))
         and report["runs"],
         "需要进关场景",
     )
+    kit = report["mode"] == "kitFire"
+    if kit:
+        require(
+            [r["kind"] for r in report["runs"]] == ["kitFire", "fireShots"], "需要关内换装及重启场景"
+        )
     for run in report["runs"]:
         if kind != "fire" and run["kind"] in ("check", "gearReload"):
             continue
         require(
-            run["kind"] == report["mode"] and re.fullmatch("run-[a-f0-9]{12}", run["session"]),
+            (kit or run["kind"] == report["mode"]) and re.fullmatch("run-[a-f0-9]{12}", run["session"]),
             "任务或会话不符",
         )
         folder = root / "造梦西游4/sessions" / run["session"]
@@ -252,9 +259,33 @@ def check(prefix, kind, root=ROOT):
         if kind == "fire":
             samples = list(actors(folder / "actors.csv"))
             fight = checked_combat(samples, read(folder / "combat.json"), frames, run["combat"])
-            casts = fire_casts(samples, fight, frames, times)
+            switched = run["kind"] == "kitFire"
+            if kit:
+                rewards = read(folder / "combat.json")["rewards"]
+                require(len(rewards) > 1 and rewards == run["combat"]["rewards"], "经验变化与报告不符")
+                rows = read(folder / "gear.json")
+                final = rows[-1]
+                require(
+                    len(rows) == (11 if switched else 1)
+                    and final["label"] == "worn"
+                    and final["bag"]
+                    and final["live"] == final["stored"] == run["worn"]["pair"]
+                    and final["stats"] == run["worn"]["stats"]
+                    and final["spirit"] == run["worn"]["spirit"]
+                    and rewards[-1][2:4] == run["worn"]["progress"],
+                    "穿戴或奖励摘要不符",
+                )
+                if not switched:
+                    prior = report["runs"][0]["worn"]
+                    require(
+                        prior["pair"] == final["live"]
+                        and prior["stats"] == final["stats"]
+                        and prior["progress"] == rewards[0][2:4],
+                        "重启时状态未衔接",
+                    )
+            casts = fire_casts(samples, fight, frames, fire_times(times, switched), switched=switched)
             require(casts == run["fire"], "技能摘要与原始帧不符")
-            ans = fire_chain(events, frames, casts)
+            ans = fire_chain(events, frames, casts, switched=switched)
         elif kind == "loop":
             rewards = read(folder / "combat.json")["rewards"]
             require(len(rewards) > 1 and rewards == run["combat"]["rewards"], "经验变化与报告不符")

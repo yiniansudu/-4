@@ -1,6 +1,6 @@
 import unittest
 
-from .stats import fire_casts
+from .stats import check_switches, fire_casts, fire_times
 from .trace_windows import expected_fire_frames, fire_chain
 
 
@@ -32,6 +32,56 @@ class FireTests(unittest.TestCase):
     def parse(self):
         return fire_casts(self.samples, self.fight, self.frames, self.times)
 
+    def test_switch_gear_entities_and_stats(self):
+        ids = [101, 102, 103, 104]
+        gear = [[n, f"gear-{n}"] for n in ids]
+        pairs = [(0, 0), (1, 0), (1, 2), (3, 2), (3, 4), (0, 4), (0, 0), (1, 0), (1, 2), (1, 2)]
+        power = {
+            (0, 0): [4809, 753, 541, 110, 0, 36836],
+            (1, 0): [4809, 753, 549, 110, 0, 37099],
+            (1, 2): [4858, 753, 549, 112, 0, 37327],
+            (3, 2): [4858, 753, 556, 112, 0, 38020],
+            (3, 4): [4907, 753, 556, 114, 0, 38251],
+            (0, 4): [4907, 753, 541, 114, 0, 37292],
+        }
+        rows = []
+        for label, (x, y) in zip(["start", *map(str, range(8)), "again"], pairs):
+            pair = [gear[j - 1] if j else None for j in (x, y)]
+            rest = [g for g in gear if g not in pair]
+            rows.append(
+                dict(
+                    label=label,
+                    live=pair,
+                    stored=pair,
+                    bag=True,
+                    spirit=10,
+                    buffs=[2],
+                    equipmentBuffs=[],
+                    items=rest,
+                    savedItems=rest,
+                    stats=power[x, y],
+                )
+            )
+        check_switches(rows, ids, 10, [2])
+        for i, field, value in [
+            (4, "stored", []),
+            (7, "items", []),
+            (9, "buffs", []),
+            (2, "stats", power[3, 4]),
+            (3, "stats", power[3, 4]),
+            (5, "equipmentBuffs", [5]),
+            (7, "stats", power[1, 0][:-1] + [36836]),
+        ]:
+            changed = list(rows)
+            changed[i] = dict(rows[i], **{field: value})
+            with self.assertRaises(ValueError):
+                check_switches(changed, ids, 10, [2])
+
+    def test_preserve_real_kit_delivery_times(self):
+        steps = {19300: 21100, 42900: 44900, 43000: 45220, 44300: 46533}
+        self.assertEqual(fire_times(steps, True), {18000: 45220, 19300: 46533})
+        self.assertEqual(fire_times(steps, False), steps)
+
     def test_full_action(self):
         a, b = self.parse()
         self.assertEqual((a["latency"], a["count"], a["elapsed"], a["targets"]), (20, 60, 2400, []))
@@ -62,6 +112,18 @@ class FireTests(unittest.TestCase):
             self.parse()
         self.fight["hits"] = []
         with self.assertRaisesRegex(ValueError, "命中"):
+            self.parse()
+
+    def test_in_level_changes_have_a_separate_frame_contract(self):
+        def changed_route():
+            return fire_casts(self.samples, self.fight, self.frames, self.times, switched=True)
+
+        with self.assertRaisesRegex(ValueError, "61 帧"):
+            changed_route()
+        self.samples[65]["state"] = self.samples[156]["state"] = 75
+        self.times[38300] = 6400
+        self.assertEqual([c["count"] for c in changed_route()], [61, 61])
+        with self.assertRaisesRegex(ValueError, "60 帧"):
             self.parse()
 
     def test_drop_or_early_mob(self):
@@ -115,6 +177,26 @@ class FireChainTests(unittest.TestCase):
         self.events[6 + 38][3][1] = 29
         with self.assertRaisesRegex(ValueError, "局部帧"):
             self.verify()
+
+    def test_switched_effect_end(self):
+        with self.assertRaisesRegex(ValueError, "不完整"):
+            fire_chain(self.events, self.frames, self.casts, switched=True)
+        for cast in self.casts:
+            cast["count"] = 61
+        for i, row in reversed(list(enumerate(self.events))):
+            if row[0] == "fireEnd":
+                t = row[1] - 2
+                self.events[i : i + 1] = [
+                    ("fireTick", t, t + 9, [58, -2, 19], 0),
+                    ("fireEnd", t + 12, t + 15, 59, 0),
+                ]
+        checked = fire_chain(self.events, self.frames, self.casts, switched=True)
+        self.assertEqual([c["ticks"] for c in checked["casts"]], [60, 60])
+        with self.assertRaisesRegex(ValueError, "不完整"):
+            self.verify()
+        self.events[-2][3][-1] = 18
+        with self.assertRaisesRegex(ValueError, "局部帧"):
+            fire_chain(self.events, self.frames, self.casts, switched=True)
 
     def test_outside_callback(self):
         self.events[4] = ("firePart1", 115, 116, 1101051, 5)

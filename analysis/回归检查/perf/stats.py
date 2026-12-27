@@ -325,7 +325,60 @@ def first_cast(samples, frames, events, ready_frame, fight, click, warm):
     ]
 
 
-def fire_casts(samples, fight, frames, times):
+def check_switches(rows, ids, spirit, buffs):
+    """The eight in-level changes must finish before the fire skill. No rewards yet."""
+    if [row["label"] for row in rows] != ["start", *map(str, range(8)), "again"]:
+        raise ValueError("关内穿脱步骤缺失")
+    items = [[n, f"gear-{n}"] for n in ids]
+    a, b, c, d = items
+    # Measured on the unmodified exploration build and its clean rebuild before any rewards.
+    empty = ([None, None], [4809, 753, 541, 110, 0, 36836])
+    weapon = ([a, None], [4809, 753, 549, 110, 0, 37099])
+    both = ([a, b], [4858, 753, 549, 112, 0, 37327])
+    route = [
+        empty,
+        weapon,
+        both,
+        ([c, b], [4858, 753, 556, 112, 0, 38020]),
+        ([c, d], [4907, 753, 556, 114, 0, 38251]),
+        ([None, d], [4907, 753, 541, 114, 0, 37292]),
+        empty,
+        weapon,
+        both,
+        both,
+    ]
+    for row, (pair, stats) in zip(rows, route):
+        unused = sorted(x for x in items if x not in pair)
+        if (
+            not row["bag"]
+            or row["live"] != pair
+            or row["stored"] != pair
+            or sorted(row["items"]) != unused
+            or sorted(row["savedItems"]) != unused
+            or row["spirit"] != spirit
+            or sorted(row["buffs"]) != buffs
+        ):
+            raise ValueError("开战前的换装、库存、BUFF 或灵魂异常")
+        if row["stats"] != stats or row["equipmentBuffs"]:
+            raise ValueError("开战前的穿脱属性异常")
+
+
+KIT_DELAY = 25000
+
+
+def fire_times(times, switched):
+    """Map scheduled steps back to the base route, retaining actual delivery times."""
+    if not switched:
+        return times
+    return {t - KIT_DELAY: actual for t, actual in times.items() if t >= 18000 + KIT_DELAY}
+
+
+def fire_duration(switched):
+    # D35A observes one more tick of the second effect in the in-level switch route.
+    return 61 if switched else 60
+
+
+def fire_casts(samples, fight, frames, times, *, switched=False):
     """Fixed L presses. Only count spend, damage and recovery supported by the same frames."""
     if fight["levels"] != [3] or len(fight["spent"]) != 2 or 41 not in fight["states"]:
         raise ValueError("需要未央宫普攻、两次实际扣蓝")
@@ -346,8 +399,9 @@ def fire_casts(samples, fight, frames, times):
         done = next((j for j in range(index, len(samples)) if samples[j]["state"] != 75), None)
         if done is None or done <= index or samples[done]["t"] >= times[(24000, 38300)[i]]:
             raise ValueError("没有完整的火魔斩收招")
-        if done - index != 60 or samples[done]["state"] != 1:
-            raise ValueError("火魔斩未完整播放 60 帧后回到待机")
+        duration = fire_duration(switched)
+        if done - index != duration or samples[done]["state"] != 1:
+            raise ValueError(f"火魔斩未完整播放 {duration} 帧后回到待机")
         rows = samples[index - 1 : done + 1]
         if any(
             row["level"] != 3 or row["hp"] <= 0 or row["frame"] != j or frames[j - 1][0] != row["t"]

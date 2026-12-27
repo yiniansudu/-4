@@ -1,6 +1,7 @@
 """All times are relative to the launcher ready marker, in milliseconds."""
 
 import run as r
+from perf.stats import KIT_DELAY
 
 TOWN = "viewers.container::TownMap"
 IDS = [301010001, 302010001]
@@ -131,6 +132,22 @@ def fire():
         r.obs(48700, "town", TOWN),
         [49500, "exit"],
     ]
+
+
+def kit_seed(seed):
+    gear_seed(seed)
+    fire_seed(seed)
+
+
+def kit_fire(switch):
+    steps = fire()
+    steps.insert(steps.index([41000, "key", "keyUp", 67]), [40400, "gear-state", "worn"])
+    if not switch:
+        return steps
+    # The first run enters with default clothes, then uses the same eight real changes as field.
+    cut = steps.index([18000, "key", "keyDown", 74])
+    changing = [row for row in gear(True) if 18100 <= row[0] <= 41400]
+    return steps[:cut] + changing + [[t + KIT_DELAY, *action] for t, *action in steps[cut:]]
 
 
 def equipped():

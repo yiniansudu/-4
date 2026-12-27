@@ -49,6 +49,21 @@ class ScriptTest(unittest.TestCase):
             ],
         )
 
+    def test_switch_before_fire_and_reload(self):
+        for switch in (False, True):
+            seq = scenes.kit_fire(switch)
+            ticks = [r[0] for r in seq]
+            self.assertEqual(ticks, sorted(set(ticks)))
+            self.assertIn([11300, "click", "s3"], seq)
+            early = [row for row in seq if row[1] in ("gear-off", "r3-wear")]
+            self.assertEqual(len(early), 8 if switch else 0)
+            delay = scenes.KIT_DELAY if switch else 0
+            self.assertIn([40400 + delay, "gear-state", "worn"], seq)
+            self.assertEqual(
+                [row[0] - delay for row in seq if row[1:] == ["key", "keyDown", 76]], [19300, 26650]
+            )
+            self.assertEqual(seq[-1], [49500 + delay, "exit"])
+
     def test_equipped_observation_only(self):
         steps = scenes.equipped()
         i = steps.index([40400, "gear-state", "inBattle"])
