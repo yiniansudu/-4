@@ -500,6 +500,70 @@ package
          var role:Object = user.currentUserVo;
          var data:Object = {};
          var bag:Object = find(stage,"modules.backPack::BackPackModule");
+         if(a[1]=="r3-animal") {
+            var animal:* =domain.getDefinition("LocalServerAnimalHandler") as Class;
+            var pet7:Object=save.petList.pets[0], horse7:Object=save.horseList.horses[0];
+            var pm7:Object=domain.getDefinition("modules.pet.model.PetModelManager")["getIns"]();
+            var hm7:Object=domain.getDefinition("modules.horse.model.HorseModelManager")["getIns"]();
+            var pv7:Object=user.petListVo.getPetInfoVoByEntityId("pet-r7");
+            var hv7:Object=user.horseListVo.getHorseInfoVoByEntityId("horse-r7");
+            data.stats=[pv7.petConfigVo.reHP,hv7.horseConfigVo.reHP,pv7.petItemVo.capacity,pv7.petConfigVo.id,hv7.horseConfigVo.id];
+            if(a[3]=="battle") {
+               data.camp=[];
+               var camp7:* =domain.getDefinition("models.managers.BattleModelManager")["getIns"]().getCamp1();
+               for each(var member7:Object in camp7) {
+                  var entry7:Object={entity:getQualifiedClassName(member7),skills:{}};
+                  data.camp.push(entry7);
+                  if(!("userVo" in member7) || !member7.userVo || !member7.userVo.configVo) continue;
+                  entry7.kind=getQualifiedClassName(member7.userVo);
+                  entry7.id=member7.userVo.configVo.id;
+                  for each(var skill7:Object in member7.userVo.configVo.skills) {
+                     if(skill7 && skill7.level>0) entry7.skills[skill7.id]=skill7.level;
+                  }
+               }
+            }
+            if(a[3]=="boundary") {
+               animal.updatePetLevel(110,pet7);
+               animal.updateHorseLevel(110,horse7);
+            }
+            if(a[3]=="roll") {
+               data.petRolls=[]; data.horseRolls=[];
+               for(var n7:int=0;n7<24;n7++) {
+                  var pc:Object=JSON.parse(JSON.stringify(pet7));
+                  var hc:Object=JSON.parse(JSON.stringify(horse7));
+                  animal.updatePetLevel(4000000,pc);
+                  animal.updateHorseLevel(4000000,hc);
+                  data.petRolls.push([pc.level,pc.fightSkills]);
+                  data.horseRolls.push([hc.level,hc.fightSkills]);
+               }
+            }
+            if(a[3]=="request") {
+               var animalRequest:Class=domain.getDefinition("models.vo.RequestVO") as Class;
+               var animalReply:Function=function(reply:Object):void {
+                  dump("obs-"+a[2]+"-reply.json",JSON.stringify(reply));
+                  if(reply.code!=200) return;
+                  pm7.currentPet=pv7; hm7.currentHorse=hv7;
+                  switch(a[4]) {
+                     case "equipPet": pm7.putonPetEquip(reply); break;
+                     case "unEquipPet": pm7.getoutPetEquip(reply); break;
+                     case "equipHorse": hm7.putonHorseEquip(reply); break;
+                     case "unEquipHorse": hm7.getoutHorseEquip(reply); break;
+                     default:
+                        if(reply.pet) user.petListVo.getPetInfoVoByEntityId(reply.pet.entityId).updateData(reply.pet);
+                        if(reply.horse) user.horseListVo.getHorseInfoVoByEntityId(reply.horse.entityId).updateData(reply.horse);
+                  }
+               };
+               var request7:Object=new animalRequest("scene.animalHandler."+a[4],a[5],animalReply);
+               request7.noShowError=true;
+               request7.allwayCallBack=animalReply;
+               domain.getDefinition("modules.ApplicationFacade")["getInstance"]().sendNotification("cmdRequestServer",request7);
+            }
+            data.pets=save.petList.pets; data.horses=save.horseList.horses;
+            data.equips=save.equipsBag.items; data.items=save.itemsBag.items;
+            data.gem=domain.getDefinition("LocalHold")["saveInfo"][9].gem;
+            dump("obs-"+a[2]+".json",JSON.stringify(data));
+            return;
+         }
          if(a[1]=="r3-six") {
             var wing6:Object=find(stage,"modules.wing.view::WingBagView");
             var store6:Object=find(stage,"::WarehouseItem");
