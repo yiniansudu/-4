@@ -41,7 +41,32 @@ def tags(block, start):
     raise ValueError("SWF 缺少 End 标签")
 
 
-def inspect(raw):
+def static_children(symbol, definitions, ancestors=()):
+    """Whitelist the display instructions in these inspected SWFs, not arbitrary Animate content."""
+    if symbol in ancestors or symbol not in definitions:
+        raise ValueError(f"循环或未知的子图 {symbol}")
+    kind, body = definitions[symbol]
+    if kind in (2, 32, 35, 36, 83):  # DefineShape, bitmap
+        return
+    if kind != 39 or (ancestors and u16(body, 2) != 1):
+        raise ValueError(f"子图可能有独立动画 {symbol}")
+    for cmd, data, *_ in tags(body, 4):
+        if cmd in (0, 1, 28):  # End, ShowFrame, RemoveObject2
+            continue
+        # Only PlaceObject2 and PlaceObject3 with no clip actions or dynamic class.
+        if (
+            cmd not in (26, 70)
+            or not data
+            or data[0] & 0x80
+            or (cmd == 70 and (len(data) < 2 or data[1] & 0x18))
+        ):
+            raise ValueError(f"未经核对的时间轴指令 {symbol}/{cmd}")
+        if data[0] & 2:
+            child = u16(data, 3 if cmd == 26 else 4)
+            static_children(child, definitions, ancestors + (symbol,))
+
+
+def inspect(raw, required=()):
     if raw[:3] == b"CWS":
         raw = b"FWS" + raw[3:8] + zlib.decompress(raw[8:])
     assert raw[:3] == b"FWS" and len(raw) == int.from_bytes(raw[4:8], "little")
@@ -50,10 +75,14 @@ def inspect(raw):
     kept = 0
     names = {}
     clips = {}
+    definitions = {}
     for tag, data, pos, end in tags(raw, 12 + (5 + 4 * (raw[8] >> 3) + 7) // 8):
         if tag in (35, 36) and len(data) > 2:
             key.update(raw[kept : pos + 2])
             kept = end
+        if tag in (2, 32, 35, 36, 39, 83):
+            assert u16(data) not in definitions
+            definitions[u16(data)] = (tag, data)
         if tag == 76:
             i = 2
             for _ in range(u16(data)):
@@ -71,6 +100,9 @@ def inspect(raw):
             assert len(mask) == u16(data, 2)
             clips[u16(data)] = mask
     key.update(raw[kept:])
+    for name in required:
+        (sid,) = (k for k in clips if names.get(k) == name)
+        static_children(sid, definitions)
     return len(raw), key.hexdigest(), {names[k]: v for k, v in clips.items() if k in names}
 
 
@@ -85,7 +117,7 @@ def audit(project, source):
     for path, size, expected, table in records:
         raw = (project / "造梦西游4/assets/man" / (path + ".swf")).read_bytes()
         assert hashlib.sha256(raw).hexdigest() == INSPECTED[path], path
-        length, key, clips = inspect(raw)
+        length, key, clips = inspect(raw, re.findall(r'"([^"]+)":"[01]+"', table))
         assert (length, key) == (int(size), expected), path
         for field in table.split(","):
             name, mask = re.fullmatch(r'"([^"]+)":"([01]+)"', field.strip()).groups()
