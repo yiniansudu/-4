@@ -304,8 +304,8 @@ package com.game.net
             }
             if(byte.length != _loc2_)
             {
-               _isLoading = false;
-               start();
+               SimpleTextLog.getIns().log("模块资源长度校验失败，按有限重试处理：",_queueList[0].url);
+               handleError();
                return;
             }
             parse();
