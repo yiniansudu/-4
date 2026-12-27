@@ -6,7 +6,7 @@
 
 ## 当前发布版本
 
-2026-12-25 第四轮探索版使用 `game-3b87952a07e850e2.swf`，SHA-256 为 `3b87952a07e850e2ee2fa96d70ac0c03791281dea71271253711ee2c257b3c90`。第三轮转正的 `game-a8094f3a99e03941.swf` 继续供正式版使用，SHA-256 为 `a8094f3a99e03941ba9c2dc5e400d6a63f82d44de7d1ab01b1c1dbc4f5dbd22f`。仅更新 `ExplorerGameFile` 并重编本机启动器。Windows PowerShell 5.1 通过 `Start-Game.cmd` 加载脚本，脚本须保留 UTF-8 BOM 以正确读取中文路径。
+2026-12-27 第五轮探索版使用 `game-45c3e4f2b5ecc89c.swf`，SHA-256 为 `45c3e4f2b5ecc89c3d33d234e7d1574a8d032d67108401d024e35fef77b2d91a`。第三轮转正的 `game-a8094f3a99e03941.swf` 继续供正式版使用，SHA-256 为 `a8094f3a99e03941ba9c2dc5e400d6a63f82d44de7d1ab01b1c1dbc4f5dbd22f`。仅更新 `ExplorerGameFile` 并重编本机启动器。Windows PowerShell 5.1 通过 `Start-Game.cmd` 加载脚本，脚本须保留 UTF-8 BOM 以正确读取中文路径。
 
 旧构建可从转正前提交 `63521f54` 取回，本机归档在 `builds/20261224-promotion-63521f54/`。正在游玩的旧版应等对应窗口退出后再归档。
 
