@@ -68,7 +68,10 @@ class DirectSurface:
             return True
         # Preserve a drag performed with the native title while HD was off.
         current = self.client()
-        if not current:
+        # Do not undo native sizing or maximize while direct input is active.
+        # Resume WGC when the user restores the previous fitted client.
+        if (not current or current[2:] != self.fitted[2:] or
+                self.bar.win('IsZoomed', w.BOOL, w.HWND)(self.bar.source)):
             return False
         dx, dy = current[0] - self.fitted[0], current[1] - self.fitted[1]
         self.output = self.output[0] + dx, self.output[1] + dy, *self.output[2:]

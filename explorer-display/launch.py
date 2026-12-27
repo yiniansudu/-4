@@ -53,7 +53,7 @@ class MonitorInfo(c.Structure):
     _fields_ = [('size', w.DWORD), ('monitor', w.RECT), ('work', w.RECT), ('flags', w.DWORD)]
 
 
-def center_source(hwnd):
+def center_source(hwnd, fallback=False):
     info = MonitorInfo()
     info.size = c.sizeof(info)
     monitor = api('MonitorFromWindow', w.HANDLE, w.HWND, w.DWORD)(hwnd, 2)
@@ -61,9 +61,20 @@ def center_source(hwnd):
     outer = w.RECT()
     if read_monitor(monitor, c.byref(info)) and outer_rect(hwnd, c.byref(outer)):
         work = info.work
-        x = work.left + max(0, (work.right - work.left - outer.right + outer.left) // 2)
-        y = work.top + max(0, (work.bottom - work.top - outer.bottom + outer.top) // 2)
-        set_window_pos(hwnd, None, x, y, 0, 0, 0x0015)
+        width, height = outer.right - outer.left, outer.bottom - outer.top
+        flags = 0x0015
+        if fallback:
+            client = describe(hwnd)
+            if ((client['width'], client['height']) != (940, 590)
+                    or api('IsZoomed', w.BOOL, w.HWND)(hwnd)
+                    or api('IsIconic', w.BOOL, w.HWND)(hwnd)):
+                return  # The user already resized, maximized or minimized it.
+            width += min(252, max(0, work.right - work.left - width))
+            height += min(159, max(0, work.bottom - work.top - height))
+            flags = 0x0014
+        x = work.left + max(0, (work.right - work.left - width) // 2)
+        y = work.top + max(0, (work.bottom - work.top - height) // 2)
+        set_window_pos(hwnd, None, x, y, width, height, flags)
 
 
 def window_pid(hwnd):
@@ -142,6 +153,16 @@ def selected_build(project, version):
     return match.group(1)
 
 
+def explore_descriptor(template, session):
+    # AIR reads these capabilities once, before the first HWND exists.
+    xml = template.read_text(encoding='utf-8-sig')
+    for tag in ('maximizable', 'resizable'):
+        xml = xml.replace(f'<{tag}>false</{tag}>', f'<{tag}>true</{tag}>')
+    descriptor = session / 'Explore.xml'
+    descriptor.write_text(xml, encoding='utf-8')
+    return descriptor
+
+
 def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), version='explore'):
     if mode not in ('hd', 'native'):
         raise ValueError('只支持 hd 或 native。')
@@ -172,6 +193,8 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
         say(f'正在启动{label} {game_file}')
         say(f'本次会话 {session}')
         env = dict(os.environ, __COMPAT_LAYER='HIGHDPIAWARE')
+        if version == 'explore':
+            descriptor = explore_descriptor(app / descriptor, session)
         args = [str(adl), '-runtime', str(AIR / 'runtime'), '-nodebug', str(app / descriptor),
                 str(app), '--', session.name, game_file, profile,
                 json.dumps(steps, ensure_ascii=False, separators=(',', ':'))]
@@ -185,7 +208,7 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
                     hwnd = find_window(SOURCE_CLASS, SOURCE_TITLE)
                     if hwnd and window_pid(hwnd) == game.pid and visible(hwnd):
                         shape = describe(hwnd)
-                        if (shape['width'], shape['height']) == (940, 590):
+                        if (shape['width'], shape['height']) == (940, 590) or (version == 'explore' and min(shape['width'], shape['height']) > 0):
                             return hwnd
 
                 hwnd = await_value(source_window, 18, game)
@@ -268,6 +291,9 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
                         if magpie and magpie.poll() is None:
                             magpie.terminate()
                             magpie.wait(timeout=8)
+                        if version == 'explore' and game.poll() is None and window_pid(hwnd) == game.pid:
+                            center_source(hwnd, fallback=True)
+                            state['fallback'] = describe(hwnd)
                 write_json(report, state)
                 if state['capture']:
                     try:

@@ -151,12 +151,12 @@ package
          SimpleTextLog.getIns().log("ip",GameData.ip);
          this.tabEnabled = false;
          this.tabChildren = false;
-         GameData.STAGE_HEIGHT = this.stage.stageHeight;
-         GameData.STAGE_WIDTH = this.stage.stageWidth;
+         GameData.STAGE_HEIGHT = 590;
+         GameData.STAGE_WIDTH = 940;
          loadingBar = new ProgressBarFlash();
          addChild(loadingBar);
-         loadingBar.x = stage.stageWidth / 2;
-         loadingBar.y = stage.stageHeight / 2;
+         loadingBar.x = GameData.STAGE_WIDTH / 2;
+         loadingBar.y = GameData.STAGE_HEIGHT / 2;
          c = new ContextMenu();
          c1 = new ContextMenuItem(GameData.verTime);
          c.customItems = [c1];
@@ -208,6 +208,7 @@ package
          if(stage.nativeWindow)
          {
             stage.nativeWindow.addEventListener(Event.RESIZE,fitDirectClient);
+            fitDirectClient(null);
             stage.nativeWindow.addEventListener(Event.ACTIVATE,observeFocus);
             stage.nativeWindow.addEventListener(Event.DEACTIVATE,observeFocus);
          }
@@ -220,10 +221,11 @@ package
          if(!stage || !stage.nativeWindow || stage.displayState != "normal") return;
          var sx:Number = stage.stageWidth / 940;
          var sy:Number = stage.stageHeight / 590;
-         if(sx >= 1 && sy >= 1 && Math.abs(sx - sy) < 0.004)
-         {
-            scaleX = scaleY = Math.min(sx,sy);
-         }
+         if(sx <= 0 || sy <= 0) return;
+         var ratio:Number = Math.min(sx,sy);
+         scaleX = scaleY = ratio;
+         x = Math.floor((stage.stageWidth - 940 * ratio) / 2);
+         y = Math.floor((stage.stageHeight - 590 * ratio) / 2);
       }
 
       private var inputBudget:int;
