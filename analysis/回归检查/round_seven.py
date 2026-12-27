@@ -1,5 +1,5 @@
 """Round seven only, anonymous saves and private desktop."""
-import shutil, sys, uuid, traceback, time
+import shutil, sys, uuid, traceback
 from pathlib import Path
 import run
 from background_desktop import PREFIX, thread_desktop, run_on_private_desktop
@@ -55,7 +55,8 @@ def req(t,label,route,**params):
 
 
 def exercise(report, mode, launcher=None, version="explore"):
-    if mode=="stable": version="stable"
+    if mode=="baseline":
+        version="stable"
     launcher=launcher or run.prepare()
     if ":" in mode:
         mode,build=mode.split(":")
@@ -69,6 +70,8 @@ def exercise(report, mode, launcher=None, version="explore"):
         cs.write_bytes(cs.read_bytes().replace(old.encode(),game.encode()))
     else:
         game,digest=run.copy_build(launcher,version)
+    if mode=="baseline" and game!="game-fa0875e046a5a5d3.swf":
+        raise RuntimeError("基线必须使用第六轮正式构建 fa0875e046a5a5d3")
     report.update(game=game,sha256=digest,sessions=[])
     name=run.profile(seed)
 
@@ -169,10 +172,12 @@ def exercise(report, mode, launcher=None, version="explore"):
     report["boundary"]=[b["pets"][0]["level"],b["horses"][0]["level"]]
     report["rolls"]=[sum(bool(x[1]) for x in rolls[k]) for k in ("petRolls","horseRolls")]
     label="learn" if mode=="baseline" else "tooYoung"
-    report[label]=run.get_obs(d,label+"-reply")["code"]
+    report["manual" if mode=="baseline" else label]=run.get_obs(d,label+"-reply")["code"]
     report["herb"]=next(x["count"] for x in a["items"] if x["id"]==137100001)
     report["capacity"]=a["pets"][0]["capacity"]
     if mode=="baseline":
+        assert report["boundary"]==[1,1] and report["rolls"]==[0,0]
+        assert report["manual"]==200 and report["herb"]==8
         return
     assert report["boundary"]==[2,2] and min(report["rolls"])>0
     assert report["tooYoung"]==500 and 1<=report["capacity"]<=4
