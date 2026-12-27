@@ -72,6 +72,8 @@ def windows(report,launcher,name,version):
         if report["game"]!=run.LEGACY_GAME:
             for key,world in zip(("start","sized","max","normal"),data["world"]):
                 width,height=data[key][2:]
+                stage=run.get_obs(d,{"sized":"size"}.get(key,key))["stageSize"][:3]
+                assert stage==["noScale",width,height],(key,stage,width,height)
                 ratio=min(width/940,height/590)
                 expected=[858.3*ratio+int((width-940*ratio)/2),20*ratio+int((height-590*ratio)/2),81*ratio]
                 assert len(world)==3 and all(abs(x-y)<1.1 for x,y in zip(expected,world)),(key,world,expected)

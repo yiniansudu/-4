@@ -104,6 +104,9 @@ package
             throw new Error("game name");
          }
          this.test = _loc3_[2] != "play";
+         // Preload.fitDirectClient owns scaling and letterboxing, including mouse coordinates.
+         stage.scaleMode = StageScaleMode.NO_SCALE;
+         stage.align = StageAlign.TOP_LEFT;
          stage.nativeWindow.width += 940 - stage.stageWidth;
          stage.nativeWindow.height += 590 - stage.stageHeight;
          if(this.test)
