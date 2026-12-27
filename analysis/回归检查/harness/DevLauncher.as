@@ -497,6 +497,61 @@ package
          var role:Object = user.currentUserVo;
          var data:Object = {};
          var bag:Object = find(stage,"modules.backPack::BackPackModule");
+         if(a[1]=="r3-xumi") {
+            var manager:Object = domain.getDefinition("modules.shop.model.ShopModelManager")["getIns"]();
+            var levels:Object = domain.getDefinition("models.managers.LevelModelManager")["getIns"]();
+            var battle:Object = domain.getDefinition("models.managers.BattleModelManager")["getIns"]();
+            var activity:Object = domain.getDefinition("modules.activity.model.ActivityModelManager")["getIns"]();
+            data.town = Boolean(find(stage,"viewers.container::TownBattleMap"));
+            data.level = battle.levelInfo ? battle.levelInfo.id : 0;
+            data.gates = [];
+            for each(var levelId:int in a[3]) {
+               var level:Object = levels.getLevelByID(levelId);
+               data.gates.push([level.id,level.dailyCount,level.passNum,level.getCanEnter(false),level.getCanEnter_gameover(false)]);
+            }
+            var worldBtn:DisplayObject=find(stage,"btn_sj");
+            data.world=worldBtn ? [worldBtn.getBounds(stage).x,worldBtn.getBounds(stage).y,worldBtn.getBounds(stage).width] : [];
+            data.tree=[];
+            for(var node5:DisplayObject=worldBtn;node5;node5=node5.parent)
+               data.tree.push([getQualifiedClassName(node5),node5.scaleX]);
+            data.vouchers=save.baoQuan;
+            data.integral5=save.integralActivity ? save.integralActivity.integral : null;
+            data.stageSize=[stage.scaleMode,stage.stageWidth,stage.stageHeight,stage.nativeWindow.width,stage.nativeWindow.height];
+            data.history=save.copyHistory;
+            data.stock=save.shopBuyNum;
+            data.bag=save.itemsBag.items;
+            data.liveBag={};
+            for each(var testItem:int in [143200001,163300003,143200009,193400001,143200012,139300019])
+               data.liveBag[testItem]=user.itemsBag.getItemNumById(testItem);
+            data.activityCoins=[save.yuanxiaoCoin,save.xinYuanBi,save.beiKe,save.composeSeed ? save.composeSeed.points : null];
+            data.equipment=save.equipsBag;
+            data.fashions=save.fashionsBag;
+            data.week=save.weekBuyGoodsNum;
+            data.coins=[user.arenaCoin,save.arenaCoin,user.spirit,save.spirit];
+            data.catalog={};
+            for each(var kind:int in a[4]) {
+               manager.shopType=kind;
+               var offers:Array=[];
+               for each(var offer:Object in manager.newShopVos)
+                  offers.push([offer.id,offer.itemId,offer.num,offer.changeID,offer.purchaseNum,offer.purchaseMaxNum,offer.weekPurchaseMaxNum,offer.name,offer.shelfTime,offer.underTime]);
+               data.catalog[kind]=offers;
+            }
+            if(a[5]) {
+               var act:Object=domain.getDefinition("models.vo.module.ItemVoManager")["getIns"]().getActivityById(a[5]);
+               act.shelfTime="2000/1/1-00:00:00";
+               act.underTime="2001/1/1-00:00:00";
+               data.expired=activity.activityIsOpenById(a[5]);
+            }
+            if(a[6]) {
+               var requestClass:Class=domain.getDefinition("models.vo.RequestVO") as Class;
+               var shopRequest:Object=new requestClass("scene.itemHandler.generalShop",{goodsId:a[6],num:1,type:0},
+                  function(response:Object):void {dump("obs-"+a[2]+"-response.json",JSON.stringify(response));});
+               shopRequest.allwayCallBack = shopRequest.callBackFunc;
+               domain.getDefinition("modules.ApplicationFacade")["getInstance"]().sendNotification("cmdRequestServer",shopRequest);
+            }
+            dump("obs-"+a[2]+".json",JSON.stringify(data));
+            return;
+         }
          if(a[1]=="r3-probe") {
             data.pets=save.petList.pets;
             data.material=user.itemsBag.getItemNumById(172300001);
@@ -610,7 +665,7 @@ package
          }
          if(a[1]=="r3-shop") {
             var shop:Object = domain.getDefinition("modules.shop.model.ShopModelManager")["getIns"]();
-            var view:DisplayObject = find(stage,"modules.shop.view::ShopPetView");
+            var view:DisplayObject = find(stage,"modules.shop.view::"+(a.length>5 ? a[5] : "ShopPetView"));
             if(!view) throw new Error("Missing pet shop");
             data.goods = [];
             var index:int = -1;
@@ -650,6 +705,13 @@ package
             for each(inv in save.equipsBag.items) data.equips.push(inv.id);
             data.pets=save.petList.pets;
             data.stock=save.shopBuyNum;
+            data.bag=save.itemsBag.items;
+            data.liveBag={};
+            for each(var testItem:int in [143200001,163300003,143200009,193400001,143200012,139300019])
+               data.liveBag[testItem]=user.itemsBag.getItemNumById(testItem);
+            data.activityCoins=[save.yuanxiaoCoin,save.xinYuanBi,save.beiKe,save.composeSeed ? save.composeSeed.points : null];
+            data.equipment=save.equipsBag;
+            data.fashions=save.fashionsBag;
             data.coins=[user.petArenaCoin,save.petArenaCoin];
          }
          dump("obs-"+a[2]+".json",JSON.stringify(data));
