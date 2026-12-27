@@ -59,7 +59,7 @@ package modules.activityAlone.view
       {
          vo = ItemVoManager.getIns().getActivityById(param1);
          var _loc2_:int = getDungeonId(0);
-         txtNum.text = "今日剩余挑战次数：" + remainNum;
+         txtNum.text = "挑战次数不限";
          _data = {
             "remain":remainNum,
             "id":_loc2_

@@ -73,13 +73,8 @@ package modules.magicweaponItemDrop.view
          }
          this.addPropBodyEvent(propMessage);
          levVo = LevelModelManager.getIns().getLevelByID(param1.dungeonId);
-         num = levVo.remainNum;
-         txtNum.text = Unify.tip(368,num);
-         if(num == 0)
-         {
-            txtNum.text = Unify.tip(372);
-         }
-         btnFight.currentPage = num == 0 ? 1 : 0;
+         txtNum.text = "挑战次数不限";
+         btnFight.currentPage = 0;
          iconLoad.removeIcon();
          iconLoad.type = "npc";
          iconLoad.load(this.vo.iconId);

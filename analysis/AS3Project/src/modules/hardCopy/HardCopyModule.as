@@ -124,12 +124,10 @@ package modules.hardCopy
             this.getBtn("btn_add").visible = false;
             this.getMc("tiliBg").visible = false;
             this.getMc("bg").gotoAndStop(3);
-            _loc3_ = levelVo.weekCountMax;
-            _loc2_ = levelVo.remainNum;
-            consumeTxt.text = _loc2_ > 0 ? Unify.tip(442,_loc2_) : Unify.tip(443,levelName);
-            txtSm.text = Unify.tip(444);
+            consumeTxt.text = "挑战次数不限";
+            txtSm.text = "";
             this.id = param1;
-            this.remain = _loc2_;
+            this.remain = 1; // legacy button predicate, never shown as a count
             txtSm.x += 4;
             _loc4_ = [txtSm,consumeTxt,propMessage,getBtn("btn_jrfb")];
             _loc5_ = 0;

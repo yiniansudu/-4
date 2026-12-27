@@ -298,14 +298,10 @@ package models.configs
       
       public function getCanEnterByMoney(param1:Boolean) : Boolean
       {
-         var _loc2_:Boolean = getCanEnter(false);
-         if(_loc2_ == false && this.consumePointTicket > 0)
-         {
-            return true;
-         }
+         // A failed prerequisite must not become a paid retry.
          return false;
       }
-      
+
       public function getCanEnter_level(param1:Boolean) : Boolean
       {
          var _loc2_:int = UserModelManager.getIns().getMaxPlayerLevel();
@@ -424,101 +420,23 @@ package models.configs
          return true;
       }
       
+      // Offline copyHistory.num is lifetime progress. Keep it for progression,
+      // titles and settlement, never as an admission or paid-retry quota.
       public function getCanEnter_dailyCount(param1:Boolean) : Boolean
       {
-         if(isPantao() || isPantao2())
-         {
-            if(this.remainNum < 1)
-            {
-               if(param1)
-               {
-                  CreateComponent.createAutoWarnBar("每日次数用尽！");
-               }
-               return false;
-            }
-            return true;
-         }
-         if(dailyCountMax > 0 && dailyCount >= dailyCountMax)
-         {
-            if(param1)
-            {
-               CreateComponent.createAutoWarnBar("每日次数用尽！");
-            }
-            return false;
-         }
          return true;
       }
-      
+
       public function getCanEnter_gameover(param1:Boolean) : Boolean
       {
-         if(isPantao() || isPantao2())
-         {
-            if(this.remainNum < 1)
-            {
-               if(param1)
-               {
-                  CreateComponent.createAutoWarnBar("每日次数用尽！");
-               }
-               return false;
-            }
-            return true;
-         }
-         if(shareDungeonID)
-         {
-            if(this.remainNum < 1)
-            {
-               if(param1)
-               {
-                  CreateComponent.createAutoWarnBar("每日次数用尽！");
-               }
-               return false;
-            }
-            return this.remainNum > 0;
-         }
-         if(dailyCountMax > 0 && dailyCount >= dailyCountMax)
-         {
-            if(param1)
-            {
-               CreateComponent.createAutoWarnBar("每日次数用尽！");
-            }
-            return false;
-         }
          return true;
       }
-      
+
       public function getCanEnter_mijingHard(param1:Boolean) : Boolean
       {
-         var _loc3_:int = 0;
-         var _loc2_:int = 0;
-         var _loc5_:int = 0;
-         var _loc4_:LevelConfigVO = null;
-         if(isMiJingHard)
-         {
-            _loc3_ = this.weekCountMax;
-            _loc2_ = 0;
-            _loc5_ = 0;
-            while(_loc5_ < 20)
-            {
-               _loc4_ = LevelModelManager.getIns().getLevelByID(90001 + _loc5_);
-               if(_loc4_)
-               {
-                  _loc2_ += _loc4_.dailyCount;
-               }
-               _loc5_++;
-            }
-            _loc2_ = _loc3_ - _loc2_;
-            if(_loc2_ <= 0)
-            {
-               if(param1)
-               {
-                  Unify.alert(0,"副本次数已用尽");
-               }
-               return false;
-            }
-         }
          return true;
       }
-      
+
       public function getCanEnter_prevLevel(param1:Boolean) : Boolean
       {
          var _loc5_:int = 0;
@@ -569,22 +487,7 @@ package models.configs
          {
             return false;
          }
-         if(this.isPantao() || this.isPantao2())
-         {
-            if(this.remainNum < 1)
-            {
-               return false;
-            }
-            return true;
-         }
-         if(!getCanEnter_dailyCount(param1))
-         {
-            return false;
-         }
-         if(!getCanEnter_mijingHard(param1))
-         {
-            return false;
-         }
+         if(isPantao() || isPantao2()) return true;
          if(!getCanEnter_prevLevel(param1))
          {
             return false;

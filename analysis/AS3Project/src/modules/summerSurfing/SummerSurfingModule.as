@@ -36,8 +36,8 @@ package modules.summerSurfing
          createtTitleTextMultiline(210,164,550,71,helpVo.tip,0,18,16770091,true,731714);
          txtNum = createtTitleTextMultiline(480,530,201,70,"center",0,18,16770091,true,731714);
          this.getMc("role").gotoAndStop(Unify.getRoleFrame(Unify.currPlayer.p1.charID));
-         remain = helpVo.freeNum - ItemVoManager.getIns().getLevelById(helpVo.dungeonId).dailyCount;
-         txtNum.text = remain > 0 ? Unify.tip(466,remain) : Unify.tip(467);
+         remain = 1; // free entry flag for the mediator
+         txtNum.text = "挑战次数不限";
          help = new BasicHelp(mainPanel);
          help.setHelpTipId(469);
          mcBtn = this.createMcMoreButton("twoPerson",mainPanel);

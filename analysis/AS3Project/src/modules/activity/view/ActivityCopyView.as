@@ -116,15 +116,7 @@ package modules.activity.view
             {
                addIcon();
             }
-            _loc3_ = LevelModelManager.getIns().getLevelByID(vo.dungeonId);
-            _loc2_ = _loc3_.dailyCountMax - _loc3_.dailyCount;
-            text.text = "今日可挑战次数:" + _loc2_;
-            if(vo.underTime != "-1")
-            {
-               overTimeTxt = CreateComponent.createTextField(241,340,240,30,"left",20,16776960);
-               mainPanel.addChild(overTimeTxt);
-               overTimeTxt.text = "活动结束时间:" + vo.underTime.split("-")[0];
-            }
+            text.text = "挑战次数不限";
          }
       }
       

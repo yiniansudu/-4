@@ -162,14 +162,11 @@ package modules.activity.view
       
       protected function updateNum() : void
       {
-         var _loc1_:int = 0;
-         _loc1_ = dt.resetNum - EveryWeekManager.getIns().getDtNum(dt.id);
-         _loc1_ = _loc1_ > 0 ? _loc1_ : 0;
-         text.text = dt.tip.replace("num",_loc1_);
+         text.text = "挑战次数不限";
          btnfrfb.buttonmc.visible = true;
          mainPanel.btn_zctz.visible = false;
-         btnfrfb.buttonIsEnabled(_loc1_ > 0);
-         mcBtn.buttonmc.visible = _loc1_ == 0;
+         btnfrfb.buttonIsEnabled(true);
+         mcBtn.buttonmc.visible = false;
       }
       
       public function get isWeek() : Boolean

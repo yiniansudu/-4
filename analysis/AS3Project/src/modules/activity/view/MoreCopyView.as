@@ -133,23 +133,8 @@ package modules.activity.view
          vo1 = ItemVoManager.getIns().getActivityById(param1.id1);
          vo2 = ItemVoManager.getIns().getActivityById(param1.id2);
          vo3 = ItemVoManager.getIns().getActivityById(param1.id3);
-         var _loc2_:LevelConfigVO = LevelModelManager.getIns().getLevelByID(vo1.dungeonId);
-         var _loc7_:LevelConfigVO = LevelModelManager.getIns().getLevelByID(vo2.dungeonId);
-         var _loc6_:LevelConfigVO = LevelModelManager.getIns().getLevelByID(vo3.dungeonId);
-         var _loc3_:int = _loc2_.dailyCountMax - _loc2_.dailyCount - _loc7_.dailyCount - _loc6_.dailyCount;
-         _loc3_ = _loc3_ <= 0 ? 0 : _loc3_;
-         numTxt.text = "今日可挑战次数:" + _loc3_;
-         if(_loc3_ == 0)
-         {
-            gemTxt.text = "（花费" + vo1.challengeAgainPointTicket + "点券可再次挑战）";
-            _loc10_ = 0;
-            while(_loc10_ < mcBtns.length)
-            {
-               _loc5_ = mcBtns[_loc10_];
-               _loc5_.currentPage = 1;
-               _loc10_++;
-            }
-         }
+         numTxt.text = "挑战次数不限";
+         for each(var button:McMoreButton in mcBtns) button.currentPage = 0;
          var _loc9_:int = int(vo1.itemIds.length);
          _loc10_ = 0;
          while(_loc10_ < _loc9_)
@@ -181,7 +166,7 @@ package modules.activity.view
          {
             _loc4_ = vo1.underTime.split("-")[0];
             _loc4_ = Unify.getReplaces(_loc4_,["年","月"],"/") + "日";
-            timeTxt.text = "活动截止时间:" + _loc4_;
+            timeTxt.text = "副本长期开放";
          }
       }
       

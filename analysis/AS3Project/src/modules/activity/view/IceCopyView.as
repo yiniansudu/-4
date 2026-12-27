@@ -216,14 +216,7 @@ package modules.activity.view
          removeLoadAction();
          super.setData(param1);
          text.y = 370;
-         var _loc2_:int = LevelModelManager.getIns().getShareDungeonNum(vo.dungeonId);
-         text.text = "今日可挑战次数:" + _loc2_;
-         if(_loc2_ <= 0)
-         {
-            btnfrfb.buttonmc.visible = false;
-            mainPanel.btn_zctz.visible = true;
-            text.appendText(" 可花费" + pointTicket + "点券再次挑战");
-         }
+         text.text = "挑战次数不限";
       }
       
       override protected function onComplete(... rest) : void

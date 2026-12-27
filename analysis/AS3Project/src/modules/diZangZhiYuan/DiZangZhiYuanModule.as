@@ -50,14 +50,8 @@ package modules.diZangZhiYuan
       {
          vo = ItemVoManager.getIns().getActivityById(param1);
          var _loc2_:int = vo.dungeonId;
-         var _loc3_:LevelConfigVO = LevelModelManager.getIns().getLevelByID(vo.dungeonId);
-         remain = _loc3_.dailyCountMax - _loc3_.dailyCount;
-         remain = remain < 0 ? 0 : remain;
-         txtNum.text = "今日剩余挑战次数：" + remain;
-         if(remain == 0)
-         {
-            txtNum.text = Unify.tip(401);
-         }
+         remain = 1; // free entry flag for the mediator
+         txtNum.text = "挑战次数不限";
          btnFight.visible = remain > 0;
          btnFightAgain.visible = !btnFight.visible;
       }

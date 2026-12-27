@@ -1301,6 +1301,7 @@ package modules.utils
       
       public static function getEndTime(param1:ActivityVo, param2:Boolean = true) : String
       {
+         if(param1.offlineDungeon) return "副本长期开放";
          var _loc4_:String = "活动截止时间：";
          var _loc3_:String = param1.underTime.split("-")[0];
          _loc3_ = Unify.getReplaces(_loc3_,["年","月"],"/") + "日";

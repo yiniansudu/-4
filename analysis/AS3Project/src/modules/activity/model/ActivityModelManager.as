@@ -14,20 +14,20 @@ package modules.activity.model
    import modules.mall.model.MallModelManager;
    import modules.utils.Unify;
    import platforms.Platrom870;
-   
+
    public class ActivityModelManager extends Singleton
    {
-      
+
       public function ActivityModelManager()
       {
          super();
       }
-      
+
       public static function getIns() : ActivityModelManager
       {
          return Singleton.getIns(ActivityModelManager);
       }
-      
+
       public function getActivityVos() : Vector.<ActivityVo>
       {
          var activities:Vector.<ActivityVo> = new Vector.<ActivityVo>();
@@ -74,7 +74,7 @@ package modules.activity.model
          }
          return true;
       }
-      
+
       public function getHuLuShouVos() : Vector.<ActivityVo>
       {
          var _loc2_:Vector.<ActivityVo> = ItemVoManager.getIns().activityVos;
@@ -88,7 +88,7 @@ package modules.activity.model
          }
          return _loc1_;
       }
-      
+
       public function isCanUpgrade(param1:DungeonDifficultyVo, param2:int) : Boolean
       {
          var _loc5_:int = UserModelManager.getIns().getCurretPlayerInfo().p1.level;
@@ -104,7 +104,7 @@ package modules.activity.model
          }
          return false;
       }
-      
+
       public function checkHasNewActivity() : Boolean
       {
          var _loc7_:int = 0;
@@ -142,7 +142,7 @@ package modules.activity.model
          }
          return false;
       }
-      
+
       public function checkHasNewGroup() : Boolean
       {
          var _loc7_:int = 0;
@@ -180,7 +180,7 @@ package modules.activity.model
          }
          return false;
       }
-      
+
       private function get activityIds() : Array
       {
          var _loc3_:int = 0;
@@ -194,7 +194,7 @@ package modules.activity.model
          }
          return _loc1_;
       }
-      
+
       private function get groupIds() : Array
       {
          var _loc3_:int = 0;
@@ -208,17 +208,17 @@ package modules.activity.model
          }
          return _loc1_;
       }
-      
+
       public function writeActivityIds() : void
       {
          GameData.systemData.writeActivityIds(activityIds);
       }
-      
+
       public function writeGroupIds() : void
       {
          GameData.systemData.writeGroupIds(groupIds);
       }
-      
+
       public function activityIsOpenById(param1:int) : Boolean
       {
          var _loc2_:String = null;
@@ -241,14 +241,14 @@ package modules.activity.model
             {
                return false;
             }
-            if(Unify.isTimeWithin(_loc5_.shelfTime,_loc2_))
+            if(_loc5_.offlineDungeon || Unify.isTimeWithin(_loc5_.shelfTime,_loc2_))
             {
                return true;
             }
          }
          return false;
       }
-      
+
       public function activityIsCloseById(param1:int) : Boolean
       {
          if(!RecordNewManager.getIns().activeList)

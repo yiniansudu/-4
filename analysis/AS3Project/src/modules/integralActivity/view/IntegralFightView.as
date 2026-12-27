@@ -86,23 +86,9 @@ package modules.integralActivity.view
       
       public function update() : void
       {
-         var _loc1_:LevelConfigVO = LevelModelManager.getIns().getLevelByID(vo1.dungeonId);
-         var _loc3_:LevelConfigVO = LevelModelManager.getIns().getLevelByID(vo2.dungeonId);
-         var _loc2_:int = _loc1_.dailyCountMax - _loc1_.dailyCount - _loc3_.dailyCount;
-         _loc2_ = _loc2_ > 0 ? _loc2_ : 0;
-         text.text = "今日可挑战次数:" + _loc2_ + "【所有存档共享挑战次数】";
-         if(_loc2_ == 0)
-         {
-            pointTicket = vo1.challengeAgainPointTicket;
-            text.appendText(",可花费" + pointTicket + "点券再次挑战");
-            mcBtn1.currentPage = 1;
-            mcBtn2.currentPage = 1;
-         }
-         else
-         {
-            mcBtn1.currentPage = 0;
-            mcBtn2.currentPage = 0;
-         }
+         text.text = "挑战次数不限";
+         mcBtn1.currentPage = 0;
+         mcBtn2.currentPage = 0;
       }
       
       protected function setProp() : void

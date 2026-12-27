@@ -159,7 +159,7 @@ class ViewXJWJ extends BasicView
    {
       txtNum.text = "今日剩余奖励次数：" + param1 + "次";
       this.getBtn("btnAdd").visible = param1 <= 0;
-      this.updateBtn(param1);
+      this.updateBtn(1); // reward count does not block admission
    }
    
    protected function updateBtn(param1:int) : void

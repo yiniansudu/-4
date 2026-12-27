@@ -102,28 +102,13 @@ package modules.themeFight
       public function updateNum() : void
       {
          var _loc5_:int = 0;
-         var _loc4_:LevelConfigVO = null;
          var _loc3_:Item = null;
-         var _loc2_:LevelConfigVO = LevelModelManager.getIns().getLevelByID(dungeonIds[0]);
-         var _loc1_:int = _loc2_.dailyCountMax;
-         _loc5_ = 0;
-         while(_loc5_ < dungeonIds.length)
-         {
-            _loc4_ = LevelModelManager.getIns().getLevelByID(dungeonIds[_loc5_]);
-            _loc1_ -= _loc4_.dailyCount;
-            _loc5_++;
-         }
-         _loc1_ = _loc1_ <= 0 ? 0 : _loc1_;
-         txtRemain.text = "今日可挑战次数:" + _loc1_;
-         if(_loc1_ == 0)
-         {
-            txtRemain.appendText("  （花费" + CommonConfig.themeAgainPointTicket + "点券可再次挑战）");
-         }
+         txtRemain.text = "挑战次数不限";
          _loc5_ = 0;
          while(_loc5_ < total)
          {
             _loc3_ = items[_loc5_];
-            _loc3_.setAgain(_loc1_ == 0 ? 1 : 0);
+            _loc3_.setAgain(0);
             _loc5_++;
          }
       }

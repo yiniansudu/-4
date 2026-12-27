@@ -100,8 +100,8 @@ package modules.petEquipDrop.view
       
       public function updateBtn() : void
       {
-         txtNum.text = Unify.getReplaces(tips.t3,[vo.remainNum]);
-         btnFight0.currentPage = vo.remainNum == 0 ? 1 : 0;
+         txtNum.text = "挑战次数不限";
+         btnFight0.currentPage = 0;
       }
       
       override protected function onMoonHandler(param1:MoonEvent) : void

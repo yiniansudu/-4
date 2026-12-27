@@ -35,7 +35,7 @@ package modules.petEquipDrop
          var _loc3_:int = 0;
          if(devLocal_viewer.canFight)
          {
-            if(devLocal_viewer.vo.remainNum > 0)
+            if(devLocal_viewer.vo != null)
             {
                facade.sendNotification("cmdCreateBattle",devLocal_viewer.vo.dungeonId);
             }

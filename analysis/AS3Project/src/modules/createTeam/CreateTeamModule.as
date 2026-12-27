@@ -37,25 +37,8 @@ package modules.createTeam
       
       private function checkOpen() : void
       {
-         var _loc10_:int = 0;
-         var _loc3_:SimpleButton = null;
-         var _loc9_:Number = GameData.time;
-         var _loc8_:Array = CreateTeamManager.getIns().helpVo.week.split(";");
-         var _loc7_:String = DateModelManager.getIns().getFullDatetime(_loc9_,"/").split(" ")[0];
-         var _loc4_:String = _loc7_ + "-" + CreateTeamManager.getIns().helpVo.openTime;
-         var _loc1_:String = _loc7_ + "-" + CreateTeamManager.getIns().helpVo.closeTime;
-         var _loc12_:String = String(new Date(_loc9_).getDay());
-         var _loc6_:Boolean = _loc8_.indexOf(_loc12_) >= 0;
-         var _loc2_:Boolean = DateModelManager.getIns().isTimeWithin(_loc4_,_loc1_);
-         var _loc11_:Boolean = _loc6_ && _loc2_;
-         var _loc5_:Array = ["btnCreate","btnJoin"];
-         _loc10_ = 0;
-         while(_loc10_ < _loc5_.length)
-         {
-            _loc3_ = this.getBtn(_loc5_[_loc10_]);
-            this.buttonIsGray(_loc3_,!_loc11_);
-            _loc10_++;
-         }
+         this.buttonIsGray(this.getBtn("btnCreate"),false);
+         this.buttonIsGray(this.getBtn("btnJoin"),false);
       }
       
       private function createProp() : void

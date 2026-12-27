@@ -100,7 +100,7 @@ package modules.activity.view
          var _loc1_:TextField = CreateComponent.createTextField(10,558,900,25,"left",18);
          var _loc2_:TextField = CreateComponent.createTextField(319,88,305,25,"center",18,16750899);
          numTxt = CreateComponent.createTextField(250,370,470,27,"center",20,16776960);
-         _loc1_.text = "玩法说明：每个挑战者的属性将被锁定；三个副本共用挑战次数。 小提示：关卡内按E可以切换至快捷道具栏";
+         _loc1_.text = "玩法说明：每个挑战者的属性将被锁定。 小提示：关卡内按E可以切换至快捷道具栏";
          _loc2_.text = ItemVoManager.getIns().getTipsContentById(130);
          this.addChild(_loc1_);
          this.addChild(_loc2_);
@@ -144,23 +144,8 @@ package modules.activity.view
          vo1 = ItemVoManager.getIns().getActivityById(param1.id1);
          vo2 = ItemVoManager.getIns().getActivityById(param1.id2);
          vo3 = ItemVoManager.getIns().getActivityById(param1.id3);
-         var _loc2_:LevelConfigVO = LevelModelManager.getIns().getLevelByID(vo1.dungeonId);
-         var _loc6_:LevelConfigVO = LevelModelManager.getIns().getLevelByID(vo2.dungeonId);
-         var _loc5_:LevelConfigVO = LevelModelManager.getIns().getLevelByID(vo3.dungeonId);
-         var _loc3_:int = _loc2_.dailyCountMax - _loc2_.dailyCount - _loc6_.dailyCount - _loc5_.dailyCount;
-         _loc3_ = _loc3_ <= 0 ? 0 : _loc3_;
-         numTxt.text = "今日可挑战次数:" + _loc3_;
-         if(_loc3_ == 0)
-         {
-            numTxt.appendText("（花费" + vo1.challengeAgainPointTicket + "点券可再次挑战）");
-            _loc9_ = 0;
-            while(_loc9_ < mcBtns.length)
-            {
-               _loc4_ = mcBtns[_loc9_];
-               _loc4_.currentPage = 1;
-               _loc9_++;
-            }
-         }
+         numTxt.text = "挑战次数不限";
+         for each(var button:McMoreButton in mcBtns) button.currentPage = 0;
          var _loc8_:int = int(vo1.itemIds.length);
          _loc9_ = 0;
          while(_loc9_ < _loc8_)

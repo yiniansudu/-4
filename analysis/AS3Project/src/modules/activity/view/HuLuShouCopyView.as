@@ -325,19 +325,8 @@ class ItemCopyView extends ActivityCopyView
       {
          btnLevelDown.buttonIsEnabled(true);
       }
-      var _loc3_:LevelConfigVO = LevelModelManager.getIns().getLevelByID(avo.dungeonId);
-      var _loc1_:int = _loc3_.dailyCountMax - _loc3_.dailyCount;
-      _loc1_ = _loc1_ > 0 ? _loc1_ : 0;
-      if(_loc1_ <= 0)
-      {
-         btnZctz.buttonmc.visible = true;
-         btnCopy.buttonmc.visible = false;
-      }
-      else
-      {
-         btnZctz.buttonmc.visible = false;
-         btnCopy.buttonmc.visible = true;
-      }
+      btnZctz.buttonmc.visible = false;
+      btnCopy.buttonmc.visible = true;
    }
    
    public function updateLevel(param1:int) : void

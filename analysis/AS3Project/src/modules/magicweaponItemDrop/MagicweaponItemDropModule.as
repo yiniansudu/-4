@@ -55,13 +55,7 @@ package modules.magicweaponItemDrop
       
       public function updateNum() : void
       {
-         var _loc2_:Object = LevelModelManager.getIns().getLevelByID(vos[0].dungeonId);
-         var _loc1_:int = int(_loc2_.remainNum);
-         txtNum.text = Unify.tip(368,_loc1_);
-         if(_loc1_ == 0)
-         {
-            txtNum.text += "  可花费" + _loc2_.ticket + "点券再次挑战";
-         }
+         txtNum.text = "挑战次数不限";
       }
       
       protected function createButtonTime() : void

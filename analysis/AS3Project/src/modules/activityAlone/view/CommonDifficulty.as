@@ -69,18 +69,14 @@ package modules.activityAlone.view
       
       protected function get remainNum() : int
       {
-         var _loc1_:LevelConfigVO = LevelModelManager.getIns().getLevelByID(vo1.dungeonId);
-         var _loc3_:LevelConfigVO = LevelModelManager.getIns().getLevelByID(vo2.dungeonId);
-         Unify.log(_loc1_.dailyCountMax + "," + _loc1_.dailyCount + "," + _loc3_.dailyCount);
-         var _loc2_:int = _loc1_.dailyCountMax - _loc1_.dailyCount - _loc3_.dailyCount;
-         return _loc2_ <= 0 ? 0 : _loc2_;
+         return 1; // existing event protocol: positive selects free entry
       }
       
       override protected function setConfigVo(param1:int) : void
       {
          vo = ItemVoManager.getIns().getActivityById(param1);
          var _loc2_:int = getDungeonId(0);
-         txtNum.text = "今日剩余挑战次数：" + remainNum;
+         txtNum.text = "挑战次数不限";
          _data = {
             "remain":remainNum,
             "id":_loc2_

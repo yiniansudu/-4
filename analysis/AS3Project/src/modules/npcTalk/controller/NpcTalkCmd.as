@@ -40,16 +40,8 @@ package modules.npcTalk.controller
                if(_loc9_.index == 1)
                {
                   _loc3_ = 2027;
-                  _loc2_ = LevelModelManager.getIns().getLevelByID(_loc3_).dailyCount;
-                  if(_loc2_ > 0)
-                  {
-                     CreateComponent.createAutoWarnBar("不可重复挑战",3,76);
-                  }
-                  else
-                  {
-                     facade.sendNotification(Const.CMD_SYNC_DROP);
-                     facade.sendNotification("cmdCreateBattle",_loc3_);
-                  }
+                  facade.sendNotification(Const.CMD_SYNC_DROP);
+                  facade.sendNotification("cmdCreateBattle",_loc3_);
                }
                else if(_loc9_.index == 2)
                {

@@ -79,10 +79,7 @@ package modules.activity.view
          {
             addIcon();
          }
-         var _loc5_:LevelConfigVO = LevelModelManager.getIns().getLevelByID(vo.dungeonId);
-         var _loc2_:int = _loc5_.dailyCountMax - _loc5_.dailyCount;
-         _loc2_ = _loc2_ > 0 ? _loc2_ : 0;
-         text.text = "今日可挑战次数:" + _loc2_;
+         text.text = "挑战次数不限";
          text.y += txtY;
          mainPanel.btn_zctz.visible = false;
          mainPanel.btn_zdfb.visible = false;
@@ -105,12 +102,6 @@ package modules.activity.view
             pointTicket = vo.challengeAgainPointTicket;
          }
          btnfrfb.buttonmc.visible = true;
-         if(_loc2_ <= 0)
-         {
-            btnfrfb.buttonmc.visible = false;
-            mainPanel.btn_zctz.visible = true;
-            text.appendText(" 可花费" + pointTicket + "点券再次挑战");
-         }
          setProp();
          if(vo.type == 9)
          {
@@ -133,35 +124,6 @@ package modules.activity.view
             _loc3_.y = 390;
             this.addChild(_loc3_);
             mcBtnNew.newAddEventListener("event-click",onMoonHandler);
-         }
-         if(vo.type == 3)
-         {
-            if(vo.underTime != "-1")
-            {
-               overTimeTxt = CreateComponent.createTextField(241,340,240,30,"left",20,16776960);
-            }
-         }
-         if(vo.id == 248)
-         {
-            if(vo.underTime != "-1")
-            {
-               overTimeTxt = CreateComponent.createTextField(241,270,240,30,"left",20,16776960);
-            }
-         }
-         if(vo.id == 473 || vo.id == 167)
-         {
-            overTimeTxt = CreateComponent.createTextField(227,250,240,30,"left",20,16776960);
-         }
-         if(vo.id == 260 || vo.id == 261)
-         {
-            overTimeTxt = CreateComponent.createTextField(227,270,240,30,"left",20,16776960);
-         }
-         if(overTimeTxt)
-         {
-            mainPanel.addChild(overTimeTxt);
-            _loc4_ = vo.underTime.split("-")[0];
-            _loc4_ = Unify.getReplaces(_loc4_,["年","月"],"/") + "日";
-            overTimeTxt.text = "活动截止时间:" + _loc4_;
          }
          if(vo.id == 8 || vo.id == 53)
          {

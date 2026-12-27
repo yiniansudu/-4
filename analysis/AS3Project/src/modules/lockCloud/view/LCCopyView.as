@@ -144,24 +144,8 @@ package modules.lockCloud.view
          vo2 = ItemVoManager.getIns().getActivityById(251);
          vo3 = ItemVoManager.getIns().getActivityById(252);
          vo4 = ItemVoManager.getIns().getActivityById(1058);
-         var _loc1_:LevelConfigVO = LevelModelManager.getIns().getLevelByID(vo1.dungeonId);
-         var _loc6_:LevelConfigVO = LevelModelManager.getIns().getLevelByID(vo2.dungeonId);
-         var _loc5_:LevelConfigVO = LevelModelManager.getIns().getLevelByID(vo3.dungeonId);
-         var _loc3_:LevelConfigVO = LevelModelManager.getIns().getLevelByID(vo4.dungeonId);
-         var _loc2_:int = _loc1_.dailyCountMax - _loc1_.dailyCount - _loc6_.dailyCount - _loc5_.dailyCount - _loc3_.dailyCount;
-         _loc2_ = _loc2_ <= 0 ? 0 : _loc2_;
-         numTxt.text = "今日可挑战次数:" + _loc2_;
-         if(_loc2_ == 0)
-         {
-            gemTxt.text = "（花费" + vo1.challengeAgainPointTicket + "点券可再次挑战）";
-            _loc9_ = 0;
-            while(_loc9_ < mcBtns.length)
-            {
-               _loc4_ = mcBtns[_loc9_];
-               _loc4_.currentPage = 1;
-               _loc9_++;
-            }
-         }
+         numTxt.text = "挑战次数不限";
+         for each(var button:McMoreButton in mcBtns) button.currentPage = 0;
          var _loc8_:int = int(vo1.itemIds.length);
          _loc9_ = 0;
          while(_loc9_ < _loc8_)
