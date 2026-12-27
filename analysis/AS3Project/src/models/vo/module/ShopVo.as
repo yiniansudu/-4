@@ -1,6 +1,8 @@
 package models.vo.module
 {
    import com.game.utils.VoBasic;
+   import com.ywxgame.models.manager.RechargeManager;
+   import modules.utils.Unify;
    
    public class ShopVo extends VoBasic
    {
@@ -80,13 +82,32 @@ package models.vo.module
       override public function buildFormXML(xml:XML) : void
       {
          super.buildFormXML(xml);
+         // The three arena rings also sell for tickets as equipment. The coin
+         // listings incorrectly declare them as stackable items.
+         if(type == 2 && itemId >= 255000010 && itemId <= 255000012) itemType = 2;
+         if(itemId == 199400011) name = "一袋年兽牙礼包";
          // Normalize every catalog load, including lazy lookups and activity stores.
-         if(name && /礼包|礼袋|礼盒|百变宝?袋/.test(name))
+         if(offlineGift)
          {
             shelfTime = underTime = "-1";
             purchaseMaxNum = -1;
             weekPurchaseMaxNum = -1;
          }
+      }
+
+      public function get offlineGift() : Boolean
+      {
+         return name != null && /礼包|礼袋|礼盒|百变.*(袋|宝盒)/.test(name);
+      }
+
+      // The recharge shop has an additional tier counter, independent of the
+      // common daily/weekly limits. Use the same tier for display and billing.
+      public function get voucherLimit() : int
+      {
+         if(offlineGift) return -1;
+         var balances:Object = RechargeManager.getIns().activityRechargeGem;
+         var paid:int = balances ? int(balances[activeId]) : 0;
+         return int(extNum.split(";")[Unify.getIndexByArrayAndValue(extGem.split(";"),paid)]);
       }
 
       public function ShopVo()

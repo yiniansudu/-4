@@ -60,14 +60,9 @@ package modules.shop.view
          var _loc4_:Array = null;
          var _loc9_:int = 0;
          var _loc2_:int = 0;
-         var _loc7_:ItemVo = new ItemVo();
-         _loc7_.buildFromObject(param1.addItem);
-         var _loc8_:int = _loc7_.id;
-         var _loc6_:UpdateVo = new UpdateVo();
-         _loc6_.itemVo = _loc7_;
-         _loc6_.type = 0;
-         _loc6_.itemVo.isNew = true;
-         facade.sendNotification("CMD_UPDATE_BACKPACK",_loc6_);
+         var _loc8_:int = ShopModelManager.getIns().getShopVoById(param1.goodsId).itemId;
+         var _loc6_:UpdateVo;
+         facade.sendNotification("CMD_GET_REWARD",{addItem:param1.addItem,equips:param1.equips,fashions:param1.fashions,showTips:false});
          if(param1.hasOwnProperty("weekBuyGoodsNum"))
          {
             UserModelManager.getIns().getCurretPlayerInfo().weekBuyGoodsNum = param1.weekBuyGoodsNum;
@@ -83,12 +78,10 @@ package modules.shop.view
          if(param1.hasOwnProperty("petArenaCoin"))
          {
             UserModelManager.getIns().getCurretPlayerInfo().petArenaCoin = param1.petArenaCoin;
-            if(param1.goodsNum > 0)
-            {
-               RecordNewManager.getIns().shopBuyNum[param1.goodsId] = param1.goodsNum;
-            }
-            _viewer.weekBuyGoods(_loc8_);
          }
+         if(param1.goodsNum > 0)
+            RecordNewManager.getIns().shopBuyNum[param1.goodsId] = param1.goodsNum;
+         _viewer.weekBuyGoods(_loc8_);
          if(param1.hasOwnProperty("gem"))
          {
             UserModelManager.getIns().getCurretPlayerInfo().pointTicket = param1.gem;

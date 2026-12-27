@@ -163,7 +163,7 @@ class ShopItem extends ShopItemBasic
       }
       if(vo.baoQuan > 0)
       {
-         if(vo.baoQuan > UserModelManager.getIns().getCurretPlayerInfo().baoQuan)
+         if(vo.baoQuan * num > UserModelManager.getIns().getCurretPlayerInfo().baoQuan)
          {
             CreateComponent.createAutoWarnBar("宝券不足");
             return;
@@ -185,16 +185,22 @@ class ShopItem extends ShopItemBasic
    {
       var _loc5_:Array = vo.extGem.split(";");
       var _loc3_:Array = vo.extNum.split(";");
-      var _loc4_:int = int(vo.activeId);
-      var _loc7_:int = int(RechargeManager.getIns().activityRechargeGem[_loc4_]);
-      var _loc2_:int = Unify.getIndexByArrayAndValue(_loc5_,_loc7_);
-      total = _loc3_[_loc2_];
+      total = vo.voucherLimit;
+      if(total < 0)
+      {
+         limitTxt.text = "不限购";
+         this.hide("tip");
+         this.buttonIsGray(mainPanel.btn_gm,false);
+         mcNumberBar.totalPage = 999;
+         mcNumberBar.reset();
+         return;
+      }
       var _loc6_:int = int(RecordNewManager.getIns().shopBuyNum[vo.id] || 0);
       limitTxt.text = "总限购：" + _loc6_ + "/" + total;
       txtSm.htmlText = TipsManager.align("充满" + _loc5_[1] + "点券<br>限购+" + _loc3_[1]);
-      this.buttonIsGray(mainPanel.btn_gm,_loc6_ == total);
+      this.buttonIsGray(mainPanel.btn_gm,_loc6_ >= total);
       var _loc1_:int = total - _loc6_;
-      mcNumberBar.totalPage = _loc1_ > 999 ? 999 : _loc1_;
+      mcNumberBar.totalPage = Math.max(0,Math.min(999,_loc1_));
       mcNumberBar.reset();
    }
 }

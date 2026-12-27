@@ -196,7 +196,7 @@ class ShopItem extends BasicView
          CreateComponent.createAutoWarnBar("积分不足");
          return;
       }
-      data = {"goodsId":vo.id};
+      data = {"goodsId":vo.id,"num":1};
       this.newDispatchEvent("buy",data);
    }
    

@@ -159,7 +159,7 @@ package modules.shop.view
          var _loc4_:Prop = new Prop(vo.itemId);
          propBody.addProp(_loc4_);
          propBody.addFenShu(vo.num.toString());
-         nameTxt.text = _loc4_.Name;
+         setOfferName(_loc4_);
          if(mainPanel.btn_dh)
          {
             mainPanel.btn_dh.visible = false;
@@ -170,7 +170,7 @@ package modules.shop.view
          }
          else
          {
-            if(mainPanel.btn_dh)
+            if(mainPanel.btn_dh && int(vo.changeID) > 0)
             {
                mainPanel.btn_dh.visible = true;
             }
@@ -194,6 +194,21 @@ package modules.shop.view
          }
       }
       
+      protected function setOfferName(prop:Prop) : void
+      {
+         nameTxt.text = prop.Name || vo.name;
+         nameTxt.scaleX = 1;
+         nameTxt.width = 110;
+         if(nameTxt.textWidth > 106)
+         {
+            var fmt:flash.text.TextFormat = nameTxt.defaultTextFormat;
+            fmt.size = 14;
+            nameTxt.setTextFormat(fmt);
+         }
+         nameTxt.width = Math.max(110,nameTxt.textWidth + 4);
+         nameTxt.scaleX = 110 / nameTxt.width;
+      }
+
       protected function checkShopTime() : void
       {
          if(icon)
@@ -217,7 +232,7 @@ package modules.shop.view
          var _loc4_:Object = null;
          var _loc1_:int = 0;
          var _loc3_:int = 0;
-         mainPanel.btn_gm.visible = !(vo.type == 6 && int(vo.changeID) > 0);
+         mainPanel.btn_gm.visible = !(mainPanel.btn_dh && mainPanel.btn_dh.visible);
          if(vo.weekPurchaseMaxNum > 0 || vo.purchaseMaxNum > 0)
          {
             if(vo.weekPurchaseMaxNum > 0)

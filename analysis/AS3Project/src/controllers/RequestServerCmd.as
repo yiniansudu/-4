@@ -61,7 +61,7 @@ package controllers
                }
                else if(requestvo.route == "scene.itemHandler.generalShop")
                {
-                  response = OfflinePetShop.buy(requestvo.param);
+                  response = OfflineShop.buy(requestvo.param);
                }
                else if(requestvo.route == "scene.playerHandler.useItem1")
                {
@@ -85,7 +85,7 @@ package controllers
                   if(requestvo.route == "scene.playerHandler.enterScene" && response && response.code == 200)
                   {
                      OfflineFashion.recoverBag(response.curRecord);
-                     OfflinePetShop.refreshWeek(response.curRecord);
+                     OfflineShop.refreshWeek(response.curRecord);
                   }
                   if(requestvo.route == OfflineRechargeRewards.INFO_ROUTE && response && response.code == 200)
                   {

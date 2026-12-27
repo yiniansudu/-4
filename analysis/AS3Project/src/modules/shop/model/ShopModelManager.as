@@ -207,6 +207,84 @@ package modules.shop.model
             _loc3_++;
          }
          if(param1 == SHOP_DCSD) filterPetOffers();
+         else if(param1 == SHOP_BAOJUAN) filterVouchers();
+         else filterOfflineOffers();
+      }
+
+      private function filterVouchers() : void
+      {
+         var offers:Object = {};
+         var result:Vector.<ShopVo> = new Vector.<ShopVo>();
+         // Rank by unlocked capacity, never remaining stock: reopening must not select a fresh counter.
+         for each(var row:ShopVo in newShopVos)
+         {
+            var choices:int = 0;
+            var id:String = String(row.itemId);
+            if(row.itemType == 1 && row.name.indexOf("百变宝盒") >= 0)
+            {
+               // These same-price reruns extend the same selection list.
+               id = row.name;
+               choices = String(ItemVoManager.getIns().getPropVoById(row.itemId).rewardId).split(";").length;
+            }
+            var key:String = [row.itemType,id,row.num,row.baoQuan].join(":");
+            var stock:int = row.offlineGift ? 0 : row.voucherLimit;
+            var best:Object = offers[key];
+            if(!best)
+            {
+               best = offers[key] = {index:result.length,choices:choices,stock:stock};
+               result.push(row);
+            }
+            else if(choices > best.choices || stock > best.stock)
+            {
+               result[best.index] = row;
+               best.choices = choices;
+               best.stock = stock;
+            }
+         }
+         newShopVos = result;
+      }
+
+      private function filterOfflineOffers() : void
+      {
+         // Filter after dates, progress and role. Keep different payments, tiers,
+         // dungeons and event groups distinct, in first appearance order.
+         var offers:Object = {};
+         var result:Vector.<ShopVo> = new Vector.<ShopVo>();
+         for each(var row:ShopVo in newShopVos)
+         {
+            var key:String = [row.itemType,row.itemId,row.num,row.usefulLife,row.changeID,
+               row.consumeSpirit,row.consumeYB,row.jjcMoney,row.yuanxiaoMoney,row.baoQuan,
+               row.needDevote,row.unionLevel,row.integral,row.bonusPoints,row.plantPoints,
+               row.xinYuanBi,row.beiKe,row.dungeonId,row.activeId,row.extGem,row.extNum,
+               row.purchaseNum].join(":");
+            if(!offers.hasOwnProperty(key))
+            {
+               offers[key] = result.length;
+               result.push(row);
+               continue;
+            }
+            var index:int = offers[key];
+            var old:ShopVo = result[index];
+            var limited:Boolean = row.purchaseMaxNum > 0 || row.weekPurchaseMaxNum > 0;
+            var oldLimited:Boolean = old.purchaseMaxNum > 0 || old.weekPurchaseMaxNum > 0;
+            if((oldLimited && !limited) || (limited == oldLimited && row.id < old.id)) result[index] = row;
+         }
+         // An unlimited identical New Year exchange at a lower price supersedes a dearer rerun.
+         newShopVos = new Vector.<ShopVo>();
+         for each(row in result)
+         {
+            var skip:Boolean = false;
+            if(shopType == SHOP_NIANSHOU && int(row.changeID) > 0)
+            {
+               for each(old in result)
+               {
+                  if(old.itemId == row.itemId && old.changeID == row.changeID && old.num == row.num &&
+                     old.purchaseMaxNum <= 0 && old.weekPurchaseMaxNum <= 0 &&
+                     int(old.purchaseNum) < int(row.purchaseNum)) skip = true;
+               }
+            }
+            if(!skip) newShopVos.push(row);
+         }
       }
 
       private function filterPetOffers() : void

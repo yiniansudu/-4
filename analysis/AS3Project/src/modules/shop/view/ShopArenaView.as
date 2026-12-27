@@ -274,7 +274,7 @@ class ShopItem extends ShopItemBasic
       var name:String;
       var e:MouseEvent = param1;
       var num:int = int(mainPanel.txt_sl.text);
-      if(vo.type == 6 && limitTxt.text == "0")
+      if(limitTxt.text == "0")
       {
          CreateComponent.createAutoWarnBar("本期限购已用完");
          return;
@@ -395,7 +395,8 @@ class ShopItem extends ShopItemBasic
       propBody.addProp(_loc3_);
       mainPanel.btn_gm.visible = true;
       mainPanel.btn_dh.visible = false;
-      nameTxt.text = vo.name;
+      propBody.addFenShu(vo.num.toString());
+      setOfferName(_loc3_);
       if(vo.jjcMoney > 0)
       {
          priceTxt.text = vo.jjcMoney.toString() + "竞技币";
@@ -442,6 +443,9 @@ class ShopItem extends ShopItemBasic
                priceTxt.text = priceTxt.text.replace("满天赋宠物兑换","满天赋宠物");
          }
       }
+      priceTxt.scaleX = 1;
+      priceTxt.width = Math.max(110,priceTxt.textWidth + 4);
+      priceTxt.scaleX = 110 / priceTxt.width;
       if(mcNumberBar)
       {
          mcNumberBar.reset();

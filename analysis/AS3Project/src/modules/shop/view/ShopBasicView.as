@@ -191,7 +191,7 @@ class ShopItem extends ShopItemBasic
       }
       else if(vo.consumeSpirit > 0)
       {
-         if(vo.beiKe > UserModelManager.getIns().getCurretPlayerInfo().spirit)
+         if(vo.consumeSpirit * num > player.spirit)
          {
             CreateComponent.createAutoWarnBar("灵魂不足");
             return;

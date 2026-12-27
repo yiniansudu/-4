@@ -206,9 +206,11 @@ package modules.shop.view
       
       private function updateData(param1:Object) : void
       {
-         VipModelManager.getIns().vipInfoVo.blackMarketNum = param1.vipBlackMarketNum;
-         updateBackPack(param1);
-         if(param1.spirit && param1.spirit > 0)
+         if(param1.hasOwnProperty("vipBlackMarketNum"))
+            VipModelManager.getIns().vipInfoVo.blackMarketNum = param1.vipBlackMarketNum;
+         if(param1.addItem) updateBackPack(param1);
+         else facade.sendNotification("CMD_GET_REWARD",param1);
+         if(param1.hasOwnProperty("spirit"))
          {
             UserModelManager.getIns().getCurretPlayerInfo().spirit = param1.spirit;
          }

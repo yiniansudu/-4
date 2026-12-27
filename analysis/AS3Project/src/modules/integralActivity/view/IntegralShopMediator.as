@@ -54,12 +54,7 @@ package modules.integralActivity.view
       
       protected function backBuyFunction(param1:Object) : void
       {
-         var _loc3_:ItemVo = new ItemVo();
-         _loc3_.buildFromObject(param1.addItem);
-         var _loc2_:UpdateVo = new UpdateVo();
-         _loc2_.itemVo = _loc3_;
-         _loc2_.type = 0;
-         facade.sendNotification("CMD_UPDATE_BACKPACK",_loc2_);
+         facade.sendNotification("CMD_GET_REWARD",{addItem:param1.addItem,feathers:param1.feathers,showTips:false});
          IntegralModelManager.getIns().updateData(param1);
          facade.sendNotification("UPDATE");
          _viewer.updateItem();

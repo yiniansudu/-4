@@ -128,6 +128,10 @@ package modules.utils.prop
       
       private function offlineIcon(fileName:String) : String
       {
+         // The offline bundle lacks the character fishing chest. Use the
+         // sibling chest artwork only when the original is unavailable.
+         if(ID == 197100011 && !File.applicationDirectory.resolvePath("assets/icon/prop/" + fileName).exists)
+            return "197100010.png";
          var firework:Boolean = ID == 144100025 || ID == 144200024;
          if(!firework && !(_fashionVo && /^3[0-4][12]0[2-7](19|20|21|22)01$/.test(String(ID))))
          {
