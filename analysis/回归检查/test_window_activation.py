@@ -319,6 +319,94 @@ class WindowActivation(unittest.TestCase):
             self.assertFalse(b.restore_pending)
             b.focus.assert_not_called()
 
+    def test_fullscreen_output_transition_is_not_mistaken_for_windowed_loss(self):
+        b = self.bar
+        b.had_windowed = True
+        b.suspended = b.restore_pending = False
+        b.last_output_mode = None
+        b.foreground.return_value = b.source
+        b.magpie = Mock()
+        b.scaled_window = Mock(return_value=30)
+        b.capture_window = Mock(return_value=30)
+        b.get_prop.side_effect = lambda hwnd, key: 0 if key == "Magpie.Windowed" else b.source
+        b.monitor_output(30, 10)
+        self.assertEqual(b.last_output_mode, "fullscreen")
+        self.assertFalse(b.restore_pending)
+        b.capture_window.return_value = None
+        b.monitor_output(None, 11)
+        self.assertFalse(b.restore_pending)
+        b.scaled_window.return_value = 30
+        b.capture_window.return_value = 30
+        b.get_prop.side_effect = lambda hwnd, key: 1 if key == "Magpie.Windowed" else b.source
+        b.monitor_output(30, 12)
+        self.assertEqual(b.last_output_mode, "windowed")
+        self.assertFalse(b.restore_pending)
+
+    def test_genuine_output_loss_after_fullscreen_grace_is_recovered(self):
+        from unittest.mock import patch
+        b = self.bar
+        b.had_windowed = False
+        b.suspended = b.restore_pending = False
+        b.last_output_mode = "fullscreen"
+        b.fullscreen_transition_since = 10
+        b.scaled_window = Mock(return_value=None)
+        b.capture_window = Mock(return_value=None)
+        with patch("window_bar.time.monotonic"):
+            b.monitor_output(None, 14.9)
+            self.assertFalse(b.restore_pending)
+            b.monitor_output(None, 15.1)
+        self.assertTrue(b.restore_pending)
+        self.assertEqual(b.activation["outputLosses"], 1)
+
+    def test_persistently_hidden_fullscreen_output_is_not_ignored_forever(self):
+        from unittest.mock import patch
+        b = self.bar
+        b.had_windowed = False
+        b.suspended = b.restore_pending = False
+        b.last_output_mode = None
+        b.fullscreen_transition_since = None
+        b.scaled_window = Mock(return_value=30)
+        b.capture_window = Mock(return_value=30)
+        b.get_prop.side_effect = lambda hwnd, key: 0 if key == "Magpie.Windowed" else b.source
+        b.monitor_output(30, 10)
+        b.scaled_window.return_value = None
+        with patch("window_bar.time.monotonic"):
+            b.monitor_output(None, 14.9)
+            self.assertFalse(b.restore_pending)
+            b.monitor_output(None, 15.1)
+        self.assertTrue(b.restore_pending)
+        self.assertEqual(b.activation["outputLosses"], 1)
+
+    def test_failed_direct_resume_preserves_user_resize(self):
+        from types import SimpleNamespace
+        from direct_surface import DirectSurface
+        surface = DirectSurface.__new__(DirectSurface)
+        original = (100, 100, 1192, 748)
+        resized = (100, 100, 1050, 720)
+        surface.bar = SimpleNamespace(capture_window=Mock(return_value=None), activation={})
+        surface.fitted = original
+        surface.deadline = 5
+        surface.client = Mock(return_value=resized)
+        surface.fit = Mock()
+        surface.clear_preview = Mock(side_effect=lambda: setattr(surface, "deadline", 0))
+        surface.update(None, 5)
+        surface.fit.assert_not_called()
+        self.assertFalse(surface.deadline)
+
+    def test_failed_direct_resume_refits_unchanged_native_client(self):
+        from types import SimpleNamespace
+        from direct_surface import DirectSurface
+        surface = DirectSurface.__new__(DirectSurface)
+        original = (100, 100, 1192, 748)
+        surface.bar = SimpleNamespace(capture_window=Mock(return_value=None), activation={})
+        surface.fitted = original
+        surface.deadline = 5
+        surface.client = Mock(return_value=original)
+        surface.fit = Mock()
+        surface.clear_preview = Mock(side_effect=lambda: setattr(surface, "deadline", 0))
+        surface.update(None, 5)
+        surface.fit.assert_called_once_with()
+
     def test_full_controls_only_own_game(self):
         b = self.bar
         b.full = b.shown = True

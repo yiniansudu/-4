@@ -101,8 +101,10 @@ class DirectSurface:
             self.clear_preview()
             self.target = None
         elif self.deadline and now >= self.deadline:
-            # A failed restart must not strand the game at native size.
-            if not self.bar.capture_window():
+            # A failed restart must not strand an unchanged source at native
+            # size. Preserve any resize the user made while restoration waited.
+            current = self.client()
+            if not self.bar.capture_window() and current == self.fitted:
                 self.fit()
             self.clear_preview()
             self.bar.activation['resumeTimeout'] = True

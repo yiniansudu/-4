@@ -60,6 +60,8 @@ class WindowBar:
     had_windowed = False
     live_output = None
     live_since = None
+    last_output_mode = None
+    fullscreen_transition_since = None
 
     def __init__(self, win, source, game, magpie, scaled_window, capture_window, *, explore=False):
         self.win, self.source = win, source
@@ -78,6 +80,8 @@ class WindowBar:
         self.capture_window = capture_window
         self.was_minimized = False
         self.minimize_sent = 0.0
+        self.last_output_mode = None
+        self.fullscreen_transition_since = None
         self.restore_pending = False
         self.ready_since = None
         self.restore_hook = None
@@ -382,10 +386,25 @@ class WindowBar:
             self.activation['frameInset'] = self.frame_inset
 
     def monitor_output(self, scaled, now):
-        # An output can briefly appear and vanish after WGC restarts. A single
-        # visible tick clears pending input work, but must not refill retries.
-        if scaled:
-            self.had_windowed = bool(self.get_prop(scaled, 'Magpie.Windowed'))
+        # Fullscreen switches can hide or replace the output between shortcut
+        # dispatch and the next visible frame. Do not issue a windowed retry in
+        # that transition. Keep the existing bounded loss recovery as a fallback.
+        candidate = scaled or self.capture_window()
+        belongs = (candidate and
+                   self.get_prop(candidate, 'Magpie.SrcHWND') == self.source)
+        if belongs and not self.get_prop(candidate, 'Magpie.Windowed'):
+            if self.last_output_mode != 'fullscreen':
+                self.fullscreen_transition_since = now
+            self.last_output_mode = 'fullscreen'
+            self.had_windowed = False
+            self.live_output = None
+            if (scaled or self.fullscreen_transition_since is None
+                    or now - self.fullscreen_transition_since < 5.0):
+                return
+        if scaled and belongs:
+            self.last_output_mode = 'windowed'
+            self.fullscreen_transition_since = None
+            self.had_windowed = True
             if self.live_output != scaled:
                 self.live_output = scaled
                 self.live_since = now
@@ -394,7 +413,13 @@ class WindowBar:
                 self.restore_after = 0.0
             return
         self.live_output = None
-        if self.had_windowed and not self.suspended and not self.restore_pending:
+        if (self.last_output_mode == 'fullscreen' and self.fullscreen_transition_since is not None
+                and now - self.fullscreen_transition_since < 5.0):
+            return
+        was_fullscreen = self.last_output_mode == 'fullscreen'
+        self.last_output_mode = None
+        self.fullscreen_transition_since = None
+        if (self.had_windowed or was_fullscreen) and not self.suspended and not self.restore_pending:
             self.restore_pending = True
             self.ready_since = None
             self.activation['outputLosses'] = self.activation.get('outputLosses', 0) + 1
