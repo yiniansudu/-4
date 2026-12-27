@@ -30,7 +30,7 @@ package modules.horse.view
          var name:String;
          var warnBar:WarnBar;
          var e:MoonEvent = param1;
-         trace(e.data);
+         var special:Boolean = _viewer.skillIsAoyi;
          name = _viewer.consumeData.propNum + "个" + ItemVoManager.getIns().getPropName(_viewer.consumeData.propId);
          warnBar = CreateComponent.createWarnBar("你确定消耗" + name + "立即解锁该技能吗？");
          warnBar.newAddEventListener("sure",(function():*
@@ -39,7 +39,7 @@ package modules.horse.view
             return onWarnBar = function():void
             {
                var _loc1_:RequestProxy = new RequestProxy();
-               if(_viewer.skillIsAoyi)
+               if(special)
                {
                   _loc1_.sendMessage("scene.animalHandler.learnHorseSpecialSkill",learnBacFun,e.data);
                }
@@ -72,8 +72,8 @@ package modules.horse.view
          _loc2_ = null;
          _loc2_ = new UpdateVo();
          _loc2_.type = 2;
-         _loc2_.itemId = _viewer.consumeData.propId;
-         _loc2_.num = _viewer.consumeData.propNum;
+         _loc2_.itemId = param1.itemId;
+         _loc2_.num = param1.item.num;
          facade.sendNotification("CMD_UPDATE_BACKPACK",_loc2_);
       }
       

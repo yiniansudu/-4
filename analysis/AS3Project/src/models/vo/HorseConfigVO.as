@@ -87,6 +87,12 @@ package models.vo
       
       private var skillIds:Array;
       
+      public var openProbability:String;
+
+      public var skillId:String;
+
+      public var devSkillId:String;
+
       public var openEffect:String;
       
       public var propNum:String;

@@ -17,7 +17,9 @@ package models.vo
       
       public var evolveProp:String;
       
-      public var devPetId:int;
+      public var devPetId:String;
+
+      public var evolveTrainMax:int;
       
       public var proType:int;
       

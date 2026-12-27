@@ -98,7 +98,7 @@ package modules.pet.view
          {
             if(clickPropBody.lock)
             {
-               TipsManager.getIns().showSimple(TipsManager.white(ItemVoManager.getIns().getTipsContentById(31)),clickPropBody);
+               TipsManager.getIns().showSimple(TipsManager.white("技能格数等于潜力。培养页用升潜果提高潜力，开放格可用启灵果学习技能。当前形态最多" + (PetModelManager.getIns().currentPet.petConfigVo.capacityMax + 5) + "格"),clickPropBody);
             }
             else
             {
@@ -243,6 +243,12 @@ package modules.pet.view
             mcBtns.push(_loc3_);
             _loc9_++;
          }
+         while(_loc9_ < onePageNum)
+         {
+            _loc6_ = propMessage.propBodys[_loc9_++];
+            _loc6_.addEvent();
+            _loc6_.newAddEventListener("mouseOver",onMouseHandler);
+         }
          Unify.arraySortByParam(_loc11_.petSkillVos,"order");
          _loc9_ = 0;
          while(_loc9_ < _loc11_.petSkillVos.length)
@@ -259,7 +265,7 @@ package modules.pet.view
             _loc6_.removeLock();
             _loc6_.removeLearnBtn();
             _loc5_ = PetModelManager.getIns().getPetSkillConfigById(_loc8_);
-            _loc4_ = _loc5_.type == 0 ? "btn_refine" : "removeSkill";
+            _loc4_ = (!_loc5_ || _loc5_.type == 0) ? "btn_refine" : "removeSkill";
             _loc2_ = getMovieClip(_loc4_);
             _loc3_ = new McButton();
             _loc3_.buttonmc = _loc2_;

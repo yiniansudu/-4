@@ -15,6 +15,8 @@ package
    import modules.horse.model.HorseModelManager;
    import modules.pet.model.PetModelManager;
    import modules.petPk.model.PetPkModelManager;
+   import models.managers.SkillModelManager;
+   import modules.utils.CreateComponent;
    import modules.utils.Unify;
    import modules.utils.prop.ItemPart;
    import org.puremvc.as3.patterns.facade.Facade;
@@ -30,32 +32,91 @@ package
       
       public static function updateHorseLevel(pickExp:int, horseSelect:Object = null) : *
       {
-         LocalHold.show("坐骑升级");
-         var horse:* = horseSelect != null ? horseSelect : getNowHorse();
-         if(horse != null)
+         gainExperience(horseSelect || getNowHorse(),pickExp,false);
+      }
+
+      private static function gainExperience(animal:Object, amount:int, isPet:Boolean) : void
+      {
+         if(!animal || amount <= 0) return;
+         var limit:int = Math.min(200,int(LocalServerMethod.curSave.p1.level));
+         if(animal.level >= limit) return;
+         var total:Number = int(animal.exp) + Number(amount);
+         var learned:Array = [];
+         var cfg:Object = isPet ? ManModelManager.getIns().getPetConfigById(animal.id) :
+            ManModelManager.getIns().getManById(animal.id,ManType.HORSE);
+         if(!cfg) return;
+         var chances:Array = isPet ? [] : String(cfg.openProbability).split(";");
+         var initial:int = animal.level;
+         while(animal.level < limit)
          {
-            if(!horse.exp)
+            var row:Object = isPet ? PetModelManager.getIns().getPetExpById(animal.level) :
+               ItemVoManager.getIns().getHorseExpVoByLevel(animal.level);
+            if(!row || int(row.upgradeEXP) <= 0 || total < int(row.upgradeEXP)) break;
+            total -= int(row.upgradeEXP);
+            animal.level++;
+            if(isPet)
             {
-               horse.exp = 0;
+               if(Math.random() < cfg.levelUpSkillProbability)
+                  recordLearned(addPetSkill(animal,1),learned);
             }
-            var upgradeEXP:int = int(ItemVoManager.getIns().getHorseExpVoByLevel(horse.level).upgradeEXP);
-            var allexperience:* = horse.exp + pickExp;
-            while(allexperience > upgradeEXP)
+            else
             {
-               horse.level += 1;
-               allexperience -= upgradeEXP;
-               upgradeEXP = int(ItemVoManager.getIns().getHorseExpVoByLevel(horse.level).upgradeEXP);
+               for(var i:int = 0; i < chances.length && i < 5; i++)
+               {
+                  var id:int = int(cfg["effect" + (i+1)]);
+                  if(id > 0 && animal.level >= int(cfg["openEffect" + (i+1)]) &&
+                     !known(animal,id) && Math.random() < Number(chances[i]))
+                     recordLearned(learn(animal,id),learned);
+               }
             }
-            horse.exp = allexperience;
-            if(int(horse.level) > int(LocalServerMethod.curSave.p1.level))
-            {
-               horse.level = LocalServerMethod.curSave.p1.level;
-            }
-            LocalHold.showMsg("刷新坐骑数据: " + horse.level);
-            refreshHorse(horse);
+         }
+         animal.exp = animal.level >= limit ? 0 : total;
+         if(isPet) refreshPet(animal);
+         else refreshHorse(animal);
+         if(initial != animal.level)
+         {
+            var message:String = cfg.name + "升至" + animal.level + "级";
+            if(learned.length) message += "，领悟了" + learned.join("、");
+            CreateComponent.createAutoWarnBar(message);
          }
       }
-      
+
+      private static function recordLearned(skill:Object, names:Array) : void
+      {
+         if(!skill) return;
+         var row:Object = SkillModelManager.getIns().getSkillConfigVOByID(skill.skillId);
+         names.push(row ? row.name : String(skill.skillId));
+      }
+
+      private static function known(animal:Object, id:int) : Object
+      {
+         if(animal && animal.fightSkills)
+            for each(var skill:Object in animal.fightSkills)
+               if(int(skill.skillId) == id) return skill;
+         return null;
+      }
+
+      private static function learn(animal:Object, id:int, passive:Boolean = false) : Object
+      {
+         if(id <= 0 || known(animal,id)) return null;
+         var skill:Object = {skillId:id,level:1,type:passive ? "passive" : "atk"};
+         if(!animal.fightSkills) animal.fightSkills = [];
+         animal.fightSkills.push(skill);
+         return skill;
+      }
+
+      private static function stock(id:int, amount:int = 1) : Boolean
+      {
+         if(id <= 0 || amount <= 0) return false;
+         var item:Object = LocalServerPlayerHandler.getObjFromArrayById("id",String(id),LocalServerMethod.curSave.itemsBag.items,false);
+         return item && int(item.count) >= amount;
+      }
+
+      private static function talent(pet:Object) : int
+      {
+         return pet.fosters ? int(pet.fosters[0])+int(pet.fosters[1])+int(pet.fosters[2]) : 0;
+      }
+
       public static function refreshHorse(horseSelect:Object = null) : *
       {
          LocalHold.show("刷新坐骑数据");
@@ -145,6 +206,8 @@ package
          {
             curSave.horseList.horses = [];
          }
+         if(!LocalServerPlayerHandler.getObjFromArrayById("entityId",param.entityId,curSave.horseList.horses,false))
+            return {code:500,error:"未找到出战目标"};
          var i:int = 0;
          while(i < curSave.horseList.horses.length)
          {
@@ -153,7 +216,7 @@ package
             {
                horse.status = status == 1 ? playerNum : 0;
             }
-            else if(horse.status == playerNum)
+            else if(status == 1 && horse.status == playerNum)
             {
                horse.status = 0;
             }
@@ -187,7 +250,7 @@ package
          });
       }
       
-      public static function addHorse(id:int) : *
+      public static function addHorse(id:int, register:Boolean = true) : *
       {
          var curSave:Object = LocalServerMethod.curSave;
          LocalHold.showMsg("添加坐骑");
@@ -210,7 +273,7 @@ package
             i++;
          }
          horse = LocalServerEquipHandler.cloneObject(horse);
-         curSave.horseList.horses.push(horse);
+         if(register) curSave.horseList.horses.push(horse);
          return horse;
       }
       
@@ -306,85 +369,87 @@ package
          return ret;
       }
       
+      // Build a detached replacement. Do not remove the old instance or spend
+      // materials until the target and its skills are ready.
+      private static function inheritAnimal(old:Object, next:Object, before:String, after:String, fields:Array) : void
+      {
+         for each(var field:String in fields.concat(["entityId","level","exp","status","equipments","lock","newName"]))
+            if(old.hasOwnProperty(field)) next[field] = old[field];
+         var ids:Array = before.split(/[,;]/);
+         var mapped:Array = after.split(/[,;]/);
+         next.fightSkills = [];
+         for each(var skill:Object in old.fightSkills)
+         {
+            var copy:Object = LocalServerPlayerHandler.cloneObject(skill);
+            var index:int = ids.indexOf(String(skill.skillId));
+            if(index >= 0 && int(mapped[index]) > 0) copy.skillId = int(mapped[index]);
+            next.fightSkills.push(copy);
+         }
+      }
+
       public static function horseSpecialEvolution(param:Object) : *
       {
-         LocalHold.showMsg("坐骑进化");
-         var curSave:Object = LocalServerMethod.curSave;
-         var ret:Object = param;
-         ret.code = 200;
-         var horse:* = LocalServerPlayerHandler.getObjFromArrayById("entityId",param.entityId,curSave.horseList.horses,false);
-         LocalHold.showMsg("判断是否有足够进化道具");
-         if(!LocalServerEquipHandler.checkItem(horse.evoItemId,horse.evoItemNum))
+         var horses:Array = LocalServerMethod.curSave.horseList.horses;
+         var old:Object = LocalServerPlayerHandler.getObjFromArrayById("entityId",param.entityId,horses,false);
+         if(!old) return {code:500,error:"找不到坐骑"};
+         var cfg:Object = ManModelManager.getIns().getManById(old.id,ManType.HORSE);
+         if(cfg.devHorseId <= 0 || old.level < cfg.evolveLevel)
+            return {code:500,error:"未满足坐骑进阶条件"};
+         var target:Object = ManModelManager.getIns().getManById(cfg.devHorseId,ManType.HORSE);
+         var price:int = int(param.ticket) == 1 ? int(cfg.evoTicket) : 0;
+         if(!target || !stock(cfg.evoItemId,cfg.evoItemNum) || (price > 0 && !(LocalHold.saveInfo[9].gem >= price)))
+            return {code:500,error:"进阶材料或点券不足"};
+         var next:Object = addHorse(cfg.devHorseId,false);
+         inheritAnimal(old,next,String(cfg.skillId),String(cfg.devSkillId),["horseSoul","fatigue"]);
+         for each(var key:String in ["hpQualification","atkQualification","defQualification"])
          {
-            ret.code = 500;
-            ret.error = "材料不足!";
-            return ret;
+            var range:Array = String(cfg[key+"Add"]).split(";");
+            var delta:int = price ? int(target[key+"Max"])-int(cfg[key+"Max"]) :
+               int(range[0])+int(Math.random()*(int(range[1])-int(range[0])+1));
+            next[key] = Math.min(int(target[key+"Max"]),int(old[key])+delta);
          }
-         LocalServerPlayerHandler.getObjFromArrayById("entityId",param.entityId,curSave.horseList.horses);
-         ret.item = LocalServerEquipHandler.addItem(horse.evoItemId,horse.evoItemNum * -1);
-         if(horse.devHorseId != -1)
+         refreshHorse(next);
+         var ret:Object = {code:200,entityId:old.entityId,horse:next,
+            removeItems:[{id:cfg.evoItemId,num:cfg.evoItemNum}]};
+         ret.item = LocalServerEquipHandler.addItem(cfg.evoItemId,-cfg.evoItemNum);
+         if(price)
          {
-            var newHorse:Object = addHorse(horse.devHorseId);
-            var copyArr:Array = ["status","equipments","fightSkills","entityId","level","exp"];
-            var i:int = 0;
-            while(i < copyArr.length)
-            {
-               newHorse[copyArr[i]] = horse[copyArr[i]];
-               i++;
-            }
-            LocalHold.showMsg("进化后更新宠物属性 ");
-            refreshHorse(newHorse);
-            ret.horse = newHorse;
+            LocalHold.saveInfo[9].gem -= price;
+            ret.gem = LocalHold.saveInfo[9].gem;
          }
+         horses[horses.indexOf(old)] = next;
          return ret;
       }
-      
+
       public static function learnHorseSpecialSkill(param:Object) : *
       {
-         LocalHold.showMsg("学习特殊宠物技能");
-         var curSave:Object = LocalServerMethod.curSave;
-         var ret:Object = param;
-         ret.code = 200;
-         var horse:* = LocalServerPlayerHandler.getObjFromArrayById("entityId",param.entityId,curSave.horseList.horses,false);
-         if(!LocalServerEquipHandler.checkItem(horse.aoyiItemId,horse.aoyiItemNum))
-         {
-            ret.code = 500;
-            ret.error = "材料不足!";
-            return ret;
-         }
-         ret.itemId = horse.aoyiItemId;
-         ret.item = LocalServerEquipHandler.addItem(horse.aoyiItemId,horse.aoyiItemNum * -1);
-         var skillObj:Object = {
-            "skillId":horse.aoyiSkill,
-            "level":1,
-            "type":"atk"
-         };
-         horse.fightSkills.push(skillObj);
-         ret.skill = skillObj;
-         return ret;
+         return unlockHorse(param,true);
       }
-      
+
       public static function learnHorseSkill(param:Object) : *
       {
-         LocalHold.showMsg("学习坐骑技能");
-         var curSave:Object = LocalServerMethod.curSave;
-         var ret:Object = param;
-         ret.code = 200;
-         var horse:* = LocalServerPlayerHandler.getObjFromArrayById("entityId",param.entityId,curSave.horseList.horses,false);
-         if(!horse.fightSkills)
-         {
-            horse.fightSkills = [];
-         }
-         var skillObj:Object = {
-            "skillId":horse["effect" + param.num],
-            "level":1,
-            "type":"atk"
-         };
-         horse.fightSkills.push(skillObj);
-         ret.skill = skillObj;
-         return ret;
+         return unlockHorse(param,false);
       }
-      
+
+      private static function unlockHorse(param:Object, special:Boolean) : Object
+      {
+         var horse:Object = LocalServerPlayerHandler.getObjFromArrayById("entityId",param.entityId,LocalServerMethod.curSave.horseList.horses,false);
+         var slot:int = int(param.num);
+         if(!horse || (!special && (slot < 1 || slot > 5))) return {code:500,error:"坐骑技能栏无效"};
+         var cfg:Object = ManModelManager.getIns().getManById(horse.id,ManType.HORSE);
+         var id:int = special ? cfg.aoyiSkill : cfg["effect"+slot];
+         var item:int = special ? cfg.aoyiItemId : String(cfg.openEffect).split(";")[slot-1];
+         var count:int = special ? cfg.aoyiItemNum : String(cfg.propNum).split(";")[slot-1];
+         if(id <= 0 || known(horse,id) || (!special && horse.level < cfg["openEffect"+slot]))
+            return {code:500,error:"该技能已学习或未开放"};
+         if(!stock(item,count)) return {code:500,error:"解锁材料不足"};
+         param.skill = learn(horse,id);
+         param.itemId = item;
+         param.item = LocalServerEquipHandler.addItem(item,-count);
+         param.code = 200;
+         return param;
+      }
+
       public static function useHorseProp(param:Object) : *
       {
          LocalHold.showMsg("使用坐骑道具");
@@ -401,11 +466,9 @@ package
             ret.error = "未查询到相关坐骑!";
             return ret;
          }
+         if(!stock(param.itemId) || ((itemConfig.propType == 35 || itemConfig.propType == 350) && horse.level >= curSave.p1.level))
+            return {code:500,error:"道具不足或坐骑等级已达上限"};
          ret.horse = horse;
-         switch(param.itemId)
-         {
-            case 166200001:
-         }
          LocalHold.showMsg("使用物品类别: " + itemConfig.propType);
          switch(itemConfig.propType)
          {
@@ -419,7 +482,6 @@ package
                addExp = itemConfig.attributV4.split(";")[curSave.p1.level - 1];
                updateHorseLevel(addExp,horse);
          }
-         LocalHold.show("不管成不成功,直接消耗道具");
          ret.item = LocalServerEquipHandler.addItem(param.itemId,-1);
          return ret;
       }
@@ -437,6 +499,8 @@ package
             ret.error = "数据出错!";
             return ret;
          }
+         if(!horse.equipments || !horse.equipments[param.part] || !horse.equipments[param.part].entityId)
+            return {code:500,error:"该部位没有装备"};
          var item:Object = LocalServerPlayerHandler.cloneObject(horse.equipments[param.part]);
          horse.equipments[param.part] = null;
          LocalHold.showMsg("移除装备类型: " + ItemPart.getPartName(item.part));
@@ -453,14 +517,15 @@ package
          var ret:Object = param;
          ret.code = 200;
          var horse:* = LocalServerPlayerHandler.getObjFromArrayById("entityId",param.hEntityId,curSave.horseList.horses,false);
-         var item:* = LocalServerPlayerHandler.getObjFromArrayById("entityId",param.eEntityId,curSave.equipsBag.items);
-         if(horse == null || item == null)
+         var item:* = LocalServerPlayerHandler.getObjFromArrayById("entityId",param.eEntityId,curSave.equipsBag.items,false);
+         if(horse == null || item == null || "gear necklace saddle shoe".split(" ").indexOf(item.part) < 0)
          {
             ret.code = 500;
             ret.error = "数据出错!";
             return ret;
          }
-         if(!horse.hasOwnProperty("equipments"))
+         LocalServerPlayerHandler.getObjFromArrayById("entityId",param.eEntityId,curSave.equipsBag.items);
+         if(!horse.equipments)
          {
             horse.equipments = new Object();
          }
@@ -477,32 +542,9 @@ package
       
       public static function updatePetLevel(pickExp:int, petSelect:Object = null) : *
       {
-         LocalHold.showMsg("宠物获取经验");
-         var pet:* = petSelect != null ? petSelect : getNowPet();
-         if(pet != null)
-         {
-            if(!pet.exp)
-            {
-               pet.exp = 0;
-            }
-            var upgradeEXP:int = int(PetModelManager.getIns().getPetExpById(pet.level).upgradeEXP);
-            var allexperience:* = pet.exp + pickExp;
-            while(allexperience > upgradeEXP)
-            {
-               pet.level += 1;
-               allexperience -= upgradeEXP;
-               upgradeEXP = int(PetModelManager.getIns().getPetExpById(pet.level).upgradeEXP);
-            }
-            pet.exp = allexperience;
-            if(pet.level > LocalServerMethod.curSave.p1.level)
-            {
-               pet.level = LocalServerMethod.curSave.p1.level;
-            }
-         }
-         LocalHold.show("刷新坐骑数据");
-         refreshPet(pet);
+         gainExperience(petSelect || getNowPet(),pickExp,true);
       }
-      
+
       public static function refreshPet(petSelect:Object = null) : *
       {
          LocalHold.show("刷新宠物数据");
@@ -567,6 +609,8 @@ package
          {
             curSave.petList.pets = [];
          }
+         if(!LocalServerPlayerHandler.getObjFromArrayById("entityId",param.entityId,curSave.petList.pets,false))
+            return {code:500,error:"未找到出战目标"};
          var i:int = 0;
          while(i < curSave.petList.pets.length)
          {
@@ -575,7 +619,7 @@ package
             {
                pet.status = status == 1 ? playerNum : 0;
             }
-            else if(pet.status == playerNum)
+            else if(status == 1 && pet.status == playerNum)
             {
                pet.status = 0;
             }
@@ -612,7 +656,7 @@ package
          return {code:200,pNum:request.pNum == 2 ? 2 : 1,itemId:request.itemId,name:"",items:[],pet:pet};
       }
 
-      public static function addPet(id:int, maxTalent:Boolean = false) : *
+      public static function addPet(id:int, maxTalent:Boolean = false, register:Boolean = true) : *
       {
          var curSave:Object = LocalServerMethod.curSave;
          LocalHold.showMsg("添加宠物");
@@ -646,7 +690,7 @@ package
          pet.fosters = [0,0,0];
          pet.fosterList = [0,0,0];
          pet = LocalServerEquipHandler.cloneObject(pet);
-         curSave.petList.pets.push(pet);
+         if(register) curSave.petList.pets.push(pet);
          return pet;
       }
       
@@ -768,6 +812,8 @@ package
             ret.error = "数据出错!";
             return ret;
          }
+         if(!pet.equipments || !pet.equipments[param.part] || !pet.equipments[param.part].entityId)
+            return {code:500,error:"该部位没有装备"};
          var item:Object = LocalServerPlayerHandler.cloneObject(pet.equipments[param.part]);
          pet.equipments[param.part] = -1;
          LocalHold.showMsg("移除装备类型: " + ItemPart.getPartName(item.part));
@@ -784,16 +830,15 @@ package
          var ret:Object = param;
          ret.code = 200;
          var pet:* = LocalServerPlayerHandler.getObjFromArrayById("entityId",param.pEntityId,curSave.petList.pets,false);
-         var item:* = LocalServerPlayerHandler.getObjFromArrayById("entityId",param.eEntityId,curSave.equipsBag.items);
-         var data:Object = PetPkModelManager.getIns().getPetDataByEid(param.pEntityId);
-         LocalHold.showJson("当前宠物: ",data);
-         if(pet == null || item == null)
+         var item:* = LocalServerPlayerHandler.getObjFromArrayById("entityId",param.eEntityId,curSave.equipsBag.items,false);
+         if(pet == null || item == null || "armet armour glove caliga".split(" ").indexOf(item.part) < 0)
          {
             ret.code = 500;
             ret.error = "数据出错!";
             return ret;
          }
-         if(!pet.hasOwnProperty("equipments"))
+         LocalServerPlayerHandler.getObjFromArrayById("entityId",param.eEntityId,curSave.equipsBag.items);
+         if(!pet.equipments)
          {
             pet.equipments = new Object();
          }
@@ -810,191 +855,97 @@ package
       
       public static function learnPetSpecialSkill(param:Object) : *
       {
-         LocalHold.showMsg("学习宠物奥义");
-         var curSave:Object = LocalServerMethod.curSave;
-         var ret:Object = param;
-         ret.code = 200;
-         var pet:* = LocalServerPlayerHandler.getObjFromArrayById("entityId",param.entityId,curSave.petList.pets,false);
-         addPetSkill(pet,2);
-         ret.pet = pet;
-         ret.skill = LocalServerPlayerHandler.getObjFromArrayById("skillId",pet.aoyiSkill,pet.fightSkills,false);
-         ret.item = LocalServerEquipHandler.addItem(pet.aoyiItemId,-1);
-         ret.itemId = pet.aoyiItemId;
-         return ret;
+         var pet:Object = LocalServerPlayerHandler.getObjFromArrayById("entityId",param.entityId,LocalServerMethod.curSave.petList.pets,false);
+         if(!pet) return {code:500,error:"找不到宠物"};
+         var cfg:Object = ManModelManager.getIns().getPetConfigById(pet.id);
+         if(cfg.aoyiSkill <= 0 || talent(pet) < cfg.aoyiTrainMax || !stock(cfg.aoyiItemId))
+            return {code:500,error:"未满足奥义培养或道具条件"};
+         var skill:Object = addPetSkill(pet,2);
+         if(!skill) return {code:500,error:"已经领悟或技能栏不足"};
+         return {code:200,pet:pet,entityId:pet.entityId,skill:skill,itemId:cfg.aoyiItemId,
+                 item:LocalServerEquipHandler.addItem(cfg.aoyiItemId,-1)};
       }
-      
+
       public static function upgradeHorseSkill(param:Object) : *
       {
-         LocalHold.showMsg("升级宠物技能");
-         var curSave:Object = LocalServerMethod.curSave;
-         var ret:Object = param;
-         ret.code = 200;
-         var pet:* = LocalServerPlayerHandler.getObjFromArrayById("entityId",param.entityId,curSave.petList.pets,false);
-         if(pet != null)
-         {
-            var petSkill:Object = LocalServerPlayerHandler.getObjFromArrayById("skillId",param.skillId,pet.fightSkills,false);
-            var _loc7_:Object = petSkill;
-            var _loc8_:Number = Number(_loc7_.level) + 1;
-            _loc7_.level = _loc8_;
-            ret.pet = pet;
-         }
-         else
-         {
-            var horse:* = LocalServerPlayerHandler.getObjFromArrayById("entityId",param.entityId,curSave.horseList.horses,false);
-            petSkill = LocalServerPlayerHandler.getObjFromArrayById("skillId",param.skillId,horse.fightSkills,false);
-            _loc7_ = petSkill;
-            _loc8_ = Number(_loc7_.level) + 1;
-            _loc7_.level = _loc8_;
-         }
-         return ret;
+         var save:Object = LocalServerMethod.curSave;
+         var animal:Object = LocalServerPlayerHandler.getObjFromArrayById("entityId",param.entityId,save.petList.pets,false);
+         if(animal) param.pet = animal;
+         else animal = LocalServerPlayerHandler.getObjFromArrayById("entityId",param.entityId,save.horseList.horses,false);
+         var skill:Object = known(animal,int(param.skillId));
+         if(!skill) return {code:500,error:"请先领悟该技能"};
+         var key:String = skill.skillId + "_" + (int(skill.level)+1);
+         if(!ItemVoManager.getIns().hasConfigVoById(key,"HorseSkillLev.xml"))
+            return {code:500,error:"技能已满级"};
+         var row:Object = Unify.vo(key,"HorseSkillLev.xml");
+         if(animal.level < row.horseLev || !stock(row.itemId,row.num)) return {code:500,error:"等级或升级材料不足"};
+         param.itemId = row.itemId;
+         param.num = row.num;
+         LocalServerEquipHandler.addItem(row.itemId,-row.num);
+         skill.level++;
+         param.code = 200;
+         return param;
       }
-      
-      public static function addPetSkill(pet:Object, type:int = 0) : *
+
+      public static function addPetSkill(pet:Object, type:int = 0) : Object
       {
-         LocalHold.showMsg("获取宠物技能类型: " + type);
-         if(!pet.fightSkills)
+         var slots:int = int(pet.capacity) + (pet.fosters ? int(pet.fosters[0]) : 0);
+         if(slots <= 0 || (pet.fightSkills && pet.fightSkills.length >= slots)) return null;
+         var cfg:Object = ManModelManager.getIns().getPetConfigById(pet.id);
+         if(type == 2) return learn(pet,cfg.aoyiSkill);
+         // Level-up: native abilities. 启灵果: native and shared skills, weighted as in tip 572.
+         var nativeIds:Array = String(cfg.skillId).split(",");
+         var choices:Array = [];
+         var total:int = 0;
+         for each(var row:Object in PetModelManager.getIns().petSkillConfigVos)
          {
-            pet.fightSkills = [];
+            if(row.type == 1 ? type != 0 : nativeIds.indexOf(String(row.id)) < 0) continue;
+            if(row.id <= 0 || row.startLevel > pet.level || row.weight <= 0 || known(pet,row.id)) continue;
+            choices.push(row);
+            total += row.weight;
          }
-         var skillArray:Array = [];
-         var petSkillArray:Array = [];
-         var passiveSkillArr:Array = [];
-         var i:int = 0;
-         switch(type)
+         var roll:Number = Math.random()*total;
+         for each(row in choices)
          {
-            case 0:
-               LocalHold.show("通用学习,学习普通技能和可以学的专属技能");
-               while(i < PetModelManager.getIns().petSkillConfigVos.length)
-               {
-                  var config:Object = PetModelManager.getIns().petSkillConfigVos[i];
-                  if(config.type == 1)
-                  {
-                     skillArray.push(config.id);
-                     passiveSkillArr.push(config.id);
-                  }
-                  i++;
-               }
-               i = 0;
-               petSkillArray = pet.skillId.split(",");
-               while(i < petSkillArray.length)
-               {
-                  skillArray.push(petSkillArray[i]);
-                  i++;
-               }
-               break;
-            case 1:
-               LocalHold.show("学习专属技能");
-               petSkillArray = pet.skillId.split(",");
-               while(i < petSkillArray.length)
-               {
-                  skillArray.push(petSkillArray[i]);
-                  i++;
-               }
-               break;
-            case 2:
-               LocalHold.show("学习奥义");
-               skillArray.push(pet.aoyiSkill);
+            roll -= row.weight;
+            if(roll < 0) return learn(pet,row.id,row.type == 1);
          }
-         LocalHold.showMsg("当前可以学习的技能: " + skillArray.join(","));
-         i = 0;
-         var num:int = 0;
-         var j:int = 0;
-         var skillId:int = 0;
-         var skillAdd:Boolean = true;
-         while(i < 1)
-         {
-            num = Math.round(Math.random() * (skillArray.length - 1));
-            skillId = int(skillArray[num]);
-            j = 0;
-            skillAdd = true;
-            while(j < pet.fightSkills.length)
-            {
-               if(pet.fightSkills[j].skillId == skillId)
-               {
-                  skillAdd = false;
-               }
-               j++;
-            }
-            if(skillAdd)
-            {
-               LocalHold.showMsg("当前学习的技能: " + skillId + " 序号; " + num);
-               i++;
-            }
-         }
-         var skillObj:Object = {
-            "skillId":skillId,
-            "level":1,
-            "type":"atk"
-         };
-         if(passiveSkillArr.indexOf(skillId) > -1)
-         {
-            skillObj.type = "passive";
-         }
-         pet.fightSkills.push(skillObj);
+         return null;
       }
-      
+
       public static function petEvolution(param:Object, type:int = 0) : *
       {
-         LocalHold.showMsg("宠物进化");
-         var curSave:Object = LocalServerMethod.curSave;
-         var ret:Object = param;
-         ret.code = 200;
-         if(param.itemId)
+         var pets:Array = LocalServerMethod.curSave.petList.pets;
+         var old:Object = LocalServerPlayerHandler.getObjFromArrayById("entityId",param.entityId,pets,false);
+         if(!old) return {code:500,error:"找不到宠物"};
+         var cfg:Object = ManModelManager.getIns().getPetConfigById(old.id);
+         var branch:int = 0;
+         var stone:int = int(param.itemId);
+         if(cfg.evolveLevel <= 0 || old.level < cfg.evolveLevel) return {code:500,error:"未达到进化等级"};
+         if(cfg.grow == 1)
          {
-            LocalHold.showMsg("判断是否有足够进化道具");
-            if(!LocalServerEquipHandler.checkItem(param.itemId,1))
-            {
-               ret.code = 500;
-               ret.error = "材料不足!";
-               return ret;
-            }
-            ret.item = LocalServerEquipHandler.addItem(param.itemId,-1);
+            branch = String(cfg.evolveProp).split(";").indexOf(String(stone));
+            if(branch < 0 || !stock(stone)) return {code:500,error:"请使用对应的进化石"};
          }
-         var pet_old:* = LocalServerPlayerHandler.getObjFromArrayById("entityId",param.entityId,curSave.petList.pets);
-         LocalHold.showMsg("宠物进化后id: " + pet_old.devPetId);
-         if(pet_old.devPetId != -1)
+         else if(stone || (cfg.grow == 2 && (type != 1 || talent(old) < cfg.evolveTrainMax)))
+            return {code:500,error:"未满足进化条件"};
+         var id:int = int(String(cfg.devPetId).split(";")[branch]);
+         if(id <= 0 || !ManModelManager.getIns().getPetConfigById(id)) return {code:500,error:"没有此进化形态"};
+         var next:Object = addPet(id,false,false);
+         var fields:Array = ["capacity","bone","wakan","fosters","fosterList"];
+         if(cfg.grow != 2) fields.push("hpQualification","atkQualification","defQualification");
+         inheritAnimal(old,next,String(cfg.skillId),String(cfg.devSkillId).split(";")[branch],fields);
+         refreshPet(next);
+         var ret:Object = {code:200,type:1,entityId:old.entityId,pet:next};
+         if(stone)
          {
-            var pet:Object = addPet(pet_old.devPetId);
-            var copyArr:Array = ["capacity","bone","wakan","fosters","fosterList","fightSkills","entityId","level","exp"];
-            if(type != 1)
-            {
-               copyArr.push("hpMax","atk","phyDef","hpQualification","atkQualification","defQualification");
-            }
-            var i:int = 0;
-            while(i < copyArr.length)
-            {
-               pet[copyArr[i]] = pet_old[copyArr[i]];
-               i++;
-            }
-            LocalHold.showMsg("进化后更新宠物属性 ");
-            refreshPet(pet);
-            LocalHold.showMsg("进化后更新宠物专属技能 ");
-            if(pet.hasOwnProperty("fightSkills") && pet.fightSkills != null)
-            {
-               i = 0;
-               var j:int = 0;
-               var oldSkillArray:* = pet_old.skillId.split(",");
-               var newSkillArray:* = pet_old.devSkillId.split(",");
-               while(i < pet.fightSkills.length)
-               {
-                  j = 0;
-                  while(j < oldSkillArray.length)
-                  {
-                     if(int(pet.fightSkills[i].skillId) == int(oldSkillArray[j]))
-                     {
-                        pet.fightSkills[i].skillId = newSkillArray[j];
-                     }
-                     j++;
-                  }
-                  i++;
-               }
-            }
-            ret.pet = pet;
-            ret.type = 1;
+            ret.itemId = stone;
+            ret.item = LocalServerEquipHandler.addItem(stone,-1);
          }
+         pets[pets.indexOf(old)] = next;
          return ret;
       }
-      
+
       public static function changeAnimalName(param:Object) : *
       {
          LocalHold.showMsg("宠物改名");
@@ -1049,11 +1000,13 @@ package
             ret.error = "未查询到相关宠物!";
             return ret;
          }
+         if(!stock(param.itemId)) return {code:500,error:"道具不足"};
+         if(itemConfig.propType == 63) return petEvolution(param);
+         if((itemConfig.propType == 59 || itemConfig.propType == 590) && pet.level >= curSave.p1.level)
+            return {code:500,error:"宠物等级已达上限"};
          var channel:int = [166200001,167300001,167300002,167300003].indexOf(int(param.itemId));
          if(channel >= 0)
          {
-            var stock:Object = LocalServerPlayerHandler.getObjFromArrayById("id",param.itemId,curSave.itemsBag.items,false);
-            if(!stock || int(stock.count) < 1) return {code:500,error:"培养道具不足"};
             if(!pet.fosters) pet.fosters = [0,0,0];
             var available:Array = [];
             for each(var axis:int in [0,1,1,2])
@@ -1092,11 +1045,11 @@ package
                checkFosterList(pet);
                break;
             case 158100001:
-               LocalHold.show("使用起灵果领悟技能");
-               addPetSkill(pet);
+               if(!addPetSkill(pet)) return {code:500,error:"技能栏已满或没有可领悟的技能"};
                break;
             case 157100001:
-               LocalHold.show("遗忘指定技能");
+               var forgotten:Object = known(pet,int(param.skillId));
+               if(!forgotten || forgotten.type != "passive") return {code:500,error:"只能遗忘已学的被动技能"};
                LocalServerPlayerHandler.getObjFromArrayById("skillId",param.skillId,pet.fightSkills);
          }
          LocalHold.showMsg("使用物品类别: " + itemConfig.propType);
@@ -1112,17 +1065,27 @@ package
                addExp = itemConfig.attributV4.split(";")[curSave.p1.level - 1];
                updatePetLevel(addExp,pet);
          }
-         LocalHold.show("使用宠物进化道具");
-         if(itemConfig.propType == 63)
+         if(itemConfig.propType == 61)
          {
-            if(pet.evolveProp == param.itemId)
+            var cfg:Object = ManModelManager.getIns().getPetConfigById(pet.id);
+            var keys:Array = ["capacity","bone","wakan"];
+            var changed:Boolean = false;
+            for(var k:int = 0; k < 3; k++)
             {
-               return petEvolution(param);
+               if(param.itemId != 161100001 && param.itemId != 161200001+k) continue;
+               var key:String = keys[k];
+               var limits:Array = String(cfg[key]).split(";");
+               var low:int = int(limits[0]);
+               var high:int = int(limits[1]);
+               if(int(pet[key]) >= high) continue;
+               if(!k && pet.fightSkills)
+                  low = Math.max(low,pet.fightSkills.length - (pet.fosters ? int(pet.fosters[0]) : 0));
+               if(low > high) continue;
+               pet[key] = low + int(Math.random()*(high-low+1));
+               changed = true;
             }
-            ret.code = 500;
-            ret.error = "当前宠物不一致!";
+            if(!changed) return {code:500,error:"当前天赋已满"};
          }
-         LocalHold.show("不管成不成功,直接消耗道具");
          ret.item = LocalServerEquipHandler.addItem(param.itemId,-1);
          return ret;
       }

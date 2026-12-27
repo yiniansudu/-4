@@ -81,6 +81,8 @@ package modules.horse.view
          {
             _loc2_ = propMessage.propBodys[_loc3_];
             _loc2_.visible = false;
+            _loc2_.removeLearnBtn();
+            _loc2_.removeLock();
             _loc2_.removeEvent();
             _loc2_.newRemoveEventListener("click",onMouseHandler);
             _loc2_.newRemoveEventListener("mouseOver",onMouseHandler);
@@ -127,7 +129,7 @@ package modules.horse.view
          var _loc9_:HorseInfoVo = HorseModelManager.getIns().currentHorse;
          var _loc7_:int = int(_loc9_.horseConfigVo.openEffects[int(clickPropBody.data) - 1]);
          var _loc2_:int = int(_loc9_.horseConfigVo.propNums[int(clickPropBody.data) - 1]);
-         var _loc4_:String = "坐骑等级提升有几率领悟该技能;,<br>";
+         var _loc4_:String = "坐骑升级时有几率领悟该技能。<br>";
          if(skillIsAoyi)
          {
             _loc4_ = "";
@@ -160,7 +162,9 @@ package modules.horse.view
          {
             if(clickPropBody.lock)
             {
-               TipsManager.getIns().showSimple(TipsManager.white(ItemVoManager.getIns().getTipsContentById(31)),clickPropBody);
+               var chance:Number = Number(String(_loc9_.horseConfigVo.openProbability).split(";")[int(clickPropBody.data)-1]);
+               _loc4_ = chance > 0 ? "坐骑升级时有几率领悟该技能" : "当前形态未开放该技能";
+               TipsManager.getIns().showSimple(TipsManager.white(_loc4_),clickPropBody);
             }
             else if(clickPropBody.learnBtn)
             {
@@ -252,7 +256,7 @@ package modules.horse.view
             if(_loc6_ == false)
             {
                _loc2_++;
-               if(_loc8_.horseItemVo.level >= _loc4_.openLev)
+               if(_loc8_.horseItemVo.level >= _loc4_.openLev && (_loc4_.id == _loc8_.horseConfigVo.aoyiSkill || int(_loc8_.horseConfigVo.openEffects[_loc7_]) > 0))
                {
                   _loc3_.addLearnBtn(getMovieClip("learn_btn_mc"));
                }
@@ -276,7 +280,7 @@ package modules.horse.view
          }
          else
          {
-            skillTxt.text = "消耗幽蒙草可以立即解锁技能";
+            skillTxt.text = "悬停查看技能解锁条件";
          }
       }
       
