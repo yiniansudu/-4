@@ -41,6 +41,8 @@ def session_command(win, game, source, magpie, command):
         pid_of(hwnd, c.byref(pid))
         if pid.value != magpie.pid:
             continue
+        if hasattr(magpie, 'available_for') and not magpie.available_for(source):
+            return False
         pid_of(source, c.byref(pid))
         if pid.value != game.pid or not enabled(source) or iconic(source) or foreground() != source:
             return False

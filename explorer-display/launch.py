@@ -127,7 +127,7 @@ def existing_magpie():
     return b'"magpie.exe"' in result.stdout.lower()
 
 
-def configure_magpie(run, explore=False):
+def magpie_settings(run, explore=False):
     source = PROJECT / 'explorer-display/magpie-hd.default.json'
     custom = source.with_name('magpie-hd.local.json')
     config = read_json(custom if custom.is_file() else source)
@@ -141,7 +141,23 @@ def configure_magpie(run, explore=False):
     for profile in config['profiles']:
         profile['windowedInitialToolbarState'] = 0  # The launcher supplies its own title bar.
         profile['fullscreenInitialToolbarState'] = 0 if explore else 2  # Explorer uses its AIR-owned strip.
-    write_json(MAGPIE / 'config/config.json', config)
+    return config
+
+
+def configure_magpie(run, explore=False):
+    write_json(MAGPIE / 'config/config.json', magpie_settings(run, explore))
+
+
+def idle_magpie(app, profile, modern_window):
+    if modern_window and profile == 'play' and app == PROJECT / '造梦西游4':
+        try:
+            from magpie_session import borrow_idle
+            proc = borrow_idle(app, MAGPIE, magpie_settings, read_json, api, window_pid, MAGPIE_CLASS)
+            if proc:
+                return proc
+        except (ImportError, OSError, ValueError, KeyError, IndexError, TypeError):
+            pass  # An unknown process or stale metadata cannot be used safely.
+    raise RuntimeError('已有其他或正在使用的 Magpie，无法安全复用。')
 
 
 def selected_build(project, version):
@@ -201,7 +217,7 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
         args = [str(adl), '-runtime', str(AIR / 'runtime'), '-nodebug', str(app / descriptor),
                 str(app), '--', session.name, game_file, profile,
                 json.dumps(steps, ensure_ascii=False, separators=(',', ':'))]
-        game = magpie = None
+        game = magpie = borrowed = None
         try:
             with (session / 'air-output.log').open('wb') as log:
                 game = subprocess.Popen(args, cwd=app, env=env, stdout=log, stderr=subprocess.STDOUT,
@@ -225,7 +241,7 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
                 if mode == 'hd':
                     try:
                         if existing_magpie():
-                            raise RuntimeError('已运行其他 Magpie，请正常关闭它后重启本入口。')
+                            borrowed = idle_magpie(app, profile, modern_window)
                         if (state['source']['width'], state['source']['height']) != (940, 590):
                             raise RuntimeError('源客户区未保持 940×590。')
                         events = session / 'events.log'
@@ -245,11 +261,18 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
                             time.sleep(2)
                             if not await_value(responsive, 12, game):
                                 raise RuntimeError('游戏窗口暂未响应，无法接入高清。')
-                            if existing_magpie():
-                                raise RuntimeError('已运行其他 Magpie，请正常关闭它后重启本入口。')
-                            configure_magpie(session, modern_window)
-                            magpie = subprocess.Popen([str(MAGPIE / 'Magpie.exe'), '-t'], cwd=MAGPIE,
-                                                      creationflags=subprocess.CREATE_NO_WINDOW)
+                            if borrowed:
+                                if not borrowed.available_for(None):
+                                    raise RuntimeError('原有 Magpie 已退出或正在使用。')
+                                magpie = borrowed
+                                state['borrowed_magpie_pid'] = magpie.pid
+                                say('复用本项目上次留下的空闲高清进程。')
+                            else:
+                                if existing_magpie():
+                                    raise RuntimeError('启动期间出现其他 Magpie。')
+                                configure_magpie(session, modern_window)
+                                magpie = subprocess.Popen([str(MAGPIE / 'Magpie.exe'), '-t'], cwd=MAGPIE,
+                                                          creationflags=subprocess.CREATE_NO_WINDOW)
 
                             def capture_window():
                                 target = find_window(MAGPIE_CLASS, None)
@@ -277,6 +300,8 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
                             if scaled:
                                 state['capture_attempts'] = attempt + 1
                                 break
+                            if borrowed:
+                                break  # Do not restart or terminate a pre-existing process.
                             if magpie.poll() is None:
                                 magpie.terminate()
                                 magpie.wait(timeout=8)
@@ -291,7 +316,7 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
                             subprocess.SubprocessError) as error:
                         state['hd_warning'] = str(error)
                         say(f'高清未接入，继续使用原画。{error}')
-                        if magpie and magpie.poll() is None:
+                        if magpie and not borrowed and magpie.poll() is None:
                             magpie.terminate()
                             magpie.wait(timeout=8)
                         if modern_window and game.poll() is None and window_pid(hwnd) == game.pid:
@@ -318,12 +343,14 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
             if state['game_exit']:
                 raise RuntimeError(f"AIR 退出码 {state['game_exit']}，请查看本次会话记录。")
         finally:
-            for proc in (magpie, game):
+            for proc in (None if borrowed else magpie, game):
                 if proc and proc.poll() is None:
                     with suppress(OSError, subprocess.TimeoutExpired):
                         proc.terminate()
                         proc.wait(timeout=8)
-            if magpie:
+            if borrowed:
+                borrowed.close()
+            elif magpie:
                 state['magpie_exited'] = magpie.poll() is not None
             write_json(report, state)
     return session
