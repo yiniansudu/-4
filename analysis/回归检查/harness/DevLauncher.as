@@ -9,7 +9,7 @@ package
    import flash.media.SoundMixer;
    import flash.media.SoundTransform;
    import flash.net.URLRequest;
-   import flash.system.*; import flash.text.TextField;
+   import flash.system.*; import flash.text.TextField; import flash.text.TextFormat;
    import flash.utils.*;
 
    [SWF(width="940",height="590",backgroundColor="#000000",frameRate="30")]
@@ -316,6 +316,23 @@ package
          var group:DisplayObjectContainer=node as DisplayObjectContainer, result:String="";
          if(group) for(var i:int=0;i<group.numChildren;i++) result+=collectText(group.getChildAt(i));
          return result;
+      }
+
+      private function collectTextMetrics(node:DisplayObject,result:Array):void
+      {
+         if(node is TextField) {
+            var field:TextField = node as TextField;
+            if(field.text.length > 2) {
+               var format:TextFormat = field.getTextFormat();
+               result.push({text:field.text,width:field.width,height:field.height,
+                  scaleX:field.scaleX,scaleY:field.scaleY,textWidth:field.textWidth,
+                  textHeight:field.textHeight,font:format.font,size:format.size});
+            }
+            return;
+         }
+         var group:DisplayObjectContainer = node as DisplayObjectContainer;
+         if(group) for(var i:int = 0; i < group.numChildren; i++)
+            collectTextMetrics(group.getChildAt(i),result);
       }
 
       // Test-only probes for isolated profiles. Never write the page index or rewards.
@@ -976,6 +993,73 @@ package
                      (waterChild ? getQualifiedClassName(waterChild) : "empty")));
                }
             },12000);
+         }
+         if(a[1] == "r9-rechallenge-resources") {
+            var r9BundleClass:Class = domain.getDefinition("com.game.net.BundleLoader") as Class;
+            var r9WaterUrls:Array = [
+               "assets/map/senlinshuidiV4.dat", "assets/map/senlinshuidiV4.swf",
+               "assets/ui/mission_20250113_1.swf"
+            ];
+            var r9BossDeck:Array = [];
+            for(var r9BossRepeat:int = 0; r9BossRepeat < 5; r9BossRepeat++)
+               for each(var r9BossId:int in [3301,3303,3304,3313]) r9BossDeck.push(r9BossId);
+            for(var r9Shuffle:int = r9BossDeck.length - 1; r9Shuffle > 0; r9Shuffle--) {
+               var r9Swap:int = int(Math.random() * (r9Shuffle + 1));
+               var r9Temp:int = r9BossDeck[r9Shuffle];
+               r9BossDeck[r9Shuffle] = r9BossDeck[r9Swap];
+               r9BossDeck[r9Swap] = r9Temp;
+            }
+            function r9StartBundle(label:String,round:int,urls:Array,complete:Function):void {
+               var activeBundle:Object = new r9BundleClass();
+               activeBundle.addEventListener("loadcomplete",function(event:Event):void {
+                  fileHandler.note("R9_STAGE_DONE round=" + round + " stage=" + label);
+                  complete();
+               });
+               for each(var resourceUrl:String in urls) {
+                  var resourceType:String = resourceUrl.substr(-4) == ".dat" ? "bytes" : "swf";
+                  activeBundle.add(resourceUrl,resourceType);
+               }
+               activeBundle.start();
+            }
+            function r9BossUrls(bossId:int):Array {
+               return ["assets/man/" + bossId + "/1.swf", "assets/man/" + bossId + "/1.swf"];
+            }
+            function r9Round(round:int):void {
+               if(round >= 20) {
+                  fileHandler.note("R9_RESOURCE_CYCLES_COMPLETE rounds=20");
+                  return;
+               }
+               var firstBoss:int = int(r9BossDeck[round]);
+               var secondBoss:int = int(r9BossDeck[(round + 7) % r9BossDeck.length]);
+               r9StartBundle("water-entry",round + 1,r9WaterUrls,function():void {
+                  r9StartBundle("first-boss-" + firstBoss,round + 1,r9BossUrls(firstBoss),function():void {
+                     r9StartBundle("restart-water",round + 1,r9WaterUrls,function():void {
+                        r9StartBundle("second-boss-" + secondBoss,round + 1,r9BossUrls(secondBoss),function():void {
+                           fileHandler.note("R9_ROUND_DONE round=" + (round + 1) +
+                              " firstBoss=" + firstBoss + " secondBoss=" + secondBoss);
+                           r9Round(round + 1);
+                        });
+                     });
+                  });
+               });
+            }
+            fileHandler.note("R9_RESOURCE_CYCLES_START rounds=20 bosses=" + JSON.stringify(r9BossDeck));
+            r9Round(0);
+         }
+         if(a[1] == "r9-invalid-swf") {
+            var r9InvalidBundleClass:Class = domain.getDefinition("com.game.net.BundleLoader") as Class;
+            var r9InvalidBundle:Object = new r9InvalidBundleClass();
+            r9InvalidBundle.addEventListener("loadcomplete",function(event:Event):void {
+               fileHandler.note("R9_INVALID_SWF_BUNDLE_COMPLETE");
+            });
+            r9InvalidBundle.add("assets/man/r9-invalid/1.swf","swf");
+            r9InvalidBundle.start();
+         }
+         if(a[1] == "r8-shop-metrics") {
+            var shopItemRoot:DisplayObject = find(stage,"item_1");
+            var shopTextMetrics:Array = [];
+            if(shopItemRoot) collectTextMetrics(shopItemRoot,shopTextMetrics);
+            fileHandler.note("R8_SHOP_METRICS " + a[2] + " " + JSON.stringify(shopTextMetrics));
          }
          if(a[1] == "taskframes") {
             var taskRoot:DisplayObject = find(stage,"modules.task::TaskModule");

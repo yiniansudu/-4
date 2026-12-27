@@ -16,7 +16,9 @@ package com.game.net
    import flash.system.*;
    import flash.utils.ByteArray;
    import flash.utils.clearInterval;
+   import flash.utils.clearTimeout;
    import flash.utils.getTimer;
+   import flash.utils.setTimeout;
    
    public class AssetLoader extends QueueServiceBase
    {
@@ -44,6 +46,10 @@ package com.game.net
       private var _nowLoadProgress:Number;
       
       private var _inter:uint;
+      private var _assetTimeout:uint;
+      private var _assetTimeoutId:int = -1;
+      private var _assetTimeoutPhase:String;
+      private static const ASSET_TIMEOUT_MS:int = 30000;
       
       public function AssetLoader()
       {
@@ -92,45 +98,54 @@ package com.game.net
          var _loc3_:int = int(_urlLoader.bytesLoaded);
          var _loc6_:int = int(_urlLoader.bytesTotal);
          _urlLoader.close();
+         clearAssetTimeout();
          var _loc7_:String;
-         switch(_loc7_ = AssetItem(this._queueList[0]).type)
+         try
          {
-            case "swf":
-               if(_loc3_ != _loc6_)
-               {
-                  SimpleTextLog.getIns().log("加载完的数据与实际不符" + this._queueList[0].url,"tt=" + _loc3_ + "__" + _loc6_);
-                  exectue2(_queueList[0],_queueList[0].url + "?r=" + Math.random());
-                  return;
-               }
-               _loc2_ = getTimer();
-               _loc5_ = new SwfParser();
-               _loc5_.SwfSymbolClassParser(_urlLoader.data,AssetItem(this._queueList[0]).url,_urlLoader.bytesLoaded,_urlLoader.bytesTotal);
-               if(_loc5_.completed == false)
-               {
-                  exectue2(_queueList[0],_queueList[0].url + "?r=" + Math.random());
-                  return;
-               }
-               _loc4_ = _loc5_.getSymbolClassLink();
-               AssetItem(this._queueList[0]).setClassLink(_loc4_);
-               handTexture();
-               break;
-            case "sound":
-               handTexture();
-               break;
-            case "bytes":
-               handBytes();
-               break;
-            case "pic":
-               handTexture();
-               break;
-            case "atlas":
-               handTexture();
-               break;
-            case "fz":
-               handFz();
-               break;
-            default:
-               handleComplete();
+            switch(_loc7_ = AssetItem(this._queueList[0]).type)
+            {
+               case "swf":
+                  if(_loc3_ != _loc6_)
+                  {
+                     SimpleTextLog.getIns().log("加载完的数据与实际不符" + this._queueList[0].url,"tt=" + _loc3_ + "__" + _loc6_);
+                     handleError();
+                     return;
+                  }
+                  _loc2_ = getTimer();
+                  _loc5_ = new SwfParser();
+                  _loc5_.SwfSymbolClassParser(_urlLoader.data,AssetItem(this._queueList[0]).url,_urlLoader.bytesLoaded,_urlLoader.bytesTotal);
+                  if(_loc5_.completed == false)
+                  {
+                     SimpleTextLog.getIns().log("SWF 结构解析未完成，按有限重试处理：",_queueList[0].url);
+                     handleError();
+                     return;
+                  }
+                  _loc4_ = _loc5_.getSymbolClassLink();
+                  AssetItem(this._queueList[0]).setClassLink(_loc4_);
+                  handTexture();
+                  break;
+               case "sound":
+                  handTexture();
+                  break;
+               case "bytes":
+                  handBytes();
+                  break;
+               case "pic":
+                  handTexture();
+                  break;
+               case "atlas":
+                  handTexture();
+                  break;
+               case "fz":
+                  handFz();
+                  break;
+               default:
+                  handleComplete();
+            }
+         }
+         catch(error:Error)
+         {
+            failCurrentAsset("处理异常 " + error.errorID + ":" + error.message);
          }
       }
       
@@ -145,6 +160,7 @@ package com.game.net
       
       private function onIoError(param1:IOErrorEvent) : void
       {
+         clearAssetTimeout();
          LocalHold.getSwfData(this._queueList[0].url);
          SimpleTextLog.getIns().log("onIoError: ",param1.text + "_" + this._queueList[0].url);
          handleError();
@@ -156,6 +172,7 @@ package com.game.net
       
       private function onSecurityError(param1:SecurityErrorEvent) : void
       {
+         clearAssetTimeout();
          SimpleTextLog.getIns().log("安全沙箱的问题，不能垮域加载：" + this._queueList[0].url);
          var _loc2_:IQueueVO = this._queueList[0];
          _loc2_.errorTotalNum = 4;
@@ -179,8 +196,10 @@ package com.game.net
          {
             LocalHold.showMsg("BYTE_START " + param1.url);
          }
-         _urlLoader.load(OnlyLocal.request(param1.url));
          _waitID = AssetItem(param1).id;
+         SimpleTextLog.getIns().log("RESOURCE_REQUEST_START " + param1.url + " id=" + _waitID);
+         armAssetTimeout(param1,"request");
+         _urlLoader.load(OnlyLocal.request(param1.url));
          if(_inter)
          {
             clearInterval(_inter);
@@ -192,8 +211,9 @@ package com.game.net
          _bytesLen = [];
          _lastLoadProgress = -1;
          _nowLoadProgress = -1;
-         _urlLoader.load(OnlyLocal.request(param2));
          _waitID = AssetItem(param1).id;
+         armAssetTimeout(param1,"request");
+         _urlLoader.load(OnlyLocal.request(param2));
          if(_inter)
          {
             clearInterval(_inter);
@@ -323,6 +343,8 @@ package com.game.net
          lContext.allowCodeImport = true;
          lContext.applicationDomain = new ApplicationDomain();
          textureItem = AssetItem(_queueList[0]);
+         SimpleTextLog.getIns().log("RESOURCE_DECODE_START " + textureItem.url + " id=" + textureItem.id);
+         armAssetTimeout(textureItem,"decode");
          loader = new Loader();
          loader.contentLoaderInfo.addEventListener("complete",onLoaderComplete);
          loader.contentLoaderInfo.addEventListener(IOErrorEvent.IO_ERROR,onLoaderIoError);
@@ -459,28 +481,36 @@ package com.game.net
             return;
          }
          var item:AssetItem = textureItem;
+         clearAssetTimeout();
          textureItem = null;
          loader = null;
          LocalHold.showMsg("SWF_LOADER_DONE " + item.url);
          var _loc3_:String = item.type;
          item.data = info.content;
-         if(_loc3_ == "pic")
+         try
          {
-            item.buildPic();
-            // 只取消本地图标的主动 GC 提示。宿主仍持有 Bitmap，正常卸载及缓存生命周期不变。
-            var iconPath:String = item.url;
-            var localIcon:Boolean = iconPath.indexOf("assets/icon/") == 0 && iconPath.substr(-4) == ".png";
-            info.loader.unloadAndStop(!localIcon);
+            if(_loc3_ == "pic")
+            {
+               item.buildPic();
+               // 只取消本地图标的主动 GC 提示。宿主仍持有 Bitmap，正常卸载及缓存生命周期不变。
+               var iconPath:String = item.url;
+               var localIcon:Boolean = iconPath.indexOf("assets/icon/") == 0 && iconPath.substr(-4) == ".png";
+               info.loader.unloadAndStop(!localIcon);
+            }
+            else if(_loc3_ == "atlas")
+            {
+               item.buildTextureAltas();
+            }
+            else
+            {
+               item.buildSwf(info);
+            }
+            handleComplete();
          }
-         else if(_loc3_ == "atlas")
+         catch(error:Error)
          {
-            item.buildTextureAltas();
+            failCurrentAsset("解码完成处理异常 " + error.errorID + ":" + error.message);
          }
-         else
-         {
-            item.buildSwf(info);
-         }
-         handleComplete();
       }
 
       private function onLoaderIoError(param1:IOErrorEvent) : void
@@ -503,13 +533,57 @@ package com.game.net
          param1.removeEventListener(IOErrorEvent.IO_ERROR,onLoaderIoError);
          param1.removeEventListener(SecurityErrorEvent.SECURITY_ERROR,onLoaderSecurityError);
          SimpleTextLog.getIns().log("素材解码失败，重试或跳过当前资源：",textureItem.url + "_" + param2);
+         clearAssetTimeout();
          textureItem = null;
          loader = null;
+         handleError();
+      }
+
+      private function armAssetTimeout(item:IQueueVO, phase:String) : void
+      {
+         clearAssetTimeout();
+         _assetTimeoutId = AssetItem(item).id;
+         _assetTimeoutPhase = phase;
+         _assetTimeout = setTimeout(onAssetTimeout,ASSET_TIMEOUT_MS,_assetTimeoutId,phase);
+      }
+
+      private function clearAssetTimeout() : void
+      {
+         if(_assetTimeout)
+         {
+            clearTimeout(_assetTimeout);
+         }
+         _assetTimeout = 0;
+         _assetTimeoutId = -1;
+         _assetTimeoutPhase = null;
+      }
+
+      private function onAssetTimeout(itemId:int, phase:String) : void
+      {
+         _assetTimeout = 0;
+         if(!_queueList.length || !_isLoading || AssetItem(_queueList[0]).id != itemId ||
+            _assetTimeoutId != itemId || _assetTimeoutPhase != phase)
+         {
+            return;
+         }
+         SimpleTextLog.getIns().log("资源加载阶段超时，将按既有策略重试：",AssetItem(_queueList[0]).url + " phase=" + phase);
+         failCurrentAsset("阶段超时 phase=" + phase);
+      }
+
+      private function failCurrentAsset(reason:String) : void
+      {
+         if(!_queueList.length)
+         {
+            return;
+         }
+         SimpleTextLog.getIns().log("资源加载失败收敛：",AssetItem(_queueList[0]).url + "_" + reason);
+         stopLoadCurren();
          handleError();
       }
       
       override protected function handleComplete() : void
       {
+         clearAssetTimeout();
          if(_bytesLen.length > 0)
          {
             return;
@@ -593,6 +667,7 @@ package com.game.net
       
       public function stopLoadCurren() : void
       {
+         clearAssetTimeout();
          _urlLoader.removeEventListener("ioError",onIoError);
          _urlLoader.removeEventListener("securityError",onSecurityError);
          _urlLoader.removeEventListener("progress",onLoadProgress);
