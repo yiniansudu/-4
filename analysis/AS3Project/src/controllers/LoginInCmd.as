@@ -51,11 +51,20 @@ package controllers
          var _loc8_:String = "https://tjapi.rzxt.4399doc.com/zmweb_zm_uaLogin.gif?gameId=100036512&uid=" + GameData.uid + "&ua=" + _loc5_;
          SimpleTextLog.getIns().log("url",_loc8_);
          var _loc2_:RequestVO = new RequestVO(_loc8_,{});
-         var _loc4_:URLRequest = OnlyLocal.request(_loc8_);
-         var _loc6_:URLLoader = new URLLoader(_loc4_);
-         _loc6_.addEventListener("ioError",__ioerr);
-         _loc6_.addEventListener("securityError",__serr);
-         _loc6_.addEventListener("complete",__onc);
+         // User-agent reporting is optional telemetry. A synchronous offline
+         // policy rejection must not unwind successful local user initialization.
+         try
+         {
+            var _loc4_:URLRequest = OnlyLocal.request(_loc8_);
+            var _loc6_:URLLoader = new URLLoader(_loc4_);
+            _loc6_.addEventListener("ioError",__ioerr);
+            _loc6_.addEventListener("securityError",__serr);
+            _loc6_.addEventListener("complete",__onc);
+         }
+         catch(error:Error)
+         {
+            SimpleTextLog.getIns().log("离线模式跳过登录遥测: " + error.message);
+         }
       }
       
       protected function __onc(param1:Event) : void

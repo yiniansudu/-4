@@ -214,14 +214,24 @@ package modules.utils
                callBack(param1);
             }
          };
-         var request:URLRequest = OnlyLocal.request(url);
-         request.method = method;
-         request.data = urlVar;
-         urlLoader = new URLLoader();
-         urlLoader.load(request);
-         urlLoader.addEventListener("ioError",onError);
-         urlLoader.addEventListener("securityError",onError);
-         urlLoader.addEventListener("complete",onComplete);
+         // Some optional platform forms use this helper for external lookups.
+         // Offline policy rejects those URLs before URLLoader can dispatch an
+         // IOErrorEvent, so contain the synchronous rejection at this boundary.
+         try
+         {
+            var request:URLRequest = OnlyLocal.request(url);
+            request.method = method;
+            request.data = urlVar;
+            urlLoader = new URLLoader();
+            urlLoader.addEventListener("ioError",onError);
+            urlLoader.addEventListener("securityError",onError);
+            urlLoader.addEventListener("complete",onComplete);
+            urlLoader.load(request);
+         }
+         catch(error:Error)
+         {
+            Unify.log("离线模式跳过外部接口: " + error.message);
+         }
       }
       
       public static function copyString(param1:String) : void
