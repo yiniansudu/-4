@@ -48,7 +48,7 @@ def exercise(report, mode):
         digest=run.sha(run.APP/game)
         assert digest=="3b87952a07e850e2ee2fa96d70ac0c03791281dea71271253711ee2c257b3c90"
     else:
-        game,digest=run.copy_build(launcher,"stable" if mode=="stable-window" else "explore")
+        game,digest=run.copy_build(launcher,"stable" if mode in ("stable-window","hd-hold-stable") else "explore")
     report.update(game=game,sha256=digest,sessions=[])
     name=run.profile(seed)
 
@@ -154,11 +154,12 @@ def exercise(report, mode):
                     148100010:1,105000006:1}.items():
             assert counts.get(i)==n,(i,counts)
         return
-    if mode in ("geometry","stable-window"):
+    if mode in ("geometry","stable-window","hd-hold","hd-hold-stable"):
+        hold=mode.startswith("hd-hold")
         import ctypes as c, time
         from ctypes import wintypes as w
         from background_desktop import get_desktop, object_name
-        if mode=="geometry" and hasattr(launcher,"explore_descriptor"):
+        if mode!="stable-window" and hasattr(launcher,"explore_descriptor"):
             # Use the same resizable AIR frame as the round-six HD entry.
             descriptor=launcher.explore_descriptor(run.APP/run.DESCRIPTOR,run.APP/"test-data")
             descriptor.replace(run.APP/run.DESCRIPTOR)
@@ -187,7 +188,7 @@ def exercise(report, mode):
             active=source
             capture=output
             mock=SimpleNamespace(pid=os.getpid(),poll=lambda:None)
-            bar=WindowBar(api,source,proc,mock,lambda:capture,lambda:capture,explore=mode=="geometry")
+            bar=WindowBar(api,source,proc,mock,lambda:capture,lambda:capture,explore=mode!="stable-window")
             try:
                 bar.foreground=lambda:active
                 actual_pid=bar.get_pid
@@ -230,6 +231,50 @@ def exercise(report, mode):
                 hd("held")
                 assert bar.foreign_since is None and not bar.suspended
                 bar.key=lambda k:0
+                cursor=(80,350)  # maps to AIR (191,382) behind the foreground HWND
+                def pointer(ptr):
+                    pt=c.cast(ptr,c.POINTER(w.POINT))[0]
+                    pt.x,pt.y=cursor
+                    return True
+                bar.pointer=pointer
+                if hold:
+                    sent=[]
+                    bar.send_hotkey=lambda command: sent.append(command) or True
+                    ticks=0
+                    for cycle in range(4):
+                        active=other
+                        for cursor in ((260,350),(900,350),(1300,350)):
+                            for _ in range(4):
+                                hd("partialSafe")
+                                assert surface.client()==report["source"] and not bar.suspended
+                                ticks+=1
+                                time.sleep(.05)
+                        active=source
+                        hd("returnSafe")
+                    assert not sent and not bar.activation.get("direct") and not surface.preview
+                    report["hold"]=dict(cycles=cycle+1,ticks=ticks,commands=len(sent),source=surface.client())
+                    # A lost output while in the background must wait for AIR foreground.
+                    active=other
+                    capture=None
+                    bar.show(output,0)
+                    bar.follow()
+                    time.sleep(.72)
+                    bar.follow()
+                    assert not sent and bar.restore_pending
+                    active=source
+                    bar.follow()
+                    time.sleep(.7)
+                    bar.follow()
+                    assert sent==[1] and bar.restore_pending
+                    capture=output
+                    bar.show(output,4)
+                    hd("reconnected")
+                    for _ in range(24):
+                        time.sleep(.05)
+                        bar.follow()
+                    assert bar.restore_attempts==0 and sent==[1] and surface.client()==report["source"]
+                    report["afterLoss"]=sent
+                    return
                 hd("partial")
                 time.sleep(.21)
                 bar.follow()
@@ -291,13 +336,14 @@ def exercise(report, mode):
                 bar.destroy(other)
         import os
         os.environ["__COMPAT_LAYER"]="HIGHDPIAWARE"
-        d=run.native(game,name,run.BASE+[probe(13000,"native"),probe(15400,"fit"),probe(17800,"restored"),
-                                         [18200,"exit"]],observer=observe)
+        last=20500 if hold else 17800
+        d=run.native(game,name,run.BASE+[probe(13000,"native"),probe(15400,"fit"),probe(last,"restored"),
+                                         [last+400,"exit"]],observer=observe)
         samples=[run.get_obs(d,k) for k in ("native","fit","restored")]
         report.update(session=d.name,result=run.result_ok(d),stage=[v["stageSize"] for v in samples],
                       world=[v["world"] for v in samples])
         assert report["result"] and run.load(d/"process.json")["exit"]==0
-        if mode=="stable-window":
+        if mode=="stable-window" or hold:
             assert all(v[1:3]==[940,590] for v in report["stage"]) and all(v and v==report["world"][0] for v in report["world"])
             return
         assert [v[1:3] for v in report["stage"]]==[[940,590],[1192,748],[940,590]]
