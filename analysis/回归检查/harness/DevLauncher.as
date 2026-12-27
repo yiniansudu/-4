@@ -915,6 +915,34 @@ package
          if(a[1] == "notify") {
             domain.getDefinition("modules.ApplicationFacade")["getInstance"]().sendNotification(a[2],a.length > 3 ? a[3] : null);
          }
+         if(a[1] == "r8-capacity") {
+            var capacityModel:Object = domain.getDefinition("models.managers.UserModelManager")["getIns"]();
+            var capacityPlayer:Object = capacityModel.getCurretPlayerInfo();
+            fileHandler.note("R8_ITEM_CAPACITY " + capacityPlayer.itemsBag.itemCount + " " + capacityPlayer.itemsBag.itemVos.length + " " + capacityPlayer.getIsItemBgFull());
+         }
+         if(a[1] == "r8-asset-error") {
+            var bundleClass:Class = domain.getDefinition("com.game.net.BundleLoader") as Class;
+            var testBundle:Object = new bundleClass();
+            testBundle.addEventListener("loadcomplete",function(event:Event):void {
+               fileHandler.note("R8_BUNDLE_COMPLETE");
+            });
+            testBundle.add("assets/icon/prop/r8-invalid.png","pic");
+            testBundle.add("assets/icon/prop/164300001.png","pic");
+            testBundle.start();
+         }
+         if(a[1] == "r8-drop-error") {
+            var dropVOClass:Class = domain.getDefinition("models.vo.DropVO") as Class;
+            var dropEntityClass:Class = domain.getDefinition("viewers.entitys.others.DropEntity") as Class;
+            var testDropVO:Object = new dropVOClass();
+            testDropVO.id = 180400001;
+            testDropVO.num = 1;
+            var testDrop:Object = new dropEntityClass();
+            testDrop.drop(testDropVO);
+            setTimeout(function():void {
+               var dropDisplay:DisplayObjectContainer = testDrop.display as DisplayObjectContainer;
+               fileHandler.note("R8_DROP_ERROR_MARKER " + (dropDisplay ? dropDisplay.numChildren : -1));
+            },8500);
+         }
          if(a[1] == "taskframes") {
             var taskRoot:DisplayObject = find(stage,"modules.task::TaskModule");
             var currentFrames:Array = [];
