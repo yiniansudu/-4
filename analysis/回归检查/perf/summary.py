@@ -224,6 +224,8 @@ def describe(path, detail=False):
                 "派发后最长间隔",
                 first["window"]["worst"],
             )
+        if "turnInput" in run:
+            print("首次 A 起止位置与松开至首次空放 ms", run["turnInput"])
         if "casts" in run:
             print(
                 "出生点施法的选关到生效/派发到生效/窗口最大 ms",

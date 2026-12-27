@@ -224,14 +224,91 @@ def stagger(samples, frames, events, control, fight, start, end):
     )
 
 
-def first_cast(samples, frames, events, arrival, fight, click, warm):
-    """Measure real skill cost at the spawn point on first control, then stationary reuse."""
+def left_turn(samples, frames, events, arrival, control):
+    """Check a real turn at first control, then U on the first ready idle observation after A-up."""
+    if [x[2:] for x in events] != [[65, 1], [65, 0], [85, 1], [85, 0]]:
+        raise ValueError("需要一对 A 和一对 U")
+    (start, origin, *_), (release, last, *_), (press, actual, *_), _ = events
+    turn = input_frames(samples, frames, start, origin, release, last)
+    first = turn[0]
+    if (
+        origin != arrival["frame"]
+        or first["state"] != 1
+        or turn[-1]["x"] >= first["x"]
+        or not any(r["state"] == 2 for r in turn)
+    ):
+        raise ValueError("没有从首次可控时点向左实际移动")
+    waiting = input_frames(samples, frames, release, last, press, actual)
+    for row in waiting[1:]:
+        prior = [edge for edge in control if edge[1] <= row["frame"]]
+        if prior and prior[-1][2] == 1 and row["state"] == 1:
+            if row["frame"] != actual or row["x"] >= first["x"]:
+                raise ValueError("没有在转身后第一处可控待机按下 U")
+            return dict(
+                frame=actual, held=release - start, wait=press - release, x0=first["x"], x1=row["x"]
+            )
+    raise ValueError("转身后没有恢复可控待机")
+
+
+def skill_press(samples, frames, events, expected):
     if len(events) != 2 or [x[2:] for x in events] != [[85, 1], [85, 0]]:
         raise ValueError("首次 U 的内部输入缺失或重复")
     (sent, index, *_), (released, last, *_) = events
     origin = input_frames(samples, frames, sent, index, released, last)[0]
-    if index != arrival["frame"] or origin["state"] != 1 or released + 1500 >= warm:
-        raise ValueError("首次 U 没在可以操作的待机帧触发，或两次相距过近")
+    if index != expected or origin["state"] != 1:
+        raise ValueError("未在指定的可控待机帧按下 U")
+    return origin, sent, released
+
+
+def cast_result(rows, frames, level, press, spent, click):
+    when, frame, mp, state = spent
+    if (
+        not press <= when < press + 1500
+        or state != 72
+        or mp != 19
+        or frame not in rows
+        or rows[frame]["t"] != when
+        or rows[frame]["state"] != state
+    ):
+        raise ValueError("未在窗口内核对到 U 的动作和消耗")
+    for i, (stamp, _) in enumerate(frames, 1):
+        if press < stamp <= press + 1500 and (
+            i not in rows or rows[i]["t"] != stamp or rows[i]["level"] != level or rows[i]["hp"] <= 0
+        ):
+            raise ValueError("技能窗口帧不完整")
+    return dict(
+        frame=frame,
+        delay=when - press,
+        clickToCast=when - click,
+        mp=mp,
+        window=metrics(frames, press, press + 1500),
+    )
+
+
+def rush_cast(samples, frames, events, arrival, fight, click):
+    """One forward U at first control. Require a real dash followed by an enemy spawn."""
+    origin, sent, _ = skill_press(samples, frames, events, arrival["frame"])
+    if len(fight["spent"]) != 1:
+        raise ValueError("突进需要一次实际耗蓝")
+    rows = {r["frame"]: r for r in samples}
+    result = cast_result(rows, frames, origin["level"], sent, fight["spent"][0], click)
+    movement = next((r for r in samples if sent < r["t"] <= sent + 1500 and r["x"] > origin["x"]), None)
+    enemy = fight["firstEnemy"]
+    if not movement or not enemy or not sent + result["delay"] <= movement["t"] < enemy:
+        raise ValueError("没有观察到施法、向前突进和首次活敌的顺序")
+    result.update(
+        shift=movement["t"] - sent,
+        enemy=enemy - sent,
+        distance=max(r["x"] - origin["x"] for r in samples if sent < r["t"] <= sent + 1500),
+    )
+    return result
+
+
+def first_cast(samples, frames, events, ready_frame, fight, click, warm):
+    """Measure an empty U after turning left, then repeat it after the normal cooldown."""
+    origin, sent, released = skill_press(samples, frames, events, ready_frame)
+    if released + 1500 >= warm:
+        raise ValueError("两次 U 相距过近")
     if (
         fight["hurt"]
         or fight["hits"]
@@ -242,32 +319,7 @@ def first_cast(samples, frames, events, arrival, fight, click, warm):
     if len(fight["spent"]) != 2:
         raise ValueError("必须有两次实际耗蓝")
     rows = {r["frame"]: r for r in samples}
-    casts = []
-    for t, (when, frame, mp, state) in zip((sent, warm), fight["spent"]):
-        if (
-            not t <= when < t + 1500
-            or state != 72
-            or mp != 19
-            or frame not in rows
-            or rows[frame]["t"] != when
-            or rows[frame]["state"] != state
-        ):
-            raise ValueError("未在窗口内核对到 U 的动作和消耗")
-        for i, (stamp, _) in enumerate(frames, 1):
-            if t < stamp <= t + 1500 and (
-                i not in rows
-                or rows[i]["t"] != stamp
-                or rows[i]["level"] != origin["level"]
-                or rows[i]["hp"] <= 0
-            ):
-                raise ValueError("技能窗口帧不完整")
-        casts.append(
-            dict(
-                frame=frame,
-                delay=when - t,
-                clickToCast=when - click,
-                mp=mp,
-                window=metrics(frames, t, t + 1500),
-            )
-        )
-    return casts
+    return [
+        cast_result(rows, frames, origin["level"], t, spent, click)
+        for t, spent in zip((sent, warm), fight["spent"])
+    ]

@@ -158,13 +158,16 @@ def first_move(level):
     ]
 
 
-def cast(level):
-    # First skill on the very first controllable frame. Repeat after the normal cooldown.
-    return r.BASE + [
+def cast(level, rush=False):
+    # Forward U spawns enemies. Only the left-facing script tests repeated empty casts.
+    steps = r.BASE + [
         r.click(11300, "s" + str(level)),
-        [11500, "perf", True, level, 85],
+        [11500, "perf", True, level, 85 if rush else 65],
         r.obs(17100, "left", TOWN),
-        *key(19200, 85, 350),
+    ]
+    if not rush:
+        steps.extend(key(19200, 85, 350))
+    return steps + [
         [22500, "key", "keyUp", 13],
         r.obs(27600, "town", TOWN),
         [28300, "exit"],

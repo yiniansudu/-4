@@ -90,7 +90,8 @@ python -B -X utf8 "$tools/summary.py" --detail $prefixes[0]
 |whiff、whiffShots|向左至边界，空场普攻和两次 U，要求无活敌、无受击、实际扣蓝。后者按动作帧单独截图，不计时|
 |idle、contact|城镇和关内静置、移动、跳跃。另一轮接敌后不出招，核对受击与掉血|
 |first、firstDense|朱雀街、未央宫首次看到可控角色时，游戏内部按下 D 一次，约 600 ms 后释放。核实待机、移动、右移、回图|
-|cast、castDense|朱雀街、未央宫出生点原地首次可控即派发一次 U，按计划在 19200 ms 再放。完整观察区段无活敌、命中与受击，两次均须在 1.5 秒内出现动作 72 且真实耗蓝 19|
+|rush、rushDense|朱雀街、未央宫，首次可控立即向前按一次 U。须确认动作 72、耗蓝 19、实际前冲和刷出活敌，记录施法及位移|
+|cast、castDense|两关首次可控按 A 左移，在松开后第一个可控待机帧按 U，按计划在 19200 ms 再放。完整观察区段无活敌、命中与受击，两次均须在 1.5 秒内出现动作 72 且真实耗蓝 19|
 |stagger|未央宫接敌后在掉血、受击动作 5 且不可操作时只按一次 U。须核对按下、松开和恢复可控，另报 1.5 秒内是否真的施法|
 |battle、dense|朱雀街和未央宫。行走、跳跃、普攻、两次 U、开关背包、回图。用实际关卡、角色移动、敌人、掉血或死亡、连击、技能挂接状态与耗蓝核对|
 |bare、visual|相同操作，前者关掉角色观察以估计开销，后者保留六处截图与显示树。两者都不纳入交付对照|
@@ -110,11 +111,11 @@ poses 使用 battle 的相同输入，在独立的测试壳中按角色实际动
 
 ### 核对首次操作
 
-在 battle、dense、upgrade、first、firstDense、cast 和 castDense 中，当前驱动计划选关后 200 ms 开始观察角色。必须实际记录角色未出现帧、角色出现帧和可控帧。入场报告 arrival 的 before 为之前观察的无角色帧数，appearance、enabled 相对选关，frame 为应用内首次观察到可控标志的帧号。所有数字都来自实际执行记录。早期 81e9aeba 及之前的 battle 和 dense 计划 1700 ms 才启用，缺失出现前记录时只能视作时间上界，不能和新版直接配对。应用帧间隔始终从启动时记录。
+在 battle、dense、upgrade、first、firstDense、cast、castDense、rush 和 rushDense 中，当前驱动计划选关后 200 ms 开始观察角色。必须实际记录角色未出现帧、角色出现帧和可控帧。入场报告 arrival 的 before 为之前观察的无角色帧数，appearance、enabled 相对选关，frame 为应用内首次观察到可控标志的帧号。所有数字都来自实际执行记录。早期 81e9aeba 及之前的 battle 和 dense 计划 1700 ms 才启用，缺失出现前记录时只能视作时间上界，不能和新版直接配对。应用帧间隔始终从启动时记录。
 
 用 `python -B -X utf8 $bench first` 或 `python -B -X utf8 $bench firstDense` 核对首次操作。两者只在专用测试壳首个可控采样、该关卡和指定角色上发一次内部按键，保留 inputs.json。firstMove.sent 从选关算至按下，move、shift 从按下算至状态 2、横坐标增加，clickToMove、clickToShift 从选关算起。保留 x0、x1、按住时长与派发后 1.5 秒的应用帧统计。未送达时不补按、不用标志代替响应。常规 battle / dense 仍按固定序列测试两次 U。
 
-cast、castDense 用同一触发条件派发首次 U，第二次用固定按键步骤。casts 中每项的 delay 是派发到首次确认耗蓝和动作 72 的毫秒数，clickToCast 是选关到该动作。stagger 中的 recovery 是受击期按下 U 到下一次可控标记的时间，不能当成施法延迟。配合 key_trace 查按键实际走到哪个分支。
+rush、rushDense 在首次可控时只派发一次 U。首招会前冲并触发刷怪。cast、castDense 通过先按住 A 约 600 ms 再松开，转向左侧空场。用 inputs.json 核实 A 和首次 U 的按下、释放时点，第二次 U 用固定按键步骤，见 marks.json。turnInput 标出 A 持续时间、位置和松开至首次 U 的等待。casts 中每项的 delay 是派发到首次确认耗蓝和动作 72 的毫秒数，clickToCast 是选关到该动作，转身试验包含真实的左移等待。rush 的 shift、enemy 分别是从 U 按下到 x 首次增加、首个正血量敌人出现，distance 为前 1.5 秒的最大向前位移。不能将两类试验的延时合并。stagger 中的 recovery 是受击期按下 U 到下一次可控标记的时间，不能当成施法延迟。配合 key_trace 查按键实际走到哪个分支。
 
 商城和关内翻页用独立时间表。商城在打开与首切道具后各查 1.5 秒，不少于 15 个间隔，最长分别不得超过 250 和 220 ms，之后每秒翻一页。shelves.json 各项为步骤、读取起点、格子数据、读取用时，格子数据依次是销售条目、商品 ID、图标所属物品 ID、是否可见且位图非空。关内两种容量均按 400 ms 间隔翻页，点击后 200 ms 读取实际页码。上述读取都有观察开销，不与省略检查的场次相减。
 

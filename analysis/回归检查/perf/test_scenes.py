@@ -17,12 +17,25 @@ class ScriptTest(unittest.TestCase):
             scenes.stagger,
             scenes.mall,
             lambda: scenes.cast(2),
+            lambda: scenes.cast(2, True),
+            lambda: scenes.cast(3, True),
             lambda: scenes.cast(3),
         ):
             steps = script()
             with self.subTest(script=script):
                 self.assertTrue(all(x[0] < y[0] for x, y in zip(steps, steps[1:])))
                 self.assertEqual(steps[-1][1:], ["exit"])
+
+    def test_turn_and_forward_input(self):
+        for level in (2, 3):
+            for forward in (False, True):
+                steps = scenes.cast(level, forward)
+                self.assertEqual(steps[3], [11500, "perf", True, level, 85 if forward else 65])
+                self.assertEqual(
+                    [s for s in steps if s[1] == "key" and s[-1] == 85],
+                    [] if forward else scenes.key(19200, 85, 350),
+                )
+                self.assertEqual(steps[-1], [28300, "exit"])
 
     def test_extended_burst(self):
         short, long = scenes.burst(), scenes.burstLong()

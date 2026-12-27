@@ -239,6 +239,8 @@ def session(game, profile, steps, kind, report):
         "firstDense",
         "cast",
         "castDense",
+        "rush",
+        "rushDense",
         "finish",
         "defeat",
         "visual",
@@ -261,8 +263,18 @@ def session(game, profile, steps, kind, report):
         log["combat"]["firstEnemy"] = next(
             (x["t"] for x in samples if any(unit[1] > 0 for unit in x["enemies"].values())), None
         )
-        if kind in ("battle", "dense", "upgrade", "first", "firstDense", "cast", "castDense"):
-            level = 3 if kind in ("dense", "firstDense", "castDense") else 2
+        if kind in (
+            "battle",
+            "dense",
+            "upgrade",
+            "first",
+            "firstDense",
+            "cast",
+            "castDense",
+            "rush",
+            "rushDense",
+        ):
+            level = 3 if kind in ("dense", "firstDense", "castDense", "rushDense") else 2
             log["arrival"] = stats.arrival(samples, evidence["control"], frames, times[11300], level)
         if kind in ("first", "firstDense"):
             assert log["combat"]["levels"] == [level]
@@ -272,20 +284,30 @@ def session(game, profile, steps, kind, report):
             log["firstMove"] = stats.first_move(
                 samples, frames, r.load(dest / "inputs.json"), log["arrival"], times[11300]
             )
-        if kind in ("cast", "castDense"):
+        if kind in ("cast", "castDense", "rush", "rushDense"):
             assert log["combat"]["levels"] == [level]
             assert log["observations"] == dict(left=False, town=True)
             log["entry"] = stats.metrics(frames, times[11300], times[17100])
             log["return"] = stats.metrics(frames, times[22500], times[27600])
-            log["casts"] = stats.first_cast(
-                samples,
-                frames,
-                r.load(dest / "inputs.json"),
-                log["arrival"],
-                log["combat"],
-                times[11300],
-                times[19200],
-            )
+            events = r.load(dest / "inputs.json")
+            if kind in ("rush", "rushDense"):
+                log["casts"] = [
+                    stats.rush_cast(
+                        samples, frames, events, log["arrival"], log["combat"], times[11300]
+                    )
+                ]
+            else:
+                turn = stats.left_turn(samples, frames, events, log["arrival"], evidence["control"])
+                log["turnInput"] = turn
+                log["casts"] = stats.first_cast(
+                    samples,
+                    frames,
+                    events[2:],
+                    turn["frame"],
+                    log["combat"],
+                    times[11300],
+                    times[19200],
+                )
         if kind == "stagger":
             assert log["observations"] == dict(left=False, back=True)
             log["stagger"] = stats.stagger(
@@ -579,8 +601,9 @@ def run_scene(game, mode, report):
             assert reload["observations"]["back"] and report["after"] == report["reload"]
         elif mode in CYCLES:
             session(game, r.profile(), scenes.cycles(CYCLES[mode], mode == "cross"), mode, report)
-        elif mode in ("cast", "castDense"):
-            session(game, r.profile(), scenes.cast(2 if mode == "cast" else 3), mode, report)
+        elif mode in ("cast", "castDense", "rush", "rushDense"):
+            level = 3 if mode in ("castDense", "rushDense") else 2
+            session(game, r.profile(), scenes.cast(level, mode in ("rush", "rushDense")), mode, report)
         elif mode in ("first", "firstDense"):
             session(game, r.profile(), scenes.first_move(2 if mode == "first" else 3), mode, report)
         elif mode in ("whiff", "whiffShots"):
@@ -702,6 +725,8 @@ def main():
             "firstDense",
             "cast",
             "castDense",
+            "rush",
+            "rushDense",
             "bare",
             "bag",
             "gear",

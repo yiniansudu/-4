@@ -6,6 +6,7 @@ private var roleType:Class;
 private var recording:Boolean;
 private var firstLevel:int;
 private var firstKey:uint=68;
+private var castAfterTurn:Boolean;
 private var lockProbe:Boolean;
 private var priorLife:int;
 private var releaseSkillAt:int;
@@ -182,7 +183,7 @@ private function sampleFrame(now:int):void {
       releaseSkillAt=0;
       sendInput(85,false);
    }
-   // First-action scenarios arm a single internal press, without retry.
+   // The left-facing scenario arms U only after releasing A. No input is retried.
    if(firstLevel && level && level.id==firstLevel && control==1) {
       firstLevel=0;
       releaseDirectionAt=getTimer()+600;
@@ -190,6 +191,11 @@ private function sampleFrame(now:int):void {
    } else if(releaseDirectionAt && now>=releaseDirectionAt) {
       releaseDirectionAt=0;
       sendInput(firstKey,false);
+      if(firstKey==65) castAfterTurn=true;
+   } else if(castAfterTurn && control==1 && player && player.currentActionState==1) {
+      castAfterTurn=false;
+      releaseSkillAt=now+180;
+      sendInput(85,true);
    }
 }
 
