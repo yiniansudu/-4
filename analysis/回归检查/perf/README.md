@@ -12,7 +12,7 @@ $bench = 'analysis/回归检查/performance.py'
 $tools = 'analysis/回归检查/perf'
 python -B -X utf8 "$tools/check_timelines.py"
 Push-Location analysis/回归检查
-try { python -B -X utf8 -m unittest perf.test_stats perf.test_compare perf.test_frames perf.test_gpu perf.test_encounters perf.test_entry perf.test_replay perf.test_stagger perf.test_scenes perf.test_saves perf.test_trace_windows } finally { Pop-Location }
+try { python -B -X utf8 -m unittest perf.test_fire perf.test_stats perf.test_compare perf.test_frames perf.test_gpu perf.test_encounters perf.test_entry perf.test_replay perf.test_stagger perf.test_scenes perf.test_saves perf.test_trace_windows } finally { Pop-Location }
 python -B -X utf8 $bench smoke
 python -B -X utf8 $bench battle --repeat 2
 python -B -X utf8 "$tools/summary.py"
@@ -34,6 +34,7 @@ python -B -X utf8 analysis/回归检查/perf/replay.py first
 python -B -X utf8 analysis/回归检查/perf/replay.py firstDense
 python -B -X utf8 analysis/回归检查/perf/replay.py battle
 python -B -X utf8 analysis/回归检查/perf/replay.py dense
+python -B -X utf8 analysis/回归检查/perf/replay.py fire
 python -B -X utf8 analysis/回归检查/perf/replay.py rush
 python -B -X utf8 analysis/回归检查/perf/replay.py rushDense
 python -B -X utf8 analysis/回归检查/perf/replay.py cast
@@ -98,6 +99,7 @@ python -B -X utf8 "$tools/summary.py" --detail $prefixes[0]
 |模式|实际动作与核对|
 |---|---|
 |smoke|在独立应用 ID 的包副本上调用启动脚本冒烟，指定游戏名，检查 Preload、225 项配置、错误、拦截、拒绝、无写入|
+|fire、fireShots|未央宫，悟空贴边向左空放火魔斩，再向右接敌释放。每次须实际扣蓝 66、完成 60 帧的动作 75 并恢复待机。后者按角色局部帧另取图|
 |whiff、whiffShots|向左至边界，空场普攻和两次 U，要求无活敌、无受击、实际扣蓝。后者按动作帧单独截图，不计时|
 |idle、contact|城镇和关内静置、移动、跳跃。另一轮接敌后不出招，核对受击与掉血|
 |first、firstDense|朱雀街、未央宫首次看到可控角色时，游戏内部按下 D 一次，约 600 ms 后释放。核实待机、移动、右移、回图|
@@ -120,6 +122,14 @@ python -B -X utf8 "$tools/summary.py" --detail $prefixes[0]
 `run.profile` 每次从仓库的 `fixtures/角色样例.json` 创建全新测试档，只有重载检查复用同一档。具体变换与时间表在 `scenes.py`、`performance.py` 和 `run.items`。不控制随机数。`pursue` 的实际选择记录在 `inputs.json`。未达到要求的施法、受击、胜负和升级不作成功事件，单个事件缺失即使其余阶段通过也须另标。读档失败、内容异常、保护变化或错误退出不能当作通过。控制器打印总退出码，原始结果以本次报告为准。
 
 poses 使用 battle 的相同输入，在独立的测试壳中按角色实际动画帧截取普攻、技能、连击和收招。每次只记录某标签的第一张，按 poses.json 的标签、时间戳、应用帧、动作、动作帧、角色 x/y、蓝量和连击对齐 PNG。截图单列，不能比较时间或峰值内存。visual 仍按原来的计划时间截图。
+
+### 火魔斩的两段特效
+
+`fire` 只给 r.profile 的匿名悟空增加 1101040、1101050 两个 1 级主动技能。它不验证学习流程。计划 11300 ms 选未央宫，18000 普攻 J，18700 向左 A 350 ms，19300 按 L 250 ms。24000 按 D 2500 ms，26650 再按 L 250 ms。随后开关背包并回图。实际时点取 marks.json。首次朝左避开前方出怪点，整次不许出现活敌。第二次须命中观察到的活敌并有连击。每次进入 75、消耗 66 点蓝、连续 60 个应用帧后恢复待机，才算有效。详见 stats.fire_casts。若版本改变技能逻辑，应另作调查，不能直接把失败算入有效样本。
+
+- `replay.py fire` 与常规计时一样按实测派发和帧时间复算。firstL / repeatL 为按键至动作被观测到，firstFull / repeatFull 为派发至收招的最大帧间隔，landed 为第二次起手至首次伤害或死亡。原始摘要还含两次派发起 1.5 秒的统计、动作帧数、目标、耗蓝和连击。实际调用处理器的时间另用诊断副本核对。
+- `performance.py fireShots` 要求两次施放各有局部帧 1、3、5、7、11、18、24、31、37、39、46、54、57 的 PNG。按 skill- 和 strike- 区分。空放时技能会越过左边界。第二次朝右的镜头、怪物、掉落和连击可能不同。即使局部帧一致，也要核对角色位置和现场状态。
+- 在项目根目录执行 `python -B -X utf8 analysis/回归检查/perf/fire_trace.py`。对输出的独立产物先执行 `performance.py smoke --build <路径>`，再执行 `performance.py fire --build <同一路径>`，最后执行 `python -B -X utf8 analysis/回归检查/perf/trace_windows.py fire <报告前缀>`。核对 L 的按键处理函数、动作 75、两段子技能 1101051 与 1101052，及角色局部第 58 帧的收招。这里的 RoleEntity.handKey 收到的是应用内按键事件。角色状态第一次被采样和 advanceTime 返回是两个不同的观察点。后者仍在 75 时应各有 59 条记录，与同轮的应用帧对齐。在这套角色和技能配置下，起止以原探索逻辑实测为准。诊断产物和截图轮都不能代替无探针性能对照。
 
 ### 核对首次操作
 

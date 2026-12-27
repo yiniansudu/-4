@@ -1,4 +1,4 @@
-"""Recompute diagnostic work inside the load callback or first experience-change interval."""
+"""Recompute diagnostic work for loading, the first experience change and the two-stage fire skill."""
 
 import argparse
 import hashlib
@@ -8,13 +8,13 @@ from collections import defaultdict
 
 if __package__:
     from .check_timelines import inspect
-    from .compare import require
-    from .stats import validate
+    from .compare import checked_combat, require
+    from .stats import actors, fire_casts, validate
     from .summary import ROOT, read, trace_events
 else:
     from check_timelines import inspect
-    from compare import require
-    from stats import validate
+    from compare import checked_combat, require
+    from stats import actors, fire_casts, validate
     from summary import ROOT, read, trace_events
 
 ROLE = "2001/1V500_1"
@@ -162,6 +162,64 @@ def effects(events, project):
     return output
 
 
+def expected_fire_frames():
+    """D35A. Enter frame observes the state before WKEntity.advanceTime."""
+    for index in range(59):
+        role = max(0, index - 1)
+        first = -1 if role < 5 else max(0, role - 7) if role < 37 else -2
+        second = -1 if role < 37 else max(0, role - 39)
+        yield [role, first, second]
+
+
+def fire_chain(events, frames, casts):
+    """Require every frame of both effects, including removal and the switch back to idle."""
+    require(len(casts) == 2, "需要两次火魔斩")
+    chain = [event for event in events if event[0].startswith("fire")]
+    inputs = [e for e in events if e[0] in ("handKey", "roleDown", "locked") and e[3] == 76]
+    require(len(inputs) == 6, "L 到达次数错误或被锁定")
+    expected = list(expected_fire_frames())
+    results = []
+    for cast in casts:
+        n = cast["first"]
+        down = cast["sent"]
+        up = cast["released"]
+        require(1 < n <= len(frames) - 60 and cast["count"] == 60, "不完整的动作窗口")
+        end = frames[n + 59][0]
+        current = [e for e in chain if down <= e[1] < end]
+        (role, press, release) = inputs[:3]
+        inputs = inputs[3:]
+        require(
+            [e[:1] + e[3:] for e in (role, press, release)]
+            == [("roleDown", 76, 75), ("handKey", 76, 1), ("handKey", 76, 0)]
+            and down <= press[1] <= role[1] <= role[2] <= press[2] <= frames[n - 1][0]
+            and up <= release[1] <= release[2] <= end,
+            "L 的处理器、动作或松开不符",
+        )
+        stages = [e for e in current if e[0] != "fireTick"]
+        require(
+            [e[:1] + e[3:] for e in stages]
+            == [
+                ("fireStart", 1101050, 75),
+                ("firePart1", 1101051, 5),
+                ("firePart2", 1101052, 37),
+                ("fireEnd", 58, 0),
+            ],
+            "创建或收招时机不符",
+        )
+        ticks = [e for e in current if e[0] == "fireTick"]
+        require([e[3] for e in ticks] == expected, "角色或特效的局部帧序列变化")
+        for i, e in enumerate(ticks):
+            require(frames[n + i - 1][0] <= e[1] <= e[2] <= frames[n + i][0], "动作与应用帧错位")
+        for row, container in zip(stages[:3], (role, ticks[6], ticks[38])):
+            require(container[1] <= row[1] <= row[2] <= container[2], "创建特效未命中对应回调")
+        require(frames[n + 58][0] <= stages[3][1] <= stages[3][2] <= end, "收招位置不符")
+        results.append(
+            dict(handlerMs=press[1] - down, stagesMs=[e[1] - down for e in stages], ticks=len(ticks))
+        )
+    require(len(chain) == 126, "动作窗口外存在未解释的事件")
+    return dict(casts=results)
+
+
 def check(prefix, kind, root=ROOT):
     require(re.fullmatch("[0-9a-f]{4,32}", prefix), "报告编号不符")
     (path,) = (root / "reports").glob("ZaomengRegression-" + prefix + "*.json")
@@ -175,10 +233,12 @@ def check(prefix, kind, root=ROOT):
         "报告失败或保护变化",
     )
     require(
-        report["mode"] in ("battle", "dense", "upgrade", "field") and report["runs"], "需要进关场景"
+        report["mode"] in (("fire",) if kind == "fire" else ("battle", "dense", "upgrade", "field"))
+        and report["runs"],
+        "需要进关场景",
     )
     for run in report["runs"]:
-        if run["kind"] in ("check", "gearReload"):
+        if kind != "fire" and run["kind"] in ("check", "gearReload"):
             continue
         require(
             run["kind"] == report["mode"] and re.fullmatch("run-[a-f0-9]{12}", run["session"]),
@@ -187,9 +247,15 @@ def check(prefix, kind, root=ROOT):
         folder = root / "造梦西游4/sessions" / run["session"]
         require(read(folder / "process.json")["exit"] == run["exit"] == 0, "进程退出异常")
         frames = read(folder / "frames.json")
-        validate(frames, read(folder / "marks.json"), run["steps"])
+        times = validate(frames, read(folder / "marks.json"), run["steps"])
         events = trace_events(folder)
-        if kind == "loop":
+        if kind == "fire":
+            samples = list(actors(folder / "actors.csv"))
+            fight = checked_combat(samples, read(folder / "combat.json"), frames, run["combat"])
+            casts = fire_casts(samples, fight, frames, times)
+            require(casts == run["fire"], "技能摘要与原始帧不符")
+            ans = fire_chain(events, frames, casts)
+        elif kind == "loop":
             rewards = read(folder / "combat.json")["rewards"]
             require(len(rewards) > 1 and rewards == run["combat"]["rewards"], "经验变化与报告不符")
             ans = ticks(events, frames, rewards)
@@ -202,7 +268,7 @@ def check(prefix, kind, root=ROOT):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("kind", choices=("raster", "effects", "loop"))
+    cli.add_argument("kind", choices=("raster", "effects", "loop", "fire"))
     cli.add_argument("reports", nargs="+")
     args = cli.parse_args()
     for prefix in args.reports:

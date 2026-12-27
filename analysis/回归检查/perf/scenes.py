@@ -104,6 +104,35 @@ def battle(probe=True):
     ]
 
 
+def fire_seed(fixture):
+    """Only equip two additional first-level active skills in the anonymous starter."""
+    role = fixture[0]["data"]["p1"]
+    skills = role["fightSkills"]
+    active = [s["skillId"] for s in skills if s["type"] == "attack"]
+    if role["charID"] != 2001 or active != [1101010, 1101020, 1101030]:
+        raise ValueError("火魔斩匿名夹具不符")
+    skills[3:3] = [dict(type="attack", skillId=skill, level=1) for skill in (1101040, 1101050)]
+
+
+def fire():
+    return r.BASE + [
+        r.click(11300, "s3"),
+        [11500, "perf", True],
+        r.obs(17100, "left", TOWN),
+        *key(18000, 74, 250),
+        *key(18700, 65, 350),  # Face away. Forward L spawns enemies before recovery.
+        *key(19300, 76, 250),
+        *key(24000, 68, 2500),
+        *key(26650, 76, 250),
+        [38300, "key", "keyUp", 67],
+        r.obs(40000, "bag", r.BAG),
+        [41000, "key", "keyUp", 67],
+        [42900, "key", "keyUp", 13],
+        r.obs(48700, "town", TOWN),
+        [49500, "exit"],
+    ]
+
+
 def equipped():
     steps = battle()
     close = steps.index([41000, "key", "keyUp", 67])

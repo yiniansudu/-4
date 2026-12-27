@@ -323,3 +323,70 @@ def first_cast(samples, frames, events, ready_frame, fight, click, warm):
         cast_result(rows, frames, origin["level"], t, spent, click)
         for t, spent in zip((sent, warm), fight["spent"])
     ]
+
+
+def fire_casts(samples, fight, frames, times):
+    """Fixed L presses. Only count spend, damage and recovery supported by the same frames."""
+    if fight["levels"] != [3] or len(fight["spent"]) != 2 or 41 not in fight["states"]:
+        raise ValueError("需要未央宫普攻、两次实际扣蓝")
+    observations = []
+    for i, (stamp, n, cost, state) in enumerate(fight["spent"]):
+        plan = (19300, 26650)[i]
+        down, up = times[plan], times[plan + 250]
+        if state != 75 or cost != 66 or not down <= stamp < down + 1500 or up <= down:
+            raise ValueError("L 键与火魔斩 75、66 点耗蓝未对齐")
+        index = n - samples[0]["frame"]
+        if (
+            not 0 < index < len(samples)
+            or samples[index - 1]["state"] == 75
+            or samples[index]["t"] != stamp
+            or samples[index - 1]["mp"] - samples[index]["mp"] != cost
+        ):
+            raise ValueError("起手帧错位")
+        done = next((j for j in range(index, len(samples)) if samples[j]["state"] != 75), None)
+        if done is None or done <= index or samples[done]["t"] >= times[(24000, 38300)[i]]:
+            raise ValueError("没有完整的火魔斩收招")
+        if done - index != 60 or samples[done]["state"] != 1:
+            raise ValueError("火魔斩未完整播放 60 帧后回到待机")
+        rows = samples[index - 1 : done + 1]
+        if any(
+            row["level"] != 3 or row["hp"] <= 0 or row["frame"] != j or frames[j - 1][0] != row["t"]
+            for j, row in enumerate(rows, n - 1)
+        ):
+            raise ValueError("施放中角色帧缺失、角色死亡或场景变化")
+        end = rows[-1]["t"]
+        if not stamp <= up < end:
+            raise ValueError("松开 L 与动作未对齐")
+        living = {uid for row in rows for uid, unit in row["enemies"].items() if unit[1] > 0}
+        damaged = [
+            row
+            for tag in ("hits", "terminal")
+            for row in fight[tag]
+            if stamp <= row[0] < end and row[2] in living
+        ]
+        targets = sorted(set(row[2] for row in damaged))
+        combo = max(row["combo"] for row in rows)
+        if i == 0 and (living or combo):
+            raise ValueError("首次施放没有空放")
+        if i == 1 and (not targets or not combo):
+            raise ValueError("第二次施放没有实际命中和连击")
+        observations.append(
+            dict(
+                sent=down,
+                released=up,
+                latency=stamp - down,
+                first=n,
+                elapsed=end - stamp,
+                count=done - index,
+                recovery=rows[-1]["state"],
+                targets=targets,
+                combo=combo,
+                firstHit=min((x[0] - stamp for x in damaged), default=None),
+                onset=metrics(frames, down, down + 1500),
+                full=metrics(frames, down, end),
+            )
+        )
+    for cast in observations:
+        for field in ("onset", "full"):
+            cast[field]["top"] = [list(row) for row in cast[field]["top"]]
+    return observations

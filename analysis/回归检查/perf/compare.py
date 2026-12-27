@@ -9,6 +9,7 @@ if __package__:
         actors,
         arrival,
         combat,
+        fire_casts,
         first_cast,
         first_move,
         left_turn,
@@ -22,6 +23,7 @@ else:
         actors,
         arrival,
         combat,
+        fire_casts,
         first_cast,
         first_move,
         left_turn,
@@ -41,7 +43,7 @@ FIRST = ("first", "firstDense")
 RUSH = ("rush", "rushDense")
 CAST = ("cast", "castDense")
 RELOAD = {"gear": "gearReload", "field": "gearReload", "upgrade": "check"}
-MODES = FIRST + ("battle", "dense") + RUSH + CAST + tuple(RELOAD)
+MODES = FIRST + ("battle", "dense", "fire") + RUSH + CAST + tuple(RELOAD)
 
 
 def check_actor_frames(samples, frames):
@@ -294,7 +296,7 @@ def measurements(run, folder, restart=None):
         evidence.get("enabled")
         and evidence.get("firstEnemy")
         and evidence["peakLiving"] > 0
-        and evidence["levels"] == ([3] if run["kind"] == "dense" else [2])
+        and evidence["levels"] == ([3] if run["kind"] in ("dense", "fire") else [2])
         and evidence["combo"]
         and (evidence["hits"] or evidence["terminal"])
         and evidence["spent"],
@@ -312,6 +314,41 @@ def measurements(run, folder, restart=None):
             ("return", 42900, 48700),
         ),
     )
+    data.update(
+        notice=int(notice),
+        enabled=evidence["enabled"] - start,
+        enemy=evidence["firstEnemy"] - start,
+        cpu=run["cpu"],
+        peak=run["peakMiB"],
+    )
+    if run["kind"] == "fire":
+        require(
+            [step for step in run["steps"] if step[1] == "key" and step[-1] == 76]
+            == [
+                [t + dt, "key", change, 76]
+                for t in (19300, 26650)
+                for dt, change in ((0, "keyDown"), (250, "keyUp"))
+            ],
+            "两次 L 的按下和释放不符",
+        )
+        casts = fire_casts(samples, evidence, frames, times)
+        require(casts == run["fire"], "火魔斩复算与报告不符")
+        first, second = casts
+        data.update(
+            firstL=first["latency"],
+            repeatL=second["latency"],
+            firstFull=first["full"]["worst"],
+            repeatFull=second["full"]["worst"],
+            landed=second["firstHit"],
+            work=(
+                first["count"],
+                second["count"],
+                len(second["targets"]),
+                second["combo"],
+                len(evidence["hurt"]),
+            ),
+        )
+        return data
     releases = []
     for key in (27500, 31500):
         sent = times[key]
@@ -325,13 +362,6 @@ def measurements(run, folder, restart=None):
                 "缺失",
             )
         )
-    data.update(
-        notice=int(notice),
-        enabled=evidence["enabled"] - start,
-        enemy=evidence["firstEnemy"] - start,
-        cpu=run["cpu"],
-        peak=run["peakMiB"],
-    )
     data["work"] = (
         evidence["peakLiving"],
         len(evidence["terminal"]),
@@ -424,7 +454,25 @@ def pair(runs, baseline):
 
 def describe(pairs):
     print("A", pairs[0][0][0], "\nB", pairs[0][1][0])
-    if "openBag" in pairs[0][0][2]:
+    if "firstL" in pairs[0][0][2]:
+        fields = (
+            "entry",
+            "enabled",
+            "firstL",
+            "firstFull",
+            "repeatL",
+            "repeatFull",
+            "landed",
+            "controls",
+            "return",
+            "cpu",
+            "peak",
+        )
+        print(
+            "firstL、repeatL 是两次 L 至动作 75 且扣蓝 66 的间隔。Full 为按下至收招的最长帧。landed 从再次起手到出现敌方掉血或死亡。"
+        )
+        print("工作量依次是两次动作的观测帧数、第二次命中目标数、最高连击和全程自身掉血次数。")
+    elif "openBag" in pairs[0][0][2]:
         fields = (
             "openBag",
             "reopen",

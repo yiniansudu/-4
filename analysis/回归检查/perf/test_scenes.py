@@ -15,6 +15,7 @@ class ScriptTest(unittest.TestCase):
             scenes.burstLong,
             scenes.field_capacity,
             scenes.equipped,
+            scenes.fire,
             scenes.stagger,
             scenes.mall,
             lambda: scenes.cast(2),
@@ -26,6 +27,27 @@ class ScriptTest(unittest.TestCase):
             with self.subTest(script=script):
                 self.assertTrue(all(x[0] < y[0] for x, y in zip(steps, steps[1:])))
                 self.assertEqual(steps[-1][1:], ["exit"])
+
+    def test_fire_seed_and_keys(self):
+        role = dict(
+            charID=2001,
+            fightSkills=[dict(type="attack", skillId=k) for k in (1101010, 1101020, 1101030)],
+        )
+        fixture = [dict(data=dict(p1=role))]
+        scenes.fire_seed(fixture)
+        self.assertEqual([s["skillId"] for s in role["fightSkills"]][-2:], [1101040, 1101050])
+        with self.assertRaises(ValueError):
+            scenes.fire_seed(fixture)
+        actions = [row[:3] for row in scenes.fire() if row[-1] == 76]
+        self.assertEqual(
+            actions,
+            [
+                [19300, "key", "keyDown"],
+                [19550, "key", "keyUp"],
+                [26650, "key", "keyDown"],
+                [26900, "key", "keyUp"],
+            ],
+        )
 
     def test_equipped_observation_only(self):
         steps = scenes.equipped()
