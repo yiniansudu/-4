@@ -580,14 +580,12 @@ package models.vo
       
       public function getIsFeatherBgFull() : Boolean
       {
-         var _loc1_:int = int(featherBag.itemVos.length);
-         var _loc2_:int = featherBag.itemCount;
-         if(_loc1_ >= _loc2_)
-         {
-            CreateComponent.createAutoWarnBar("",3,83);
-            return true;
-         }
-         return false;
+         // The old 15 slots are one page. Reserve space for the next pickup
+         // in the live model without rewriting a legacy save's capacity.
+         var used:int = featherBag.itemVos.length;
+         if(used >= featherBag.itemCount)
+            featherBag.itemCount = (int(used / 15) + 1) * 15;
+         return used >= featherBag.itemCount;
       }
       
       public function getIsSoulBgFull() : Boolean

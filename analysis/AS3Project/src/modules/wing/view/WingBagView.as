@@ -40,7 +40,8 @@ package modules.wing.view
          itemVos = playVo.featherBag.itemVos;
          onePageNum = 15;
          propMessage = createPropBodyMessage(581,150,onePageNum,3,5,5);
-         createNumPageBar(itemVos.length,620,475);
+         pageNum = 3;
+         update();
       }
       
       override protected function updateViewer(param1:int) : void
@@ -129,6 +130,20 @@ package modules.wing.view
       
       public function update() : void
       {
+         var pages:int = Math.max(1,Math.ceil(itemVos.length / onePageNum));
+         if(total != pages)
+         {
+            total = pages;
+            recordPage = Math.min(recordPage,pages - 1);
+            removeMcPageBar();
+            createPageBar(0,0,pages);
+            mcPageBar.scaleX = mcPageBar.scaleY = 0.85;
+            mcPageBar.x = 677;
+            mcPageBar.y = 452;
+            mcPageBar.setCurrentPaget(recordPage + 1);
+            mcPageBar.newAddEventListener("change",onPageChange);
+            addChild(mcPageBar);
+         }
          var _loc2_:int = 0;
          var _loc1_:Vector.<ItemVo> = BackpackModelManager.getIns().getCurrentPageVector(itemVos,onePageNum,recordPage);
          removePropAll();
@@ -149,7 +164,7 @@ package modules.wing.view
          propMessage.removeFromParent(true);
          propMessage = null;
          clickPropBody = null;
-         numPagebar = null;
+         removeMcPageBar();
          playVo = null;
          super.dispose();
       }

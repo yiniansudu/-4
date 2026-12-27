@@ -59,6 +59,14 @@ package controllers
                {
                   response = OfflineFeathers.handle(requestvo.route.split(".").pop(),requestvo.param);
                }
+               else if(requestvo.route == "scene.playerSecondHandler.getWareHouseInfo")
+               {
+                  response = OfflineWarehouse.open();
+               }
+               else if(requestvo.route == "scene.playerSecondHandler.operateWareHourse")
+               {
+                  response = OfflineWarehouse.transfer(requestvo.param);
+               }
                else if(requestvo.route == "scene.itemHandler.generalShop")
                {
                   response = OfflineShop.buy(requestvo.param);
@@ -92,6 +100,7 @@ package controllers
                      response.rechargeAdd = OfflineRechargeRewards.forDisplay(response.rechargeAdd);
                   }
                }
+               OfflineFeathers.ensureIds(LocalServerMethod.curSave,requestvo.route == "scene.playerHandler.enterScene");
                handReceiveOnRequest(response);
                var AutosaveDataTune:int = int(LocalServerMethod.gameConfig.AutosaveDataTune.number);
                // 新建和读档的回调早于场景绑定，此时 curSave 可能为空或仍指向旧角色。

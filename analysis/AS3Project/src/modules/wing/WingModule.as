@@ -79,6 +79,7 @@ package modules.wing
       {
          this.moduleName = "wing";
          mainContent = getMovieClip("main_panel");
+         mainContent["btn_yjcj"].y += 13;
          this.addChild(mainContent);
          nameTxt = CreateComponent.createTextField(253,298,315,28,"center",20,16763904);
          mainContent.addChild(nameTxt);

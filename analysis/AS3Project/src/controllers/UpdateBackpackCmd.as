@@ -33,6 +33,8 @@ package controllers
                if(_loc3_.itemVo)
                {
                   UserModelManager.getIns().getCurretPlayerInfo().addBagItemByVo(_loc3_.itemVo);
+                  if(int(_loc3_.itemVo.id / 100000000) == 6)
+                     facade.sendNotification("UPDATE_WING_BAG");
                }
                else
                {

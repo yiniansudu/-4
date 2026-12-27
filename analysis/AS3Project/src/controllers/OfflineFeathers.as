@@ -8,6 +8,55 @@ package controllers
    {
       private static var preview:Object;
 
+      // The legacy service returns the same object it appends to the bag.
+      // Repair before building ItemVos (including the login snapshot).
+      private static var previousBag:Array;
+      private static var previousLength:int;
+      private static var previousLast:Object;
+
+      public static function ensureIds(save:Object, login:Boolean) : void
+      {
+         if(!save || !save.featherBag || !(save.featherBag.items is Array)) return;
+         var bag:Array = save.featherBag.items;
+         var last:Object = bag.length ? bag[bag.length-1] : null;
+         if(!login && bag === previousBag && previousLength == bag.length && previousLast === last) return;
+         var reserved:Object = {};
+         var seen:Object = {};
+         var f:Object;
+         var serial:int = 0;
+         if(save.wingList)
+         {
+            for each(var side:String in ["p1","p2"])
+            {
+               if(!(save.wingList[side] is Array)) continue;
+               for each(var wing:Object in save.wingList[side])
+               {
+                  if(!wing || !wing.featherInfo) continue;
+                  for each(f in wing.featherInfo)
+                     if(f && f.entityId) reserved["#"+f.entityId] = seen["#"+f.entityId] = true;
+               }
+            }
+         }
+         for each(f in bag)
+            if(f && f.entityId) reserved["#"+f.entityId] = true;
+         for each(f in bag)
+         {
+            if(!f) continue;
+            if(!f.entityId || seen["#"+f.entityId])
+            {
+               var fresh:String;
+               do { fresh = "feather-" + new Date().getTime() + "-" + (++serial); }
+               while(reserved["#"+fresh]);
+               f.entityId = fresh;
+               reserved["#"+fresh] = true;
+            }
+            seen["#"+f.entityId] = true;
+         }
+         previousBag = bag;
+         previousLength = bag.length;
+         previousLast = last;
+      }
+
       public static function handle(action:String, request:Object) : Object
       {
          switch(action)
@@ -40,8 +89,8 @@ package controllers
          {
             var item:Object = bag[i];
             if(!item.entityId) continue;
-            if(seen[item.entityId]) return {code:500,error:"羽毛编号重复，已取消分解"};
-            seen[item.entityId] = true;
+            if(seen["#"+item.entityId]) return {code:500,error:"羽毛编号重复，已取消分解"};
+            seen["#"+item.entityId] = true;
             var config:FeatherVo = manager.getFeatherVoById(item.id);
             if(!config || config.resolveNum <= 0 || !manager.getPropVoById(config.washItemId)) continue;
             if(batch ? selected.indexOf(config.quality) < 0 : item.entityId != request.eId) continue;
