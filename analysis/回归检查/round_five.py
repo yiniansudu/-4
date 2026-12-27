@@ -158,6 +158,10 @@ def exercise(report, mode):
         import ctypes as c, time
         from ctypes import wintypes as w
         from background_desktop import get_desktop, object_name
+        if mode=="geometry" and hasattr(launcher,"explore_descriptor"):
+            # Use the same resizable AIR frame as the round-six HD entry.
+            descriptor=launcher.explore_descriptor(run.APP/run.DESCRIPTOR,run.APP/"test-data")
+            descriptor.replace(run.APP/run.DESCRIPTOR)
         def observe(proc,dest):
             api=launcher.api
             find=api("FindWindowW",w.HWND,w.LPCWSTR,w.LPCWSTR)
@@ -240,6 +244,11 @@ def exercise(report, mode):
                 while not (dest/"obs-fit.json").exists():
                     if proc.poll()!=None or time.monotonic()>end: raise RuntimeError("no fitted sample")
                     time.sleep(.04)
+                if hasattr(launcher,"explore_descriptor"):
+                    custom=(10,130,1050,720)
+                    assert surface.resize(custom) and not surface.resume(time.monotonic())
+                    report["userSized"]=surface.client()
+                    assert report["userSized"]==custom and surface.resize(target)
                 active=source
                 bar.follow()
                 time.sleep(.69)

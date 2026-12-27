@@ -497,6 +497,67 @@ package
          var role:Object = user.currentUserVo;
          var data:Object = {};
          var bag:Object = find(stage,"modules.backPack::BackPackModule");
+         if(a[1]=="r3-six") {
+            var wing6:Object=find(stage,"modules.wing.view::WingBagView");
+            var store6:Object=find(stage,"::WarehouseItem");
+            var panel6:DisplayObject=(wing6 || store6) as DisplayObject;
+            var page6:Object=find(panel6,"org.moon.sun::McNextPrevNumBar");
+            var field6:TextField=find(panel6,"warehouseSearch") as TextField;
+            var jump6:TextField=find(panel6,"warehousePage") as TextField;
+            if(a[3]=="grant") {
+               data.full=user.getIsFeatherBgFull();
+               data.capacity=user.featherBag.itemCount;
+               var facade6:Object=domain.getDefinition("modules.ApplicationFacade")["getInstance"]();
+               var request6:Class=domain.getDefinition("models.vo.RequestVO") as Class;
+               var gift6:Object=new request6("scene.playerHandler.useItem1",{itemId:199000142,pNum:1,selectIndex:0},
+                  function(reply:Object):void {
+                     dump("obs-granted.json",JSON.stringify(reply.feathers));
+                     facade6.sendNotification("CMD_GET_REWARD",{feathers:reply.feathers,showTips:false});
+                  });
+               facade6.sendNotification("cmdRequestServer",gift6);
+            }
+            if(a[3]=="page") page6.setCurrentPaget(a[4]);
+            if(a[3]=="jump") {
+               jump6.text=String(a[4]);
+               jump6.dispatchEvent(new KeyboardEvent("keyDown",true,false,0,13));
+            }
+            if(a[3]=="search") {
+               field6.text=a[4];
+               field6.dispatchEvent(new Event("change"));
+            }
+            if(a[3]=="clear") find(panel6,"warehouseClear").dispatchEvent(new MouseEvent("click",true));
+            if(a[3]=="put" || a[3]=="take") {
+               var item6:Object=findBagSlot(a[3]=="put" ? find(stage,"::PackItem") : panel6,a[4]);
+               data.delivered=Boolean(item6);
+               if(item6) item6.newDispatchEvent("click");
+            }
+            page6=find(panel6,"org.moon.sun::McNextPrevNumBar");
+            data.page=page6 ? page6.getCurrentPaget() : 0;
+            data.cells=[];
+            var cells6:Array=[];
+            walk(panel6,"modules.utils.prop::PropBody",cells6);
+            for each(var cell6:Object in cells6) if(cell6.prop) {
+               data.cells.push([cell6.prop.ID,cell6.prop.itemVo.entityId,cell6.prop.hasIcon]);
+               if(a[3]=="single" && !data.single && cell6.prop.ID==691000001) {
+                  data.single=cell6.prop.itemVo.entityId;
+                  wing6.newDispatchEvent("RESOLVE",{eId:data.single,quality:1});
+               }
+            }
+            if(store6) {
+               data.capacity=user.warehouseBag.itemCount;
+               data.used=user.warehouseBag.itemVos.length;
+               data.count=save.WareHouse.items.length;
+               data.inventory=[user.warehouseBag.getItemNumById(172300001),user.itemsBag.getItemNumById(172300001)];
+               data.saved=[];
+               for each(var bag6:Object in [save.WareHouse,save.itemsBag]) {
+                  var amount6:int=0;
+                  for each(var it6:Object in bag6.items) if(it6.id==172300001) amount6+=it6.count;
+                  data.saved.push(amount6);
+               }
+            }
+            dump("obs-"+a[2]+".json",JSON.stringify(data));
+            return;
+         }
          if(a[1]=="r3-xumi") {
             var manager:Object = domain.getDefinition("modules.shop.model.ShopModelManager")["getIns"]();
             var levels:Object = domain.getDefinition("models.managers.LevelModelManager")["getIns"]();
