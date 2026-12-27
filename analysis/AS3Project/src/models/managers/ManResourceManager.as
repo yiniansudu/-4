@@ -137,6 +137,7 @@ package models.managers
       private var _resourceMC:Dictionary = new Dictionary();
       
       private var _resourceClass:Dictionary = new Dictionary();
+      private var _effectSource:Dictionary;
       
       private var _acLink:Dictionary = new Dictionary();
       
@@ -342,6 +343,10 @@ package models.managers
          _resource[param1]["ab"] = new Dictionary();
          _resource[param1]["hb"] = new Dictionary();
          _resourceMC[param1] = new Dictionary();
+         if(param1 == 2001)
+         {
+            _effectSource = null;
+         }
          _resourceClass[param1] = new Dictionary();
          var still:Object = StillFrames.forAsset(param2);
          _loc16_ = param2.classLink.concat();
@@ -947,6 +952,13 @@ package models.managers
                   }
                   SimpleTextLog.getIns().log2("2m.draw_man-" + _loc25_);
                }
+               // 构造前即取走，防止换装、重入或后续实例再次使用。
+               var effectSource:Dictionary = null;
+               if(param2 == 2001 && _loc25_ == "effect5")
+               {
+                  effectSource = _effectSource;
+                  _effectSource = null;
+               }
                _loc26_ = new _resourceClass[param2][_loc25_]();
                _loc26_.name = _loc25_ + "_manid=" + param2;
                _loc26_.gotoAndStop(1);
@@ -960,7 +972,13 @@ package models.managers
                _loc13_ = _resourceRole[_loc10_]["ac"][_loc25_];
                if(_loc13_)
                {
-                  _loc9_ = Texture.drawMcToTextures(_loc26_,false,1,1,false,_loc23_ ? _loc26_.draw_man : null,param2 == 2002 || param2 == 2003 || param2 == 2004 || param2 == 2008 || param2 == 2009 || param2 == 2011 || param2 == 2012 || param2 == 2013 || param2 == 2014 || param2 == 2015 || param2 == 20011);
+                  // 仅第一次完整生成。换装时仍按 draw_man 逐槽重绘，包含换回初始装备。
+                  var roleRepeats:String = null;
+                  if(effectSource && _loc21_ && !_loc23_ && _loc14_ == 1 && _loc16_ == 1)
+                  {
+                     roleRepeats = StillFrames.forDefaultEffect(_loc26_,_resourceClass[param2],effectSource);
+                  }
+                  _loc9_ = Texture.drawMcToTextures(_loc26_,false,1,1,false,_loc23_ ? _loc26_.draw_man : null,param2 == 2002 || param2 == 2003 || param2 == 2004 || param2 == 2008 || param2 == 2009 || param2 == 2011 || param2 == 2012 || param2 == 2013 || param2 == 2014 || param2 == 2015 || param2 == 20011,roleRepeats);
                   if(_loc23_)
                   {
                      SimpleTextLog.getIns().log2("ts.length=" + _loc9_.length,"ots.length=" + _loc13_.length);
@@ -1236,6 +1254,10 @@ package models.managers
                   else
                   {
                      var repeats:String = StillFrames.forNewEffect(param2,param3,_loc7_,_loc8_);
+                     if(param3 == 2001 && _loc7_ == "effect5_1")
+                     {
+                        _effectSource = repeats ? StillFrames.approvedSource(param2,_resourceClass[param3]) : null;
+                     }
                      _loc5_ = Texture.drawMcToTextures(_loc8_,false,1,1,false,null,false,repeats);
                   }
                   if(_loc7_.indexOf("ab_") == 0)

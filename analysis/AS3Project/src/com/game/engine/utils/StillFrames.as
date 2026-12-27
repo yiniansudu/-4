@@ -2,11 +2,14 @@ package com.game.engine.utils
 {
    import com.adobe.crypto.MD5;
    import com.game.net.AssetItem;
+   import com.game.net.AssetManager;
    import flash.display.DisplayObject;
    import flash.display.MovieClip;
    import flash.display.Shape;
+   import flash.system.ApplicationDomain;
    import flash.utils.getQualifiedClassName;
    import flash.utils.ByteArray;
+   import flash.utils.Dictionary;
    import flash.utils.Endian;
 
    // 仅用于核对过的静态时间轴。1 表示该帧紧接前一个 ShowFrame，中间没有显示指令。
@@ -74,12 +77,14 @@ package com.game.engine.utils
          return null;
       }
 
+      private static const ROLE_ASSET:String = "assets/man/2001/1V500_1.swf";
+
       // 仅用于 buildRemain 新建的未换装实例。第 1 帧脚本照常设置 draw_man。
       internal static const FRESH_EFFECT:String = "0111111010101010101010111010111";
 
       public static function forNewEffect(item:AssetItem, man:int, action:String, clip:MovieClip) : String
       {
-         if(man != 2001 || action != "effect5_1" || item.url != "assets/man/2001/1V500_1.swf" ||
+         if(man != 2001 || action != "effect5_1" || item.url != ROLE_ASSET ||
             getQualifiedClassName(clip) != action || clip.totalFrames != FRESH_EFFECT.length)
          {
             return null;
@@ -87,11 +92,75 @@ package com.game.engine.utils
          return matches(item,1454503,"e31b50a0ae9a25dd1e9acd010e452d45",true) ? FRESH_EFFECT : null;
       }
 
+      internal static const DEFAULT_EFFECT:String = "011101010101111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111";
+
+      // 仅在同次构造的 516 通过版本检查后调用。四个弱键均不延长资源寿命。
+      public static function approvedSource(item:AssetItem, classes:Dictionary) : Dictionary
+      {
+         try
+         {
+            if(!item || item.isRemove || item.url != ROLE_ASSET || !item.loaderInfo || !classes)
+            {
+               return null;
+            }
+            var definition:Class = classes["effect5"] as Class;
+            if(!definition)
+            {
+               return null;
+            }
+            var source:Dictionary = new Dictionary(true);
+            source[item] = source[item.loaderInfo] = source[classes] = source[definition] = true;
+         }
+         catch(error:Error)
+         {
+            return null;
+         }
+         return source;
+      }
+
+      // 只允许新建的默认外观完整绘制，不缓存类、部件或素材的引用。
+      public static function forDefaultEffect(clip:MovieClip, classes:Dictionary, source:Dictionary) : String
+      {
+         var item:AssetItem;
+         try
+         {
+            if(!source || !classes || !source[classes] || clip.currentFrame != 1 || clip.totalFrames != DEFAULT_EFFECT.length ||
+               getQualifiedClassName(clip) != "effect5")
+            {
+               return null;
+            }
+            var slots:Array = clip.draw_man as Array;
+            if(!slots || slots.length != 4 || slots[0] !== 7 || slots[1] !== -1 || slots[2] !== 9 || slots[3] !== -1)
+            {
+               return null;
+            }
+            item = AssetManager.getIns().getAsset(ROLE_ASSET);
+            if(!item || item.isRemove || item.url != ROLE_ASSET || !item.loaderInfo ||
+               !source[item] || !source[item.loaderInfo])
+            {
+               return null;
+            }
+            var domain:ApplicationDomain = item.loaderInfo.applicationDomain;
+            var definition:Class = classes["effect5"] as Class;
+            if(!definition || !source[definition] || Object(clip).constructor !== definition ||
+               !domain.hasDefinition("effect5") || definition !== domain.getDefinition("effect5"))
+            {
+               return null;
+            }
+         }
+         catch(error:Error)
+         {
+            return null;
+         }
+         return DEFAULT_EFFECT;
+      }
+
       // 这个版本的每个外观部件在初始帧均为一条单子节点链，末端是 Shape。
       // 包括嵌套的 fashion_yf12。引用仅在本次同步转换中保留。
       internal static function unchangedParts(clip:MovieClip, frame:int, parts:Vector.<DisplayObject>) : Boolean
       {
-         if(clip.currentFrame != frame || clip.numChildren != 105)
+         var groups:int = clip.totalFrames == FRESH_EFFECT.length ? 7 : 1;
+         if(clip.currentFrame != frame || clip.numChildren != groups * 15)
          {
             return false;
          }
@@ -122,7 +191,7 @@ package com.game.engine.utils
                node = part.getChildAt(0);
             }
          }
-         return index == 217 && index == parts.length;
+         return index == groups * 31 && index == parts.length;
       }
 
       // 仅作本地缓存键。保留文件头、所有指令和符号映射，排除静态位图负载。

@@ -110,7 +110,10 @@ def pixels(src, *, mark_roles=True):
             "   import com.game.net.AssetItem;\n   import devlocal.BenchTrace;\n   import flash.utils.getTimer;",
         )
         for _, field, *_ in EFFECTS.values():
-            (statement,) = re.findall(r"return matches[^;\n]+ \? " + field + r" : null;", body)
+            if field == "DEFAULT_EFFECT":
+                statement = "return DEFAULT_EFFECT;"
+            else:
+                (statement,) = re.findall(r"return matches[^;\n]+ \? " + field + r" : null;", body)
             body = splice(
                 body,
                 statement,
@@ -163,9 +166,7 @@ def expected_assets(mode):
     keys = {"3001/1", "3002/1", "3506/1V490", ROLE}
     if mode == "battle":
         keys.update(("3004/1", "3006/1V1", "1001500/1"))
-    assets = Counter("assets/man/" + k + ".swf" for k in keys)
-    assets["assets/man/" + ROLE + ".swf"] = len(EFFECTS)
-    return assets
+    return Counter("assets/man/" + k + ".swf" for k in keys)
 
 
 def role_effects(worn):

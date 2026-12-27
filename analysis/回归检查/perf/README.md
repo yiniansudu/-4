@@ -12,7 +12,7 @@ $bench = 'analysis/回归检查/performance.py'
 $tools = 'analysis/回归检查/perf'
 python -B -X utf8 "$tools/check_timelines.py"
 Push-Location analysis/回归检查
-try { python -B -X utf8 -m unittest perf.test_cycles perf.test_cycle_reload perf.test_fire perf.test_stats perf.test_compare perf.test_frames perf.test_gpu perf.test_encounters perf.test_entry perf.test_replay perf.test_stagger perf.test_scenes perf.test_saves perf.test_trace_windows } finally { Pop-Location }
+try { python -B -X utf8 -m unittest perf.test_cycles perf.test_cycle_reload perf.test_fire perf.test_stats perf.test_compare perf.test_frames perf.test_gpu perf.test_encounters perf.test_entry perf.test_replay perf.test_role perf.test_stagger perf.test_scenes perf.test_saves perf.test_trace_windows } finally { Pop-Location }
 python -B -X utf8 $bench smoke
 python -B -X utf8 $bench battle --repeat 2
 python -B -X utf8 "$tools/summary.py"
@@ -204,7 +204,7 @@ $prefixes = (Read-Host '输入回退版 battle、dense 两个报告的前缀') -
 python -B -X utf8 "$tools/check_frames.py" --fallback --quick --check @prefixes
 ~~~
 
-六个常规素材在朱雀街合计 36 段、1458 个时间轴位置、853 个可沿用位置，未央宫为 17 段、712 个位置、328 个可沿用位置。另在两关用 2001，检查新建的 effect5_1（516），31 个位置、20 个可沿用。对应首次正常合计为 37/1489/873 和 18/743/348。按片段名、长度、静帧位置和实际检查的子节点数校验。相同总数不能掩盖替换或错位。--quick 要求确实发生提前否决并执行完整比较，在这两关应分别出现 562、419 次。回退构建只在测试副本让预期的键不等，两关应分别核实 7、4 次检查并且无静帧提示。报告分组检查要求同一构建。
+六个常规素材在朱雀街合计 36 段、1458 个时间轴位置、853 个可沿用位置，未央宫为 17 段、712 个位置、328 个可沿用位置。另在两关用 2001，检查新建的 effect5_1（516），31 个位置、20 个可沿用。再检查首次默认外观完整生成的 effect5（517），120 个位置、115 个可沿用。对应首次正常合计为 38/1609/988 和 19/863/463。按片段名、长度、静帧位置和实际检查的子节点数校验。相同总数不能掩盖替换或错位。--quick 要求确实发生提前否决并执行完整比较，在这两关应分别出现 562、419 次。回退构建只在测试副本让预期的键不等，两关应分别核实 7、4 次检查，含同一角色素材各一次并且无静帧提示。报告分组检查要求同一构建。
 
 ~~~powershell
 python -B -X utf8 "$tools/check_frames.py" --stale
@@ -216,6 +216,22 @@ python -B -X utf8 "$tools/check_frames.py" --stale --quick --check @prefixes
 --stale 只在角色第 3 帧使本次转换的临时对照引用失效。每个受检角色特效仅可沿用一次，然后停用，实际子对象保持不变。版本不符和引用变化是两种不同的测试。脚本严格匹配改写位置，代码结构变化时应重新审查插桩点。
 
 2001/1V500_1 的源文件 SHA-256 由 check_timelines.py 单独核实，核对符号、外层命令和默认部件第一帧的全部单子节点链。运行时的结构键保留脚本、映射、时间轴、静态形状的标签头和 ID 等内容，省略 JPEG3、Lossless2 及该素材非形变静态形状的具体绘图数据。这个键只作已知本地版本的过滤。它不能识别等长像素替换，不能替代原文件哈希、来源核实和逐帧检查。按相邻帧的实际矩形限制复用，子对象引用、数量、帧号或停止状态异常则从该帧起恢复绘制。条件只传给指定正向生成，不用于攻击框、受击框或换装重画。
+
+### 两条角色生成路径
+
+在仓库根目录沿用上面的 $tools。role_trace.py 的作用是检查已执行的转换与入口条件。它单独构建，和 check_frames.py 的原图检查不能混作同一个构建。
+
+~~~powershell
+python -B -X utf8 "$tools/role_trace.py"
+# 把生成的 SWF 路径传给 performance.py，用同一诊断版依次执行 smoke、battle、dense、field、gear、equipped、kitFire。
+$prefixes = (Read-Host '输入 battle、dense、field、gear、equipped 五个报告前缀') -split '\s+'
+$kit = Read-Host '输入 kitFire 前缀'
+python -B -X utf8 "$tools/role_trace.py" --check @prefixes --kit $kit
+~~~
+
+构建时 --before 只用于同时不含 516 和 517 两项的旧游戏源码副本，回读此前报告也要带 --before。--kit 可省略，仅用于回读。同轮 516 有 105 个直接部件，517 有 15 个。只有 516 已通过的同批资源、默认衣服和武器、同一定义域、draw_man 槽位符合且尚无完整绘制时才允许 517 沿用静帧。同一批只读取一次素材版本。通过 AssetItem、LoaderInfo、类表、类定义四个弱键确认来源，首次构造前清空，任何不符回退。验证默认首次、关内八步局部重画、城镇没有角色转换、重启穿装备的完整绘制。另用正常 check_frames.py 的诊断版跑 kitFire，再用 --quick --check 加该报告编号复算。两次进程应分别为 19/863/463 和 18/743/348，后者仅 516 符合条件。D35 的动作诊断另行执行。
+
+单独用 role_trace.py --missing 编译另一份诊断副本。按以上做法执行 smoke、battle 和 dense，用 role_trace.py --missing --check 后接两关报告前缀，核验 517 的完整对照、缺失四个键中任一个、再次取用和最终实际原绘制 120 次、170284 像素。缺失只在临时标记表内模拟，不修改素材和外观。
 
 ### 资源与 GPU 分开观察
 

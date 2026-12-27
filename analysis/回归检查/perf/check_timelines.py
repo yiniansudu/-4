@@ -109,7 +109,10 @@ def inspect(raw, required=(), *, vectors=False):
 # This is a separate, version-specific check. Animated children still fail static_children.
 ROLE = "2001/1V500_1"
 ROLE_HASH = "7b2978d9d84bcbfd56d7459a3d74edccc96d929e04bb769898a867d7589d74a3"
-EFFECTS = {"effect5_1": (516, "FRESH_EFFECT", 7, 31, 20)}
+EFFECTS = {
+    "effect5_1": (516, "FRESH_EFFECT", 7, 31, 20),
+    "effect5": (517, "DEFAULT_EFFECT", 1, 120, 115),
+}
 
 
 def initial_chain(symbol, definitions, seen=()):

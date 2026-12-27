@@ -120,7 +120,8 @@ package com.game.engine.utils
          {
             repeats = null;
          }
-         var parts:Vector.<DisplayObject> = repeats == StillFrames.FRESH_EFFECT ? new Vector.<DisplayObject>() : null;
+         var guardParts:Boolean = repeats == StillFrames.FRESH_EFFECT || repeats == StillFrames.DEFAULT_EFFECT;
+         var parts:Vector.<DisplayObject> = guardParts ? new Vector.<DisplayObject>() : null;
          var _loc22_:Rectangle = new Rectangle();
          var _loc24_:Sprite = new Sprite();
          _loc24_.addChild(param1);
