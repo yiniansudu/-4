@@ -72,6 +72,61 @@ def attribution(trace, start, end):
             print("明细", events[:25])
 
 
+def checked_saves(payload, log):
+    rows = payload["rows"]
+    if payload["overflow"] or len(rows) != log["result"]["writes"]:
+        raise ValueError("写入观测不完整")
+    end = 0
+    for row in rows:
+        if (
+            len(row) != 7
+            or not all(type(x) is int and x >= 0 for x in row)
+            or row[0] < end
+            or row[:6] != sorted(row[:6])
+        ):
+            raise ValueError("保存记录格式或时间顺序不符")
+        end = row[5]
+    if sum(x[6] for x in rows) != log["saveBytes"] or sum(x[5] - x[0] for x in rows) != log["saveMs"]:
+        raise ValueError("保存总量与报告不一致")
+    return rows
+
+
+def save_stages(rows, start, end):
+    """Clip each non-overlapping fileHandler segment to the frame (start, end]."""
+    if start > end:
+        raise ValueError("窗口逆序")
+    return [sum(max(0, min(end, r[i + 1]) - max(start, r[i])) for r in rows) for i in range(5)]
+
+
+def save_context(frames, marks, rows, origin):
+    print(
+        "保存次数与五段毫秒（验证、临时写、读回、校验及备份、替换）",
+        len(rows),
+        save_stages(rows, 0, rows[-1][5] if rows else 0),
+    )
+    for when, _, action, _ in marks:
+        if action[1] not in ("r3-wear", "gear-off") and action[1:] != ["key", "keyUp", 13]:
+            continue
+        if when + 1500 > frames[-1][0]:
+            continue
+        window = [(t, dt) for t, dt in frames if when < t <= when + 1500]
+        if not window:
+            raise ValueError("操作区间没有帧")
+        peak, dt = max(window, key=lambda v: v[1])
+        print(
+            "计划步骤、派发、窗口最大、该帧保存、窗口内保存分段",
+            action[0],
+            when,
+            dt,
+            sum(save_stages(rows, peak - dt, peak)),
+            save_stages(rows, when, when + 1500),
+        )
+    for index, (t, dt) in enumerate(frames, 1):
+        if t > origin and dt >= 100:
+            parts = save_stages(rows, t - dt, t)
+            print("长帧编号、结束、间隔、写入重叠、各段", index, t, dt, sum(parts), parts)
+
+
 def session(folder, log, detail):
     frames = read(folder / "frames.json")
     marks = read(folder / "marks.json")["steps"]
@@ -79,6 +134,8 @@ def session(folder, log, detail):
     origin = marks[2][0]
     if detail:
         print("时间戳、帧号、计划操作、累计写档", marks)
+        if "saveMs" in log:
+            save_context(frames, marks, checked_saves(read(folder / "saves.json"), log), origin)
         events = trace_events(folder)
         attribution(events, origin, frames[-1][0])
         if any(e[0] == "handKey" for e in events):
@@ -167,6 +224,15 @@ def describe(path, detail=False):
                 "派发后最长间隔",
                 first["window"]["worst"],
             )
+        if "casts" in run:
+            print(
+                "出生点施法的选关到生效/派发到生效/窗口最大 ms",
+                [(x["clickToCast"], x["delay"], x["window"]["worst"]) for x in run["casts"]],
+            )
+        if "mall" in run:
+            print("商城图标与翻页", run["mall"])
+        if "stagger" in run:
+            print("受击期间输入与恢复", run["stagger"])
         if "gpu" in run:
             print("GPU 引擎计数", run["gpu"])
         if "combat" in run:
