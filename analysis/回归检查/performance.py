@@ -18,6 +18,7 @@ import background_desktop as desktop
 import run as r
 from perf import monitor, scenes, stats, summary
 
+FIELD_PAGES = ("fieldLight", "fieldPacked")
 CYCLES = {"reentry": 2, "cross": 3, "long": 10, "endurance": 20}
 
 
@@ -195,14 +196,49 @@ def session(game, profile, steps, kind, report):
         assert {2, 6}.issubset({x["state"] for x in samples})
         log["townIdle"] = stats.metrics(frames, times[11300], times[27300])
         log["levelIdle"] = stats.metrics(frames, times[33000], times[49000])
-    if kind in ("pages", "lightbag", "packed"):
+    if kind == "mall":
+        assert not log["observations"]["closed"]
+        pages = r.load(dest / "shelves.json")
+        assert [s[0] for s in pages] == ["open", "items", *map(str, range(14))]
+        assert all(len(goods) == 9 for _, _, goods, _ in pages)
+        assert all(
+            sku > 0 and item == visible > 0 and ready == 1
+            for _, _, goods, _ in pages
+            for sku, item, visible, ready in goods
+        )
+        catalog = [tuple(entry[0] for entry in p[2]) for p in pages]
+        assert catalog[0] != catalog[1]
+        assert len(set(catalog[1:9])) == 8 and catalog[9:] == catalog[1:8][::-1]
+        assert all(
+            measured >= times[step[0]] and measured - times[step[0]] < 100
+            for (_, measured, _, _), step in zip(pages, [s for s in steps if s[1] == "shelf"])
+        )
+        for t, limit in ((11400, 250), (13600, 220)):
+            assert log["windows"][t]["n"] >= 15 and log["windows"][t]["worst"] <= limit
+        log["turn"] = stats.metrics(frames, times[16000], times[30100])
+        log["mall"] = dict(
+            itemIds=len({entry[1] for p in pages for entry in p[2]}),
+            icons=sum(len(p[2]) for p in pages),
+            reads=[p[3] for p in pages],
+        )
+    if kind in ("pages", "lightbag", "packed", *FIELD_PAGES):
         log["pages"] = dict(re.findall(r"\bbagpage (\w+) (\d+)", r.log(dest)))
-        assert log["pages"] == dict(first="1", last="8", back="1") and not log["observations"]["closed"]
-        log["turn"] = stats.metrics(frames, times[14000], times[21100])
+        expected = dict(first="1", last="8", back="1")
+        offset = 0
+        if kind in FIELD_PAGES:
+            offset = scenes.FIELD_DELAY
+            sequence = [*range(2, 9), *range(7, 0, -1)]
+            expected.update({"step" + str(i): str(page) for i, page in enumerate(sequence, 1)})
+            log["entry"] = stats.metrics(frames, times[11300], times[17000])
+            log["return"] = stats.metrics(frames, times[40600], times[45100])
+        assert log["pages"] == expected and not log["observations"]["closed"]
+        log["turn"] = stats.metrics(frames, times[14000 + offset], times[21100 + offset])
     if kind in (
         "battle",
         "first",
         "firstDense",
+        "cast",
+        "castDense",
         "finish",
         "defeat",
         "visual",
@@ -210,9 +246,11 @@ def session(game, profile, steps, kind, report):
         "whiff",
         "whiffShots",
         "contact",
+        "stagger",
         "dense",
         "upgrade",
         "burst",
+        "burstLong",
     ):
         samples = list(stats.actors(dest / "actors.csv"))
         log["combat"] = stats.combat(samples)
@@ -223,8 +261,8 @@ def session(game, profile, steps, kind, report):
         log["combat"]["firstEnemy"] = next(
             (x["t"] for x in samples if any(unit[1] > 0 for unit in x["enemies"].values())), None
         )
-        if kind in ("battle", "dense", "upgrade", "first", "firstDense"):
-            level = 3 if kind in ("dense", "firstDense") else 2
+        if kind in ("battle", "dense", "upgrade", "first", "firstDense", "cast", "castDense"):
+            level = 3 if kind in ("dense", "firstDense", "castDense") else 2
             log["arrival"] = stats.arrival(samples, evidence["control"], frames, times[11300], level)
         if kind in ("first", "firstDense"):
             assert log["combat"]["levels"] == [level]
@@ -234,6 +272,32 @@ def session(game, profile, steps, kind, report):
             log["firstMove"] = stats.first_move(
                 samples, frames, r.load(dest / "inputs.json"), log["arrival"], times[11300]
             )
+        if kind in ("cast", "castDense"):
+            assert log["combat"]["levels"] == [level]
+            assert log["observations"] == dict(left=False, town=True)
+            log["entry"] = stats.metrics(frames, times[11300], times[17100])
+            log["return"] = stats.metrics(frames, times[22500], times[27600])
+            log["casts"] = stats.first_cast(
+                samples,
+                frames,
+                r.load(dest / "inputs.json"),
+                log["arrival"],
+                log["combat"],
+                times[11300],
+                times[19200],
+            )
+        if kind == "stagger":
+            assert log["observations"] == dict(left=False, back=True)
+            log["stagger"] = stats.stagger(
+                samples,
+                frames,
+                r.load(dest / "inputs.json"),
+                evidence["control"],
+                log["combat"],
+                times[21700],
+                times[42000],
+            )
+            log["controls"] = stats.metrics(frames, times[21700], times[42000])
         if kind == "contact":
             assert log["observations"] == dict(left=False, back=True)
             assert log["combat"]["hurt"] and 5 in log["combat"]["states"]
@@ -276,7 +340,8 @@ def session(game, profile, steps, kind, report):
             assert sum(p[0].startswith("skill-") for p in poses) >= 3, "缺少技能关键帧"
             assert any(p[0].startswith("attack-") for p in poses), "缺少普攻关键帧"
             assert any(p[0] == "recovery" for p in poses), "缺少收招"
-        if kind == "burst":
+        if kind in ("burst", "burstLong"):
+            extra = scenes.BURST_EXTRA if kind == "burstLong" else 0
             assert log["observations"] == dict(left=False, back=True)
             assert log["combat"]["levels"] == [3] and log["combat"]["terminal"]
             assert log["combat"]["wushuang"] and log["combat"]["peakXp"] >= 10000
@@ -304,8 +369,8 @@ def session(game, profile, steps, kind, report):
             assert releases
             log["releases"] = releases
             log["entry"] = stats.metrics(frames, times[11300], times[16800])
-            log["controls"] = stats.metrics(frames, times[17500], times[204100])
-            log["return"] = stats.metrics(frames, times[205000], times[210000])
+            log["controls"] = stats.metrics(frames, times[17500], times[204100 + extra])
+            log["return"] = stats.metrics(frames, times[205000 + extra], times[210000 + extra])
         if kind == "defeat":
             death = [x for x in samples if x["state"] >= 0 and x["hp"] == 0]
             log["death"] = [[x["t"], x["frame"], x["state"]] for x in death[:1]]
@@ -326,8 +391,8 @@ def session(game, profile, steps, kind, report):
 
 
 def gear_test(game, mode, report):
-    capacity = mode in ("lightbag", "packed")
-    extra = 192 if mode == "packed" else 0
+    capacity = mode in ("lightbag", "packed", *FIELD_PAGES)
+    extra = 192 if mode in ("packed", "fieldPacked") else 0
     seed = scenes.gear_seed
     if capacity:
 
@@ -351,13 +416,19 @@ def gear_test(game, mode, report):
         )
 
     start = inventory()
-    field = mode == "field"
-    log = session(game, name, scenes.capacity() if capacity else scenes.gear(field), mode, report)
+    field = mode in ("field", *FIELD_PAGES)
+    if capacity:
+        steps = scenes.field_capacity() if field else scenes.capacity()
+    else:
+        steps = scenes.gear(field)
+    log = session(game, name, steps, mode, report)
     folder = r.APP / "sessions" / log["session"]
     if field:
         assert log["observations"]["town"] and not log["observations"]["left"]
-        live = stats.combat(list(stats.actors(folder / "actors.csv")))
-        assert live["levels"] == [2]
+        samples = list(stats.actors(folder / "actors.csv"))
+        live = stats.combat(samples)
+        assert live["levels"] == [2] and not live["hurt"]
+        assert not any(hp > 0 for row in samples for _, hp, *_ in row["enemies"].values())
     assert not log["observations"]["closed"] and not log["observations"]["closedAgain"]
     end = inventory()
     check = session(
@@ -508,13 +579,15 @@ def run_scene(game, mode, report):
             assert reload["observations"]["back"] and report["after"] == report["reload"]
         elif mode in CYCLES:
             session(game, r.profile(), scenes.cycles(CYCLES[mode], mode == "cross"), mode, report)
+        elif mode in ("cast", "castDense"):
+            session(game, r.profile(), scenes.cast(2 if mode == "cast" else 3), mode, report)
         elif mode in ("first", "firstDense"):
             session(game, r.profile(), scenes.first_move(2 if mode == "first" else 3), mode, report)
         elif mode in ("whiff", "whiffShots"):
             session(game, r.profile(), scenes.whiff(), mode, report)
-        elif mode in ("idle", "pages", "contact", "burst"):
+        elif mode in ("idle", "pages", "mall", "contact", "stagger", "burst", "burstLong"):
             session(game, r.profile(), getattr(scenes, mode)(), mode, report)
-        elif mode in ("gear", "field", "lightbag", "packed"):
+        elif mode in ("gear", "field", "lightbag", "packed", *FIELD_PAGES):
             gear_test(game, mode, report)
         elif mode == "bag":
             profile = r.profile(scenes.equip_seed)
@@ -627,18 +700,24 @@ def main():
             "battle",
             "first",
             "firstDense",
+            "cast",
+            "castDense",
             "bare",
             "bag",
             "gear",
             "field",
             "lightbag",
             "packed",
+            *FIELD_PAGES,
             *CYCLES,
             "idle",
             "pages",
+            "mall",
             "contact",
+            "stagger",
             "dense",
             "burst",
+            "burstLong",
             "upgrade",
             "items",
             "finish",

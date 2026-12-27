@@ -158,6 +158,19 @@ def first_move(level):
     ]
 
 
+def cast(level):
+    # First skill on the very first controllable frame. Repeat after the normal cooldown.
+    return r.BASE + [
+        r.click(11300, "s" + str(level)),
+        [11500, "perf", True, level, 85],
+        r.obs(17100, "left", TOWN),
+        *key(19200, 85, 350),
+        [22500, "key", "keyUp", 13],
+        r.obs(27600, "town", TOWN),
+        [28300, "exit"],
+    ]
+
+
 def whiff():
     return r.BASE + [
         r.click(11300, "s2"),
@@ -223,6 +236,28 @@ def capacity():
     ]
 
 
+FIELD_DELAY = 6700
+
+
+def field_capacity():
+    """Same inventory and wear actions as capacity(), from the empty spawn point."""
+    steps = r.BASE + [r.click(11300, "s2"), [11600, "perf", True], r.obs(17000, "left", TOWN)]
+    page = 0
+    for stamp, *action in capacity()[len(r.BASE) : -1]:
+        when = stamp + FIELD_DELAY
+        if action == ["click", "btn_bb"]:
+            action = ["key", "keyUp", 67]
+        steps.append([when, *action])
+        if "btn_next" in action or "btn_prev" in action:
+            page += 1
+            steps.append([when + 200, "bagpage", "step" + str(page)])
+    return steps + [
+        [40600, "key", "keyUp", 13],
+        r.obs(45100, "town", TOWN),
+        [46400, "exit"],
+    ]
+
+
 OVER = "modules.gameover::GameOverModule"
 
 
@@ -263,15 +298,22 @@ def finish():
     ]
 
 
-def burst():
+BURST_EXTRA = 22500
+
+
+def burst(extra=0):
     steps = r.BASE + [r.click(11300, "s3"), [11600, "perf", True], r.obs(16800, "left", TOWN)]
-    steps.extend([[t, "pursue", False, False] for t in range(17500, 204000, 225)])
+    steps.extend([[t, "pursue", False, False] for t in range(17500, 204000 + extra, 225)])
     return steps + [
-        [204100, "pursue", True, False],
-        [205000, "key", "keyUp", 13],
-        r.obs(210000, "back", TOWN),
-        [211000, "exit"],
+        [204100 + extra, "pursue", True, False],
+        [205000 + extra, "key", "keyUp", 13],
+        r.obs(210000 + extra, "back", TOWN),
+        [211000 + extra, "exit"],
     ]
+
+
+def burstLong():
+    return burst(BURST_EXTRA)
 
 
 def visual():
@@ -287,6 +329,40 @@ def visual():
         ]
     )
     return sorted(steps, key=lambda a: a[0])
+
+
+def stagger():
+    # Walk up to the enemies, then press U once during an observed hit reaction.
+    return r.BASE + [
+        r.click(11300, "s3"),
+        [11500, "perf", True],
+        r.obs(17100, "left", TOWN),
+        *key(17600, 68, 3400),
+        [21700, "watch-hurt"],
+        [42000, "checkpoint"],
+        [42500, "key", "keyUp", 13],
+        r.obs(47600, "back", TOWN),
+        [48300, "exit"],
+    ]
+
+
+def mall():
+    steps = r.BASE + [
+        r.click(11400, "btn_sc"),
+        [13200, "shelf", "open"],
+        r.click(13600, "btn_dj"),
+        [15400, "shelf", "items"],
+    ]
+    for i in range(14):
+        when = 16000 + 1000 * i
+        button = "btn_next" if i < 7 else "btn_prev"
+        steps += [r.nth(when, r.MALL, button), [when + 800, "shelf", str(i)]]
+    return steps + [
+        [30100, "checkpoint"],
+        r.nth(30400, r.MALL, "btn_close"),
+        r.obs(32100, "closed", r.MALL),
+        [32600, "exit"],
+    ]
 
 
 def contact():

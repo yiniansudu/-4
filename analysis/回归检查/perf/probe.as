@@ -5,6 +5,10 @@ private var manager:Object;
 private var roleType:Class;
 private var recording:Boolean;
 private var firstLevel:int;
+private var firstKey:uint=68;
+private var lockProbe:Boolean;
+private var priorLife:int;
+private var releaseSkillAt:int;
 private var releaseDirectionAt:int;
 private var count:int;
 private var actorIDs:Dictionary = new Dictionary(true);
@@ -31,6 +35,8 @@ private function markStep(a:Array):void {
       var diagnostic:Object=domain.getDefinition("devlocal.BenchTrace");
       if("snapshot" in diagnostic) diagnostic.snapshot();
    }
+   if(a[1]=="watch-hurt") lockProbe=true;
+   if(a[1]=="shelf") readShelf(a[2]);
    if(a[1]=="gear-state") readGear(a[2]);
    if(a[1]=="gear-off") {
       var panel:DisplayObject=find(stage,"modules.backPack::BackPackModule");
@@ -42,11 +48,34 @@ private function markStep(a:Array):void {
    if(a[1]=="perf") {
       recording = Boolean(a[2]);
       if(a.length>3) firstLevel=int(a[3]);
+      if(a.length>4) firstKey=uint(a[4]);
       if(recording && !manager) {
          manager = domain.getDefinition("models.managers.BattleModelManager")["getIns"]();
          roleType = domain.getDefinition("viewers.entitys.man.RoleEntity") as Class;
       }
    }
+}
+
+private var shelves:Array = [];
+
+private function readShelf(label:String):void {
+   var t:int=getTimer();
+   var shop:DisplayObjectContainer=find(stage,"modules.mall::MallModule") as DisplayObjectContainer;
+   if(!shop) throw new Error("Missing mall");
+   var goods:Array=[];
+   for(var i:int=0; i<shop.numChildren; ++i) {
+      var view:Object=shop.getChildAt(i);
+      if(!view.visible || !("getBuyItems" in view)) continue;
+      for each(var slot:Object in view.getBuyItems()) {
+         if(!slot.visible || !slot.mallVo) continue;
+         var prop:Object=find(slot,"modules.utils.prop::Prop");
+         var image:Bitmap=prop && prop.numChildren ? prop.getChildAt(0) as Bitmap : null;
+         var loaded:Boolean=prop && prop.hasIcon && image && image.visible && image.alpha>0 &&
+            image.bitmapData && !image.bitmapData.getColorBoundsRect(0xff000000,0,false).isEmpty();
+         goods.push([slot.mallVo.id,slot.mallVo.itemId,prop ? prop.ID : -1,int(loaded)]);
+      }
+   }
+   shelves.push([label,t,goods,getTimer()-t]);
 }
 
 private function readGear(label:String):void {
@@ -141,14 +170,26 @@ private function sampleFrame(now:int):void {
       samples[count++]=unit ? unit.x : -1;
       samples[count++]=unit ? unit.y : -1;
    }
-   // Only the two first-move scenarios arm this one-shot internal key.
+   if(lockProbe && player && level && level.id==3) {
+      var currentLife:int=player.userVo.hp;
+      if(priorLife>currentLife && currentLife>0 && player.currentActionState==5 && control==0) {
+         lockProbe=false;
+         releaseSkillAt=now+180;
+         sendInput(85,true);
+      }
+      priorLife=currentLife;
+   } else if(releaseSkillAt && now>=releaseSkillAt) {
+      releaseSkillAt=0;
+      sendInput(85,false);
+   }
+   // First-action scenarios arm a single internal press, without retry.
    if(firstLevel && level && level.id==firstLevel && control==1) {
       firstLevel=0;
       releaseDirectionAt=getTimer()+600;
-      sendInput(68,true);
+      sendInput(firstKey,true);
    } else if(releaseDirectionAt && now>=releaseDirectionAt) {
       releaseDirectionAt=0;
-      sendInput(68,false);
+      sendInput(firstKey,false);
    }
 }
 
@@ -159,6 +200,7 @@ private function flushPerf():void {
    }
    dump("saves.json",JSON.stringify({overflow:fileHandler.truncated,rows:fileHandler.saves}));
    if(inputs.length) dump("inputs.json",JSON.stringify(inputs));
+   if(shelves.length) dump("shelves.json",JSON.stringify(shelves));
    if(wardrobe.length) dump("gear.json",JSON.stringify(wardrobe));
    dump("combat.json",JSON.stringify({terminal:terminal,status:statusRows,rewards:rewards,control:controlRows}));
    dump("marks.json",JSON.stringify({steps:marks,clocks:clocks,overflow:overflow,end:getTimer()}));

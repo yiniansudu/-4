@@ -1,0 +1,58 @@
+"""Exercise the command sequences without launching a game."""
+
+import json
+import subprocess
+import unittest
+
+from perf import scenes
+from perf.encounters import WINDOWS
+
+
+class ScriptTest(unittest.TestCase):
+    def test_increasing_steps(self):
+        for script in (
+            scenes.burst,
+            scenes.burstLong,
+            scenes.field_capacity,
+            scenes.stagger,
+            scenes.mall,
+            lambda: scenes.cast(2),
+            lambda: scenes.cast(3),
+        ):
+            steps = script()
+            with self.subTest(script=script):
+                self.assertTrue(all(x[0] < y[0] for x, y in zip(steps, steps[1:])))
+                self.assertEqual(steps[-1][1:], ["exit"])
+
+    def test_extended_burst(self):
+        short, long = scenes.burst(), scenes.burstLong()
+        self.assertEqual(long[: len(short) - 4], short[:-4])
+        self.assertEqual(len(long) - len(short), 100)
+        self.assertEqual(long[-4:], [[t + 22500, *args] for t, *args in short[-4:]])
+        for name, steps in (("burst", short), ("burstLong", long)):
+            commands = [s for s in steps if s[1] == "pursue"]
+            self.assertEqual((commands[0][0], commands[-1][0]), WINDOWS[name])
+            self.assertTrue(all(s[2:] == [False, False] for s in commands[:-1]))
+            self.assertTrue(all(b[0] - a[0] == 225 for a, b in zip(commands[:-2], commands[1:-1])))
+            # Allow room for the other arguments within the Windows command line limit.
+            arg = json.dumps(steps, separators=(",", ":"))
+            self.assertLess(len(subprocess.list2cmdline([arg])), 31000)
+
+    def test_capacity_in_battle(self):
+        steps = scenes.field_capacity()
+        changes = [s for s in steps if s[1] == "nth" and s[-2] in ("btn_next", "btn_prev")]
+        self.assertEqual([s[-2] for s in changes], ["btn_next"] * 7 + ["btn_prev"] * 7)
+        checks = [s for s in steps if s[1] == "bagpage" and s[2].startswith("step")]
+        self.assertEqual(
+            checks, [[s[0] + 200, "bagpage", "step" + str(i)] for i, s in enumerate(changes, 1)]
+        )
+        self.assertEqual([s[-1] for s in steps if s[1] == "r3-wear"], scenes.GEAR[:2])
+        self.assertEqual([s[-1] for s in steps if s[1] == "key"], [67, 67, 13])
+        self.assertEqual(
+            [s for s in steps if s[1] == "gear-state"],
+            [
+                [t + scenes.FIELD_DELAY, *args]
+                for t, *args in scenes.capacity()
+                if args[0] == "gear-state"
+            ],
+        )

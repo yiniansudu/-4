@@ -12,7 +12,7 @@ $bench = 'analysis/回归检查/performance.py'
 $tools = 'analysis/回归检查/perf'
 python -B -X utf8 "$tools/check_timelines.py"
 Push-Location analysis/回归检查
-try { python -B -X utf8 -m unittest perf.test_stats perf.test_compare perf.test_frames perf.test_gpu perf.test_encounters perf.test_entry } finally { Pop-Location }
+try { python -B -X utf8 -m unittest perf.test_stats perf.test_compare perf.test_frames perf.test_gpu perf.test_encounters perf.test_entry perf.test_replay perf.test_stagger perf.test_scenes perf.test_saves } finally { Pop-Location }
 python -B -X utf8 $bench smoke
 python -B -X utf8 $bench battle --repeat 2
 python -B -X utf8 "$tools/summary.py"
@@ -24,6 +24,19 @@ python -B -X utf8 "$tools/summary.py"
 - `EclipseTemurin-JRE-21.0.13/bin/java.exe`。
 - `Apache-Flex-SDK-4.16.1/apache-flex-sdk-4.16.1/lib/mxmlc.jar`。
 - `FFDec/flashlib/airglobal.swc`，需与 AIR 30 编译接口一致。
+
+## 一条命令对照原探索版
+
+同一终端配置好上述工具后，从仓库根目录选择一条执行。每次使用原探索版 S 与当前检出的 ExplorerGameFile，按 AB、BA、AB 跑三对独立进程，输出报告编号、工作量、各对差与中位数。每次游戏结束都要经过已有的控制器退出、保护与会话检查。失败会停止，不会改用前台。可在命令末尾追加 `--pairs 2` 至 `--pairs 5` 调整次数。
+
+~~~powershell
+python -B -X utf8 analysis/回归检查/perf/replay.py first
+python -B -X utf8 analysis/回归检查/perf/replay.py firstDense
+python -B -X utf8 analysis/回归检查/perf/replay.py battle
+python -B -X utf8 analysis/回归检查/perf/replay.py dense
+~~~
+
+first、firstDense 的重点是从选关到实际右移。对照从原始帧、角色记录、可控标记与内部按键重算，要求按住窗口中每帧都有同一关的存活角色。battle、dense 检查常规战斗。复跑脚本只读取本地 Git 的 8ab0db11 里的原探索 SWF，核对完整 SHA-256，保存到唯一的 builds/reference-* 目录。历史深度不足时需有包含该提交的本地仓库。不会访问远端、切换工作树或替换正式入口。配对结果分开解释，不能把死亡数和实际用蓝次数不同的场次当作相同战斗负载。
 
 ## 重建同工具链两版
 
@@ -65,7 +78,7 @@ python -B -X utf8 "$tools/compare.py" --baseline $sha @prefixes
 python -B -X utf8 "$tools/summary.py" --detail $prefixes[0]
 ```
 
-比较器按报告顺序展开每个 `--repeat`，将相邻两轮配成一对，固定差为 B−A。要求保护无变化、版本恰好两种、同模式、同夹具、系统/Python/DPI 与步骤一致、每对 A/B 各一、会话不重复。检查主流程和原始帧摘要。比较分支记录的驱动源文件摘要，早期报告无此字段时仍需按版本核对驱动。编译后的测试壳哈希会随构建变化。报告保留所有轮次，工作量不匹配时不能推断战斗阶段的效果。仅支持 `battle` 和 `dense` 的无探针计时。重载、装备、截图和长测须分开解读。
+比较器按报告顺序展开每个 `--repeat`，将相邻两轮配成一对，固定差为 B−A。要求保护无变化、版本恰好两种、同模式、同夹具、系统/Python/DPI 与步骤一致、每对 A/B 各一、会话不重复。检查主流程和原始帧摘要。比较分支记录的驱动源文件摘要，早期报告无此字段时仍需按版本核对驱动。编译后的测试壳哈希会随构建变化。报告保留所有轮次，工作量不匹配时不能推断战斗阶段的效果。仅支持 `first`、`firstDense`、`battle` 和 `dense` 的无探针计时。自动比较要求控制器及工作进程均有明确的退出码 0。重载、装备、截图和长测须分开解读。
 
 ## 操作和无效样本
 
@@ -77,14 +90,18 @@ python -B -X utf8 "$tools/summary.py" --detail $prefixes[0]
 |whiff、whiffShots|向左至边界，空场普攻和两次 U，要求无活敌、无受击、实际扣蓝。后者按动作帧单独截图，不计时|
 |idle、contact|城镇和关内静置、移动、跳跃。另一轮接敌后不出招，核对受击与掉血|
 |first、firstDense|朱雀街、未央宫首次看到可控角色时，游戏内部按下 D 一次，约 600 ms 后释放。核实待机、移动、右移、回图|
+|cast、castDense|朱雀街、未央宫出生点原地首次可控即派发一次 U，按计划在 19200 ms 再放。完整观察区段无活敌、命中与受击，两次均须在 1.5 秒内出现动作 72 且真实耗蓝 19|
+|stagger|未央宫接敌后在掉血、受击动作 5 且不可操作时只按一次 U。须核对按下、松开和恢复可控，另报 1.5 秒内是否真的施法|
 |battle、dense|朱雀街和未央宫。行走、跳跃、普攻、两次 U、开关背包、回图。用实际关卡、角色移动、敌人、掉血或死亡、连击、技能挂接状态与耗蓝核对|
 |bare、visual|相同操作，前者关掉角色观察以估计开销，后者保留六处截图与显示树。两者都不纳入交付对照|
-|burst|未央宫按在场敌人决定移动、普攻和技能，自然蓄力后发空格。需达到阈值、归零、实际无双开启和持续期结束|
+|burst、burstLong|未央宫按在场敌人决定移动、普攻和技能，自然蓄力后发空格。需达到阈值、归零、实际无双开启和持续期结束（至少 14 秒）。长版只增加 100 次追击决策，退出及检查向后平移 22.5 秒|
 |finish、defeat|朱雀街自然通关、万佛朝阁自然阵亡。都要读结束面板和 result、回图，再开一个进程验证库存、灵魂、等级、经验与通关次数。含截图|
 |upgrade|把匿名起点设为 6 级 699 经验，核对战斗升级、保存和重启|
 |bag、pages、items|两件时装和重载，装备页 1→8→1，或原有五条单件/批量物品及重载检查|
 |gear、field|城镇或关内空场，穿第一套、换第二套、卸下两件、再穿第一套，重开面板并重载。核对战力、属性、背包实体、装备、BUFF、灵魂|
 |lightbag、packed|4 或 196 件装备，翻页、穿一套、关闭、重开和重载。装备实体编号唯一|
+|fieldLight、fieldPacked|相同 4 / 196 件装备，在朱雀街出生点用 C 开包，逐次核对 1→8→1，穿戴、重开、回图、重启。关内版本要求无受击和存活敌人|
+|mall|商城首开、道具页、7 次下一页和 7 次上一页。核对每次 9 件商品、返回顺序和非全透明图标，关闭。检查记录在 shelves.json，不购买|
 |reentry、cross、long、endurance|同进程进关、使用 U、回图、开关背包和静置。分别为 2 圈、关卡 2→3→2、10 圈或 20 圈。检查每圈消耗和实际地图|
 
 `run.profile` 每次从仓库的 `fixtures/角色样例.json` 创建全新测试档，只有重载检查复用同一档。具体变换与时间表在 `scenes.py`、`performance.py` 和 `run.items`。不控制随机数。`pursue` 的实际选择记录在 `inputs.json`。未达到要求的施法、受击、胜负和升级不作成功事件，单个事件缺失即使其余阶段通过也须另标。读档失败、内容异常、保护变化或错误退出不能当作通过。控制器打印总退出码，原始结果以本次报告为准。
@@ -93,9 +110,13 @@ poses 使用 battle 的相同输入，在独立的测试壳中按角色实际动
 
 ### 核对首次操作
 
-在 battle、dense、upgrade、first、firstDense 中，当前驱动计划选关后 200 ms 开始观察角色。必须实际记录角色未出现帧、角色出现帧和可控帧。入场报告 arrival 的 before 为之前观察的无角色帧数，appearance、enabled 相对选关，frame 为应用内首次观察到可控标志的帧号。所有数字都来自实际执行记录。早期 81e9aeba 及之前的 battle 和 dense 计划 1700 ms 才启用，缺失出现前记录时只能视作时间上界，不能和新版直接配对。应用帧间隔始终从启动时记录。
+在 battle、dense、upgrade、first、firstDense、cast 和 castDense 中，当前驱动计划选关后 200 ms 开始观察角色。必须实际记录角色未出现帧、角色出现帧和可控帧。入场报告 arrival 的 before 为之前观察的无角色帧数，appearance、enabled 相对选关，frame 为应用内首次观察到可控标志的帧号。所有数字都来自实际执行记录。早期 81e9aeba 及之前的 battle 和 dense 计划 1700 ms 才启用，缺失出现前记录时只能视作时间上界，不能和新版直接配对。应用帧间隔始终从启动时记录。
 
 用 `python -B -X utf8 $bench first` 或 `python -B -X utf8 $bench firstDense` 核对首次操作。两者只在专用测试壳首个可控采样、该关卡和指定角色上发一次内部按键，保留 inputs.json。firstMove.sent 从选关算至按下，move、shift 从按下算至状态 2、横坐标增加，clickToMove、clickToShift 从选关算起。保留 x0、x1、按住时长与派发后 1.5 秒的应用帧统计。未送达时不补按、不用标志代替响应。常规 battle / dense 仍按固定序列测试两次 U。
+
+cast、castDense 用同一触发条件派发首次 U，第二次用固定按键步骤。casts 中每项的 delay 是派发到首次确认耗蓝和动作 72 的毫秒数，clickToCast 是选关到该动作。stagger 中的 recovery 是受击期按下 U 到下一次可控标记的时间，不能当成施法延迟。配合 key_trace 查按键实际走到哪个分支。
+
+商城和关内翻页用独立时间表。商城在打开与首切道具后各查 1.5 秒，不少于 15 个间隔，最长分别不得超过 250 和 220 ms，之后每秒翻一页。shelves.json 各项为步骤、读取起点、格子数据、读取用时，格子数据依次是销售条目、商品 ID、图标所属物品 ID、是否可见且位图非空。关内两种容量均按 400 ms 间隔翻页，点击后 200 ms 读取实际页码。上述读取都有观察开销，不与省略检查的场次相减。
 
 ## 证据口径
 
@@ -108,6 +129,14 @@ poses 使用 battle 的相同输入，在独立的测试壳中按角色实际动
 ## 诊断副本
 
 在根目录分别运行 `python -B -X utf8 analysis/回归检查/perf/脚本名.py`。`diagnose` 用于进关与逐对比较，`resource_trace` 用于反复重进与存量，`combat_trace` 用于逐阵营、技能、AI、BUFF 和背包观察，`check_frames` 对有提示的动画再绘一次原画，按相邻原图的全图比较核验输出共享关系，并复核被提前否决的位图。它们仅向新建的 `builds/trace-*` 源码副本插桩。按程序输出的路径显式给 `--build`，先冒烟再跑对应场景。`trace.json` 每组五项为标签、起止毫秒、明细、附加计数。`summary.py --detail` 可核对阶段。`check_timelines.py` 只读审计六个素材、版本、时间轴及静帧表。修改素材必须重新审查脚本、嵌套时间轴、原画和回退条件。
+
+### 输入与位图工作量
+
+分别用 python -B -X utf8 "$tools/key_trace.py" 与 python -B -X utf8 "$tools/raster_trace.py" 创建独立诊断文件。给 performance.py 指定对应的 --build，每版先跑 smoke。
+
+- 输入诊断用 stagger、dense。把 inputs.json 的按键 85 与 trace.json 的 handKey、roleDown、locked 及实际耗蓝逐条核对。locked 只在原不可控判断提前返回时记一笔。键到达处理器与技能被接受要分开计数。
+- 位图诊断用 battle、dense、upgrade、gear、field。按 entry、resource、role、remain 的起止定位资源，同一次 raster 的末项是原时间轴帧数，对应 work 末两项是实际 draw 次数和像素数。bounds、dedup、assetKey 和上述阶段有嵌套，不能把全部耗时相加。像素数为绘制矩形的面积之和，不代表 GPU 时间或显存占用。
+- 两种诊断只生成源码副本，不改变检出目录的游戏代码。不要把带 trace 的轮次与无探针版本配成收益对照。
 
 ### 怎样确认检查确实执行了
 
@@ -134,8 +163,9 @@ python -B -X utf8 "$tools/check_frames.py" --fallback --quick --check @prefixes
 
 ## 从原始帧复核伤害和慢帧
 
-在仓库根目录运行 `python -B -X utf8 analysis/回归检查/perf/encounters.py 报告前缀1 报告前缀2`。只读同机已有会话。接受无额外观察的 battle、dense、burst、contact、upgrade 和 whiff，按顺序每场输出一行 JSON，自动略过升级后的重载段。检查人物帧和应用帧对齐、耗蓝时点、操作窗口、死亡前一帧身份和保护结果。
+在仓库根目录运行 `python -B -X utf8 analysis/回归检查/perf/encounters.py 报告前缀1 报告前缀2`。只读同机已有会话。接受无额外观察的 battle、dense、burst、burstLong、contact、upgrade 和 whiff，按顺序每场输出一行 JSON，自动略过升级后的重载段。检查人物帧和应用帧对齐、耗蓝时点、操作窗口、死亡前一帧身份和保护结果。
 
+- `--drops` 仅用于 battle、dense、upgrade。比较两条掉落同步记录、夹具的初始装备和会话内 previous.json 的逐 ID 件数。仅接受已核实的两种装备 200001001、201001001 或空列表，其他物品需单独核查。备份不等于关卡结束后最终保存，仍需重启检查。
 - `targets` 按应用帧号和敌人实例去重。敌人仍在列表时的掉血，与对一帧前对象的死亡核对可能同时发生。这是观察到的受损目标次数，不能当作逻辑判定回调数或单个伤害数值。
 - `windows` 以操作段内的单目标受损帧、多目标受损帧、角色掉血帧为中心，各取前后 500 ms。按右端点计入整帧，同类重叠窗口取并集，三类之间可以重叠。events 是该类帧数，ms 和 n 是选中间隔的时长之和与条数，quantiles 为 p50/p95/p99/最大，counts 和 perMinute 为 ≥50 和 ≥100 数量、频率。无此类事件返回 null。
 - `U` 只看固定两次按键。从实际派发到动作 72 同时掉蓝，缺少记录为 null。around 从生效点前后各取 1.5 秒，targets 为生效后 1.5 秒内受损的不同对象数。时间相邻不证明某个技能造成这些伤害。追击时由脚本动态派发，另查 inputs.json。
@@ -144,6 +174,10 @@ python -B -X utf8 "$tools/check_frames.py" --fallback --quick --check @prefixes
 ### 升级与装备属性诊断
 
 `level_trace.py` 在独立副本记录死亡和掉落、加经验、等级变化、角色与装备属性刷新、状态快照、场景 BUFF、HUD 和五种通知。单独构建后，依次测该文件的 smoke、battle、upgrade 和需要的 gear 或 field，使用 `summary.py --detail` 核对。trace.json 内 updateExp 末两项为角色 ID 和等级差，levelNotice 为通知名和当次观察者副本长度。入口时间包含下级调用，不可相加。核实同一帧的 rewards 和写入记录，区分生命变化、经验、实际升级和重载。不要把诊断版当作性能计时轮。
+
+### 检查写入与慢帧的交集
+
+运行 python -B -X utf8 "$tools/summary.py" --detail 报告前缀。核对每次保存的六个时间戳、字节数、次数及合计，再列出所有 ≥100 ms 帧内的验证、临时写、读回、旧文件校验和备份、替换五段。每个穿脱或回车操作另输出派发后 1.5 秒的最大间隔、该帧与写入的交集，末项为整个 1.5 秒窗口内的保存分段。三者不能相加。最大间隔按帧结束点归窗，写入交集按端点裁切。
 
 ### 回图和离线响应
 
