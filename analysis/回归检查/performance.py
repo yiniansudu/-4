@@ -691,6 +691,10 @@ def run_scene(game, mode, report):
                 report["after"]["spirit"],
             )
             assert reload["observations"]["back"] and report["after"] == report["reload"]
+        elif mode == "cycleReload":
+            from perf import cycle_reload
+
+            cycle_reload.reload_copy(game, report, session)
         elif mode in CYCLES:
             session(game, r.profile(), scenes.cycles(CYCLES[mode], mode == "cross"), mode, report)
         elif mode in ("cast", "castDense", "rush", "rushDense"):
@@ -758,12 +762,14 @@ def select(launcher, build):
     return source.name, digest
 
 
-def worker(name, path, mode, build, repeat, gpu, tree):
+def worker(name, path, mode, build, repeat, gpu, tree, from_cycle):
     if not name.startswith(desktop.PREFIX) or desktop.thread_desktop() != name:
         raise RuntimeError("私有桌面校验失败")
     if path.parent != r.SANDBOX / "reports" or path.name != name + ".json":
         raise RuntimeError("报告路径错误")
     report = dict(mode=mode, desktop=name, ok=False, gpuProbe=gpu, treeProbe=tree)
+    if from_cycle:
+        report["fromCycle"] = from_cycle
     with path.with_suffix(".log").open("x", encoding="utf-8", buffering=1) as log:
         sys.stdout = sys.stderr = log
         try:
@@ -832,6 +838,7 @@ def main():
             "packed",
             *FIELD_PAGES,
             *CYCLES,
+            "cycleReload",
             "idle",
             "pages",
             "mall",
@@ -859,8 +866,14 @@ def main():
         "--gpu", action="store_true", help="单独观察本次 ADL 的 GPU 引擎计数，不参加配对"
     )
     parser.add_argument("--tree", action="store_true", help="单独采样 ADL 线程和进程树，不参加配对")
+    parser.add_argument("--from-cycle", help="同一版本已完成的 endurance 或 soak 报告前缀")
     parser.add_argument("--worker", nargs=2)
     args = parser.parse_args()
+    if args.mode == "cycleReload":
+        if not re.fullmatch("[a-f0-9]{8,32}", args.from_cycle or "") or args.repeat != 1:
+            parser.error("cycleReload 需要 --from-cycle 加唯一的长测报告前缀，每次仅核对一份")
+    elif args.from_cycle is not None:
+        parser.error("--from-cycle 仅用于 cycleReload")
     if args.tree and (args.gpu or args.mode == "smoke"):
         parser.error("--tree 单独使用，且不适用于冒烟")
     if args.gpu and args.mode not in ("battle", "dense"):
@@ -878,6 +891,7 @@ def main():
             args.repeat,
             args.gpu,
             args.tree,
+            args.from_cycle,
         )
     with r.run_lock():
         protected = r.protected_paths()
@@ -903,6 +917,8 @@ def main():
             cmd.append("--gpu")
         if args.tree:
             cmd.append("--tree")
+        if args.from_cycle:
+            cmd.extend(["--from-cycle", args.from_cycle])
         if args.build:
             cmd.extend(["--build", args.build])
         code = 1

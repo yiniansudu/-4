@@ -12,7 +12,7 @@ $bench = 'analysis/回归检查/performance.py'
 $tools = 'analysis/回归检查/perf'
 python -B -X utf8 "$tools/check_timelines.py"
 Push-Location analysis/回归检查
-try { python -B -X utf8 -m unittest perf.test_cycles perf.test_fire perf.test_stats perf.test_compare perf.test_frames perf.test_gpu perf.test_encounters perf.test_entry perf.test_replay perf.test_stagger perf.test_scenes perf.test_saves perf.test_trace_windows } finally { Pop-Location }
+try { python -B -X utf8 -m unittest perf.test_cycles perf.test_cycle_reload perf.test_fire perf.test_stats perf.test_compare perf.test_frames perf.test_gpu perf.test_encounters perf.test_entry perf.test_replay perf.test_stagger perf.test_scenes perf.test_saves perf.test_trace_windows } finally { Pop-Location }
 python -B -X utf8 $bench smoke
 python -B -X utf8 $bench battle --repeat 2
 python -B -X utf8 "$tools/summary.py"
@@ -221,6 +221,7 @@ python -B -X utf8 "$tools/check_frames.py" --stale --quick --check @prefixes
 
 - resource_trace.py --buffers 在 --owners 的插桩基础上增加版本检查诊断。用生成物先跑 smoke，再跑 cross。summary.py --detail 列出 keyMemory，先核对每次匹配、输入位置、复制与结构字节。每个事件的明细为 URL、原长、复制长、结束长度、提取长、原位置及结束位置，随后是六组 System.totalMemoryNumber 和 System.freeMemory，分别在读取 loaderInfo.bytes 之前和之后、复制后、提取后、哈希前、哈希后取样。相邻差分累加按 total 和 free 分列，单位字节。inventory 的 born 与 live 中 keyCopy 为临时副本累计创建数和采样时弱键可见数。各次分配不能直接相加当作驻留或泄漏，不能跨构建用插桩时长判断收益。
 - `performance.py soak` 单进程约 21 分钟。每轮取从 closed 到 checkpoint 的静置窗。建议按连续每十圈比较 wsMiB、privateMiB、heapKiB 和 handles 的中位，同时复查每圈 whole.over100 和回图帧与写入重叠。测试壳保留帧、操作及死亡记录至进程退出，比较同样长度、相同采样的两组。不按工作集单项判断泄漏。
+- `performance.py cycleReload --from-cycle <报告前八位>` 单独验证已完成的 endurance 或 soak 干净计时轮。使用当次同版的构建（若非默认，请加同一 --build 参数）。必须保留 sandbox 中自动生成的匿名档、前一备份和关联记录。会先从原始记录复核长测，再按会话日志定位匿名档，只读核对末次经验、长度和备份。将末档复制到全新随机名，单独重启进城核对经验、灵魂、装备、技能、背包及关卡记录。原始文件保持不动，不接受任意存档路径，不用于配对计时。
 - resource_trace.py --owners 在诊断副本记录构造数、弱引用可见数及 Juggler、BUFF、加载器等存量。运行该版本的 endurance 后检查 trace.json 中每个 inventory。弱键可见包含未被自然回收的对象。报告会给出有无持续增加的线索，不能只靠弱键或工作集认定泄漏。
 - performance.py gear --tree 单独观察本次 ADL 的线程数和进程树。每秒读取一次 Windows 父子进程关系快照，核对已持有的 ADL 进程句柄、PID 与创建时刻，丢弃跨进程结束的快照。tree.json 的 rows 每行是 ADL 启动后的毫秒、线程数、后代与采样开销毫秒。后代每行是 PID、父 PID、线程数、类型。仅保留本次 ADL 对应的关系，非已知类型只标 other。父 PID 是采样时的关系线索，可能错过短进程或有 PID 重用，不将后代 CPU 计入游戏，不能与 --gpu 同时使用。compare 和 encounters 均拒收附带此观察的轮次。
 - performance.py battle --gpu 或 dense --gpu 单独观察 Windows GPU Engine 计数器，需要系统提供可读的 PDH 引擎实例。按本轮 ADL 进程句柄和创建时间定位，每秒采一次，按 PID 过滤，按适配器、引擎分别列值。不启动 ETW。gpu.json 各行为上次及本次采集的进程年龄毫秒、本次采集跨度毫秒、引擎百分比字典。仅统计完整落入窗口的相邻区间。计数缺失、覆盖不足或状态错误则缺测。成功时记录引擎数量，active 只列有非零样本的引擎及各自中位和峰值。该数据不代表显示器呈现。compare.py 拒收这种观察轮。
