@@ -335,6 +335,32 @@ package
             collectTextMetrics(group.getChildAt(i),result);
       }
 
+      private function collectShopLayout(node:DisplayObject,result:Object):void
+      {
+         if(!node || !node.visible) return;
+         var bounds:Rectangle = node.getBounds(stage);
+         if(node is TextField) {
+            var field:TextField = node as TextField;
+            if(field.text.length > 0) {
+               var format:TextFormat = field.getTextFormat();
+               result.text.push({name:node.name,text:field.text,width:field.width,height:field.height,
+                  bounds:[bounds.x,bounds.y,bounds.width,bounds.height],scaleX:field.scaleX,
+                  scaleY:field.scaleY,textWidth:field.textWidth,textHeight:field.textHeight,
+                  font:format.font,size:format.size,leading:format.leading});
+            }
+         }
+         if(node is SimpleButton || node.name.indexOf("btn") >= 0 || node.name.indexOf("Btn") >= 0) {
+            result.controls.push({name:node.name,kind:getQualifiedClassName(node),
+               bounds:[bounds.x,bounds.y,bounds.width,bounds.height]});
+         }
+         if(node is Bitmap) {
+            result.bitmaps.push({name:node.name,bounds:[bounds.x,bounds.y,bounds.width,bounds.height]});
+         }
+         var group:DisplayObjectContainer = node as DisplayObjectContainer;
+         if(group) for(var i:int = 0; i < group.numChildren; i++)
+            collectShopLayout(group.getChildAt(i),result);
+      }
+
       // Test-only probes for isolated profiles. Never write the page index or rewards.
       private function extraProbe(a:Array):void
       {
@@ -1060,6 +1086,18 @@ package
             var shopTextMetrics:Array = [];
             if(shopItemRoot) collectTextMetrics(shopItemRoot,shopTextMetrics);
             fileHandler.note("R8_SHOP_METRICS " + a[2] + " " + JSON.stringify(shopTextMetrics));
+         }
+         if(a[1] == "shop-layout") {
+            var shopRoot:DisplayObject = find(stage,"modules.shop::ShopModule");
+            var layoutData:Object = {type:int(a[2]),text:[],controls:[],bitmaps:[]};
+            if(shopRoot) collectShopLayout(shopRoot,layoutData);
+            var localOnly:Object = domain.getDefinition("devlocal.OnlyLocal");
+            layoutData.blocked = localOnly["denied"].length;
+            layoutData.denied = fileHandler.denied;
+            dump("shop-layout-" + a[2] + ".json",JSON.stringify(layoutData));
+            fileHandler.note("SHOP_LAYOUT " + a[2] + " texts=" + layoutData.text.length +
+               " controls=" + layoutData.controls.length + " bitmaps=" + layoutData.bitmaps.length +
+               " denied=" + layoutData.denied);
          }
          if(a[1] == "taskframes") {
             var taskRoot:DisplayObject = find(stage,"modules.task::TaskModule");
