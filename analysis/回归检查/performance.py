@@ -520,6 +520,19 @@ def gear_test(game, mode, report):
     assert rows[0]["stats"][-1] < rows[2]["stats"][-1]
     assert all(x["stats"] == rows[2]["stats"] for x in rows[-3:])
     assert all(x["equipmentBuffs"] == rows[2]["equipmentBuffs"] for x in rows[-3:])
+    if mode == "equipped":
+        # Exercise a fresh full conversion with real gear left by the previous two processes.
+        game_run = session(game, name, scenes.equipped(), "battle", report)
+        assert game_run["observations"] == dict(left=False, bag=True, town=True)
+        fight = game_run["combat"]
+        assert fight["levels"] == [2] and fight["peakLiving"] > 0
+        assert fight["combo"] and (fight["hits"] or fight["terminal"]) and fight["spent"]
+        assert {41, 72}.issubset(fight["states"]) and fight["position"][1] > fight["position"][0]
+        (worn,) = r.load(r.APP / "sessions" / game_run["session"] / "gear.json")
+        assert worn["label"] == "inBattle" and worn["bag"]
+        assert worn["live"] == worn["stored"] == rows[-1]["live"] == [a, b]
+        assert inventory()["equipped"] == end["equipped"]
+        report["inBattleGear"] = worn["live"]
 
 
 def run_scene(game, mode, report):
@@ -610,7 +623,7 @@ def run_scene(game, mode, report):
             session(game, r.profile(), scenes.whiff(), mode, report)
         elif mode in ("idle", "pages", "mall", "contact", "stagger", "burst", "burstLong"):
             session(game, r.profile(), getattr(scenes, mode)(), mode, report)
-        elif mode in ("gear", "field", "lightbag", "packed", *FIELD_PAGES):
+        elif mode in ("gear", "field", "equipped", "lightbag", "packed", *FIELD_PAGES):
             gear_test(game, mode, report)
         elif mode == "bag":
             profile = r.profile(scenes.equip_seed)
@@ -731,6 +744,7 @@ def main():
             "bag",
             "gear",
             "field",
+            "equipped",
             "lightbag",
             "packed",
             *FIELD_PAGES,

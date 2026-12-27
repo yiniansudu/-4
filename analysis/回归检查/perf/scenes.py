@@ -104,6 +104,13 @@ def battle(probe=True):
     ]
 
 
+def equipped():
+    steps = battle()
+    close = steps.index([41000, "key", "keyUp", 67])
+    steps.insert(close, [40400, "gear-state", "inBattle"])
+    return steps
+
+
 def bag(reload=False):
     opening = r.BASE + [
         r.click(11400, "btn_bb"),

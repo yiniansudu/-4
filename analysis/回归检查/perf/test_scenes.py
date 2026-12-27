@@ -14,6 +14,7 @@ class ScriptTest(unittest.TestCase):
             scenes.burst,
             scenes.burstLong,
             scenes.field_capacity,
+            scenes.equipped,
             scenes.stagger,
             scenes.mall,
             lambda: scenes.cast(2),
@@ -25,6 +26,13 @@ class ScriptTest(unittest.TestCase):
             with self.subTest(script=script):
                 self.assertTrue(all(x[0] < y[0] for x, y in zip(steps, steps[1:])))
                 self.assertEqual(steps[-1][1:], ["exit"])
+
+    def test_equipped_observation_only(self):
+        steps = scenes.equipped()
+        i = steps.index([40400, "gear-state", "inBattle"])
+        self.assertEqual(steps[i - 1][1:3], ["exists", "bag"])
+        self.assertEqual(steps[i + 1][1:], ["key", "keyUp", 67])
+        self.assertEqual(steps[:i] + steps[i + 1 :], scenes.battle())
 
     def test_turn_and_forward_input(self):
         for level in (2, 3):
