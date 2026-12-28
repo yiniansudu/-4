@@ -49,6 +49,7 @@ package modules.skill.view
             _loc2_.skillId = _loc3_.skillId;
             _loc2_.passive = _loc3_.passive;
             _loc4_ = new RequestVO("scene.playerHandler.learnSkill",_loc2_,backLearn);
+            _loc4_.passiveLevel = _loc3_.curlevel;
             facade.sendNotification("cmdRequestServer",_loc4_);
          }
          else if(param1.type == SkillConst.SKILL_UPGRADE)
@@ -56,6 +57,7 @@ package modules.skill.view
             _loc2_.skillId = _loc3_.skillId;
             _loc2_.passive = _loc3_.passive;
             _loc4_ = new RequestVO("scene.playerHandler.upgradeSkill",_loc2_,backUpgrade);
+            _loc4_.passiveLevel = _loc3_.curlevel;
             facade.sendNotification("cmdRequestServer",_loc4_);
          }
       }
@@ -85,6 +87,7 @@ package modules.skill.view
          _loc2_.fightSkillVo.skillId = int(param1["skillId"]);
          _loc2_.key = SkillConst.PASSIVITY;
          facade.sendNotification("CMD_UPDATE_PLAYERINFOVO",_loc2_);
+         updateSpirit(param1.totalSpirit);
          _viewer.upgradeSkillById(int(param1["skillId"]));
          CreateComponent.createAutoWarnBar(_viewer.updateStr);
          if(param1.itemIds)
@@ -100,7 +103,7 @@ package modules.skill.view
                _loc3_++;
             }
          }
-         updateSpirit(param1.totalSpirit);
+         _viewer.update();
       }
       
       private function updateSpirit(param1:Number) : void
@@ -111,7 +114,7 @@ package modules.skill.view
       
       override public function listNotificationInterests() : Array
       {
-         return ["OPEN_PASSIVE_SKILL","CLOSE_VIEW","CHANGE_ROLE_HEAD","CMD_ADD_PROP"];
+         return ["OPEN_PASSIVE_SKILL","CLOSE_VIEW","CHANGE_ROLE_HEAD","CMD_ADD_PROP","REFRESH_SPIRIT"];
       }
       
       override public function handleNotification(param1:INotification) : void
@@ -129,6 +132,7 @@ package modules.skill.view
                _viewer.updateRoleSkill();
                addSkillEvent();
                break;
+            case "REFRESH_SPIRIT":
             case "CMD_ADD_PROP":
                if(_viewer.parent)
                {

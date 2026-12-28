@@ -4,6 +4,8 @@ package models.vo
    {
       
       public var route:String;
+
+      public var passiveLevel:int = -1;
       
       public var param:Object;
       

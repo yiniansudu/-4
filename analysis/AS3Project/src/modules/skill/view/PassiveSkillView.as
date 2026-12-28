@@ -337,6 +337,8 @@ class SkillItem extends BasicSprite
          }
          setNextSkill();
       }
+      if(param2 == 0) lastvalue.text = "未学习";
+      sjbtn.buttonmc.visible = false;
       xxbtn.buttonmc.visible = true;
       if(param2 > 0)
       {
@@ -466,24 +468,22 @@ class SkillItem extends BasicSprite
    
    public function update() : void
    {
-      isSpirit = false;
-      isProp = false;
-      var _loc2_:Number = UserModelManager.getIns().getCurretPlayerInfo().spirit;
-      if(skillLevNextVo.getConsumeSpirit() > _loc2_)
+      var player:Object = UserModelManager.getIns().getCurretPlayerInfo();
+      var next:int = skillLev + 1;
+      var propId:int = skillLevNextVo.getPropId(next);
+      var item:Object = propId > 0 ? player.itemsBag.hasItemById(propId) : null;
+      isSpirit = skillLevNextVo.getConsumeSpirit(next) > player.spirit;
+      isProp = propId > 0 && (!item || item.count < skillLevNextVo.getPropNum(next));
+      var allowed:Boolean = next <= skillLevNextVo.maxLevel && !isSpirit && !isProp;
+      buttonIsEnabled(xxbtn,allowed && skillLev == 0);
+      buttonIsEnabled(sjbtn,allowed && skillLev > 0);
+      if(next > skillLevNextVo.maxLevel)
       {
-         buttonIsEnabled(sjbtn,false);
-         buttonIsEnabled(xxbtn,false);
-         isSpirit = true;
-      }
-      var _loc1_:int = int(skillLevNextVo.getPropId());
-      if(_loc1_ > 0 && UserModelManager.getIns().getCurretPlayerInfo().itemsBag.hasItemById(_loc1_) == null)
-      {
-         buttonIsEnabled(sjbtn,false);
-         buttonIsEnabled(xxbtn,false);
-         isProp = true;
+         wantlh.text = "已满级";
+         propTxt.text = "";
       }
    }
-   
+
    public function get index() : int
    {
       return _index;

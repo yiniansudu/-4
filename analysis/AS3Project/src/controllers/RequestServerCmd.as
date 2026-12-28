@@ -67,6 +67,11 @@ package controllers
                {
                   response = OfflineWarehouse.transfer(requestvo.param);
                }
+               else if((requestvo.route == "scene.playerHandler.learnSkill" ||
+                  requestvo.route == "scene.playerHandler.upgradeSkill") && requestvo.passiveLevel >= 0)
+               {
+                  response = OfflinePassive.applyLevel(requestvo.param,requestvo.route == "scene.playerHandler.learnSkill",requestvo.passiveLevel);
+               }
                else if(requestvo.route == "scene.itemHandler.generalShop")
                {
                   response = OfflineShop.buy(requestvo.param);
