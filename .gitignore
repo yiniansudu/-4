@@ -12,6 +12,7 @@
 **/__pycache__/
 **/tmp/
 **/cache/
+!/analysis/AS3Project/src/dragonBones/cache/
 /analysis/AS3Project/builds/
 /Start-Game.exe
 /造梦西游4/存档编辑.json
