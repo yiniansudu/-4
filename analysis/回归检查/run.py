@@ -833,7 +833,11 @@ def execute(launcher, variant, selected, jobs=1):
         def round_nine_check():
             evidence = round_nine_exercise(launcher)
             return {"会话": [Path(evidence["resource_cycles"]["session"]).name,
-                             Path(evidence["malformed_swf"]["session"]).name],
+                             Path(evidence["malformed_swf"]["session"]).name,
+                             Path(evidence["water_buff"]["session"]).name],
+                    "含明王咒印的额外阶段": evidence["water_buff"]["stages"],
+                    "易伤动画实例数": evidence["water_buff"]["effects"],
+                    "首次水下资源完成毫秒": evidence["water_buff"]["water_completions_ms"][0],
                     "资源轮次": evidence["resource_cycles"]["rounds"],
                     "阶段数": evidence["resource_cycles"]["stages"],
                     "将军分布": evidence["resource_cycles"]["first_and_second_boss_counts"]}

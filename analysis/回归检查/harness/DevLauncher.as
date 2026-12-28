@@ -1023,12 +1023,35 @@ package
                }
             },12000);
          }
-         if(a[1] == "r9-rechallenge-resources") {
+         if(a[1] == "r9-rechallenge-resources" || a[1] == "r9-water-buff") {
+            var withBuff:Boolean = a[1] == "r9-water-buff";
+            var waterManager:Object = domain.getDefinition("com.game.net.AssetManager")["getIns"]();
+            var waterStart:int = getTimer();
+            var waterBuffDone:int = 0;
+            function queueEffects():void {
+               waterManager.loadAsset("assets/buff/20001/1.swf","swf");
+               waterManager.loadAsset("assets/buff/190106/1.swf","swf",function(item:Object,...rest):void {
+                  var fx:Class = item.loaderInfo.applicationDomain.getDefinition("ef") as Class;
+                  var clip:MovieClip = new fx() as MovieClip;
+                  fileHandler.note("WATER_FX count=" + (++waterBuffDone) + " frames=" + clip.totalFrames +
+                     " ms=" + (getTimer()-waterStart));
+                  clip.stop();
+               });
+            }
             var r9BundleClass:Class = domain.getDefinition("com.game.net.BundleLoader") as Class;
             var r9WaterUrls:Array = [
                "assets/map/senlinshuidiV4.dat", "assets/map/senlinshuidiV4.swf",
                "assets/ui/mission_20250113_1.swf"
             ];
+            if(withBuff) r9WaterUrls = r9WaterUrls.concat([
+               "assets/man/20002/equip/y44_skeleton.json","assets/man/20002/equip/y44_texture.json",
+               "assets/man/20002/equip/y44_texture.png","assets/skill/6009400/skillV1.swf",
+               "assets/man/20002/1.swf","assets/man/20007/1.swf","assets/man/1004100/1.swf",
+               "assets/man/3031/1.swf","assets/man/3032/1.swf","assets/man/20002/man.swf",
+               "assets/man/20002/skill.swf","assets/man/20002/skill5.swf","assets/man/20007/man.swf",
+               "assets/man/20007/skill.swf","assets/man/1004100/man.swf","assets/man/1004100/skill.swf",
+               "assets/man/1004100/skill1.swf"
+            ]);
             var r9BossDeck:Array = [];
             for(var r9BossRepeat:int = 0; r9BossRepeat < 5; r9BossRepeat++)
                for each(var r9BossId:int in [3301,3303,3304,3313]) r9BossDeck.push(r9BossId);
@@ -1041,14 +1064,30 @@ package
             function r9StartBundle(label:String,round:int,urls:Array,complete:Function):void {
                var activeBundle:Object = new r9BundleClass();
                activeBundle.addEventListener("loadcomplete",function(event:Event):void {
+                  if(withBuff) fileHandler.note("WATER_TIME " + label + " ms=" + (getTimer()-waterStart));
                   fileHandler.note("R9_STAGE_DONE round=" + round + " stage=" + label);
                   complete();
                });
                for each(var resourceUrl:String in urls) {
                   var resourceType:String = resourceUrl.substr(-4) == ".dat" ? "bytes" : "swf";
+                  if(withBuff && urls === r9WaterUrls) {
+                     if(resourceUrl.substr(-4) == ".png") resourceType = "pic";
+                     else if(resourceUrl.substr(-5) == ".json" || resourceUrl.indexOf("assets/skill/") == 0 ||
+                             /\/(man|skill[0-9]*)\.swf$/.test(resourceUrl)) resourceType = "bytes";
+                  }
                   activeBundle.add(resourceUrl,resourceType);
                }
                activeBundle.start();
+            }
+            function waterEntry(label:String,round:int,complete:Function):void {
+               if(!withBuff) {
+                  r9StartBundle(label,round,r9WaterUrls,complete);
+                  return;
+               }
+               queueEffects();
+               waterManager.loadAsset(r9WaterUrls[0],"bytes",function(...params):void {
+                  r9StartBundle(label,round,r9WaterUrls,complete);
+               });
             }
             function r9BossUrls(bossId:int):Array {
                return ["assets/man/" + bossId + "/1.swf", "assets/man/" + bossId + "/1.swf"];
@@ -1060,9 +1099,9 @@ package
                }
                var firstBoss:int = int(r9BossDeck[round]);
                var secondBoss:int = int(r9BossDeck[(round + 7) % r9BossDeck.length]);
-               r9StartBundle("water-entry",round + 1,r9WaterUrls,function():void {
+               waterEntry("water-entry",round + 1,function():void {
                   r9StartBundle("first-boss-" + firstBoss,round + 1,r9BossUrls(firstBoss),function():void {
-                     r9StartBundle("restart-water",round + 1,r9WaterUrls,function():void {
+                     waterEntry("restart-water",round + 1,function():void {
                         r9StartBundle("second-boss-" + secondBoss,round + 1,r9BossUrls(secondBoss),function():void {
                            fileHandler.note("R9_ROUND_DONE round=" + (round + 1) +
                               " firstBoss=" + firstBoss + " secondBoss=" + secondBoss);

@@ -2,10 +2,40 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 import sys
 
 import run
+
+
+def water_buff_cycle(game):
+    # 现场顺序。上一战两个特效仍在队列时，预读地图并加载 20 项资源。
+    session = run.native(game, run.profile(), run.BASE + [
+        [11200, "r9-water-buff"], [33000, "exit"]
+    ])
+    events = (session / "events.log").read_text("utf-8", errors="replace")
+    air = (session / "air-output.log").read_text("utf-8", errors="replace")
+    rounds = re.findall(r"R9_ROUND_DONE round=(\d+) firstBoss=(\d+) secondBoss=(\d+)", events)
+    stages = re.findall(r"R9_STAGE_DONE round=(\d+) stage=([\w-]+)", events)
+    expected = [(n, label) for n, first, second in rounds for label in
+                ("water-entry", "first-boss-" + first, "restart-water", "second-boss-" + second)]
+    effects = re.findall(r"WATER_FX count=(\d+) frames=(\d+) ms=(\d+)", events)
+    times = [int(t) for t in re.findall(r"WATER_TIME (?:water-entry|restart-water) ms=(\d+)", events)]
+    bundles = events.count('REAL_BUNDLE_START total=20 urls=["assets/map/senlinshuidiV4.dat"')
+    bad = [s for s in ("REAL_BUNDLE_FAIL", "资源加载阶段超时", "资源加载失败收敛",
+                       "素材解码失败", "SecurityError", "Error #3207") if s in events or s in air]
+    if (run.load(session / "process.json").get("exit") != 0 or not run.result_ok(session)
+            or bad or bundles != 40 or len(times) != 40
+            or [int(n) for n, _, _ in rounds] != list(range(1, 21))
+            or any({row[i] for row in rounds} != {"3301", "3303", "3304", "3313"} for i in (1, 2))
+            or stages != expected or "R9_RESOURCE_CYCLES_COMPLETE rounds=20" not in events
+            or [int(n) for n, _, _ in effects] != list(range(1, 41))
+            or any(int(frames) < 1 for _, frames, _ in effects)):
+        raise AssertionError({"session": str(session), "rounds": rounds, "stages": stages,
+                              "effects": effects, "errors": bad, "bundles": bundles, "tail": events[-1800:]})
+    return {"session": str(session), "effects": len(effects), "rounds": rounds, "stages": len(stages),
+            "water_completions_ms": times, "bundles": bundles}
 
 
 def exercise(launcher=None):
@@ -59,7 +89,7 @@ def exercise(launcher=None):
         except OSError:
             pass
 
-    evidence = {"build": game, "sha256": digest, "exit": exit_code,
+    evidence = {"water_buff": water_buff_cycle(game), "build": game, "sha256": digest, "exit": exit_code,
                 "resource_cycles": {"rounds": len(rounds), "stages": len(stages),
                                     "first_and_second_boss_counts": boss_counts,
                                     "rounds_log": rounds,
