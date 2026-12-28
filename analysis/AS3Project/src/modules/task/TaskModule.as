@@ -1,6 +1,8 @@
 package modules.task
 {
    import flash.display.MovieClip;
+   import flash.events.MouseEvent;
+   import models.vo.module.ItemVoManager;
    import flash.display.SimpleButton;
    import flash.text.TextField;
    import models.configs.CommonConfig;
@@ -37,6 +39,36 @@ package modules.task
       private var currentIconBtn:IconBtn;
       
       private var dayTasksNum:int;
+      private var category:int = 0;
+      private var empty:TextField;
+      private var marker:flash.display.Sprite;
+
+      private function selectCategory(event:MouseEvent) : void
+      {
+         category = int(event.currentTarget.name.substr(4));
+         marker.x = event.currentTarget.x;
+         onTabbarChange(null);
+      }
+
+      // taskClass 是主线/日常等一级分类。二级页依据跳转目标及当前角色的实际奖励归类。
+      private function categoryOf(task:TaskVo) : int
+      {
+         if(task.openModule == "petEquipDrop") return 1;
+         var items:ItemVoManager = ItemVoManager.getIns();
+         var rewardId:int = task["rewardId" + Unify.getRoleFrame(Unify.currPlayer.p1.charID)];
+         var reward:Object = rewardId > 0 ? items.getRewardById(rewardId) : null;
+         if(reward)
+         {
+            for each(var id:int in reward.itemIds)
+            {
+               var prop:Object = items.getPropVoById(id);
+               if(!prop || !prop.describe) continue;
+               if(prop.describe.indexOf("宠物") >= 0) return 1;
+               if(prop.describe.indexOf("坐骑") >= 0) return 2;
+            }
+         }
+         return 0;
+      }
       
       public function TaskModule()
       {
@@ -63,9 +95,23 @@ package modules.task
          var _loc4_:int = 0;
          var _loc5_:int = 0;
          this.addChild(mainContent);
+         empty = CreateComponent.createTextField(168,203,232,30,"center",16,0x704225,false);
+         empty.mouseEnabled = false;
+         mainContent.addChild(empty);
+         marker = new flash.display.Sprite();
+         marker.mouseEnabled = false;
+         marker.graphics.lineStyle(2,0xffed7c);
+         marker.graphics.drawRoundRect(2,2,mainContent.btn_0.width - 4,mainContent.btn_0.height - 5,6);
+         mainContent.addChild(marker);
+         marker.x = mainContent.btn_0.x;
+         marker.y = mainContent.btn_0.y;
          while(_loc5_ < 3)
          {
-            MovieClip(mainContent["btn_" + _loc5_]).stop();
+            var key:MovieClip = mainContent["btn_" + _loc5_];
+            key.gotoAndStop(1);
+            key.buttonMode = true;
+            key.mouseChildren = false;
+            key.addEventListener(MouseEvent.CLICK,selectCategory);
             _loc5_++;
          }
          mainContent["btn_xs"].visible = false;
@@ -156,8 +202,9 @@ package modules.task
       
       public function checkHasWanted() : void
       {
-         if(TaskModelManager.getIns().getWantedTaskVos().length == 0)
+         if(category == 0 && TaskModelManager.getIns().getWantedTaskVos().length == 0)
          {
+            empty.text = "";
             this.addChild(noWanted);
             noWanted.x = 159;
             noWanted.y = 143;
@@ -177,6 +224,13 @@ package modules.task
          {
             taskVos = param1;
          }
+         var filtered:Vector.<TaskVo> = new Vector.<TaskVo>();
+         for each(var task:TaskVo in taskVos)
+            if(categoryOf(task) == category) filtered.push(task);
+         taskVos = filtered;
+         currentIconBtn = null;
+         empty.text = taskVos.length ? "" : "当前暂无" + ["角色","宠物","坐骑"][category] + "任务";
+         if(!taskVos.length && backFunction != null) backFunction(null);
          iconBtns = new Vector.<IconBtn>();
          _loc3_ = 0;
          while(_loc3_ < taskVos.length)
@@ -198,13 +252,13 @@ package modules.task
          if(iconBtns.length > 0)
          {
             createNumPageBar();
-            iconBtns[0].releaseEvent();
+            if(!currentIconBtn) iconBtns[0].releaseEvent();
          }
       }
       
       public function updateIconBtn(param1:int) : void
       {
-         currentIconBtn.updateState(param1);
+         if(currentIconBtn) currentIconBtn.updateState(param1);
       }
       
       public function updateDayText() : void
@@ -273,6 +327,7 @@ package modules.task
             _loc4_.addData(taskVos[_loc5_ + _loc2_]);
             _loc5_++;
          }
+         if(_loc3_.length) iconBtns[0].releaseEvent();
       }
       
       private function removeIconBtn() : void
@@ -295,6 +350,8 @@ package modules.task
       
       override public function destroy() : void
       {
+         if(marker) for(var i:int = 0; i < 3; ++i)
+            mainContent["btn_" + i].removeEventListener(MouseEvent.CLICK,selectCategory);
          removeIconBtn();
          super.destroy();
          NewGuidManager.getIns().remove();
