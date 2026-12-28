@@ -1141,6 +1141,65 @@ package
                " controls=" + layoutData.controls.length + " bitmaps=" + layoutData.bitmaps.length +
                " denied=" + layoutData.denied);
          }
+         if(a[1] == "town-skills") {
+            var townPlayer:Object = domain.getDefinition("models.managers.UserModelManager")["getIns"]().getCurretPlayerInfo();
+            var townSave:Object = domain.getDefinition("LocalServerMethod")["curSave"];
+            var mappedSkills:Array = [];
+            for each(var townSkill:Object in townPlayer.currentUserVo.fightSkills)
+               mappedSkills.push({skillId:townSkill.skillId,level:townSkill.level,type:townSkill.type});
+            dump("obs-"+a[2]+".json",JSON.stringify({player:townPlayer.pNum,model:mappedSkills,hp:townPlayer.currentUserVo.hpMax,
+               saved:townSave["p"+townPlayer.pNum].fightSkills,spirit:townSave.spirit}));
+            return;
+         }
+         if(a[1] == "town-rolls") {
+            // Mirror ActivityPetEquipMediator.onClick. The Python check also verifies
+            // the source expression. This is a distribution probe, not boss kills.
+            var xumiIds:Array = [2036,2037,2038,2043];
+            var draws:Object = {"2036":0,"2037":0,"2038":0,"2043":0};
+            for(var rollIndex:int = 0; rollIndex < 100000; rollIndex++)
+               ++draws[xumiIds[Math.floor(xumiIds.length * Math.random())]];
+            dump("obs-rolls.json",JSON.stringify(draws));
+            return;
+         }
+         if(a[1] == "town-action") {
+            var townRoutes:Object = {
+               seedEnd:"scene.playerFourthHandler.endComposeSeed",
+               claim:"scene.holidayHandler.getSurvivalReward",
+               finish:"scene.copyHandler.endCollectData",
+               start:"scene.copyHandler.collectData",
+               accept:"scene.taskHandler.startTask",
+               handover:"scene.taskHandler.handoverTask"
+            };
+            if(!townRoutes.hasOwnProperty(a[3])) throw new Error("Unknown town action");
+            var townReq:Class = domain.getDefinition("models.vo.RequestVO") as Class;
+            var townReply:Function = function(reply:Object):void {
+               dump("obs-"+a[2]+".json",JSON.stringify(reply));
+            };
+            var townQuery:Object = new townReq(townRoutes[a[3]],a[4],townReply);
+            townQuery.allwayCallBack = townReply;
+            townQuery.noShowError = true;
+            domain.getDefinition("modules.ApplicationFacade")["getInstance"]().sendNotification("cmdRequestServer",townQuery);
+            return;
+         }
+         if(a[1] == "town-clear") {
+            // Simulate only the completion callback after accepting a bounty.
+            domain.getDefinition("LocalServerCopyHandler")["finishDungeon"]({dungeonId:int(a[2])});
+            return;
+         }
+         if(a[1] == "town-npc") {
+            var townNpcs:Object = domain.getDefinition("models.managers.BattleModelManager")["getIns"]().getNpcEntityChars(a[2]);
+            var townNpc:Object = townNpcs.length > int(a[3]) ? townNpcs[int(a[3])] : null;
+            var shown:Boolean = townNpc && townNpc.display && townNpc.display.visible && townNpc.display.hasEventListener("click");
+            dump("obs-npc.json",JSON.stringify({n:townNpcs.length,shown:shown,id:a[2],index:a[3]}));
+            if(shown) townNpc.display.dispatchEvent(new MouseEvent("click",true));
+         }
+         if(a[1] == "town-menu") {
+            var townBar:Object = find(stage,"viewers.container.uis::ToolTopBarViewer");
+            var together:DisplayObject = find(townBar.topTool,"together");
+            if(!together) throw new Error("Missing daily menu");
+            together.dispatchEvent(new MouseEvent("mouseOver",true));
+            dump("obs-daily.json",JSON.stringify(townBar.containerBtnnames));
+         }
          if(a[1] == "taskframes") {
             var taskRoot:DisplayObject = find(stage,"modules.task::TaskModule");
             var currentFrames:Array = [];
