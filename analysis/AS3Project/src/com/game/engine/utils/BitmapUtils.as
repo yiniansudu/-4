@@ -14,6 +14,8 @@ package com.game.engine.utils
    public class BitmapUtils
    {
       
+      private static const HELD_FRAME:Object = {};
+
       public static const EMPTY:BitmapData = new BitmapData(1,1,true,0);
       
       public function BitmapUtils()
@@ -86,7 +88,7 @@ package com.game.engine.utils
          return _loc6_;
       }
       
-      public static function drawMcToBitmapdatas(param1:MovieClip, param2:Boolean, param3:Boolean, param4:Number, param5:Number, param6:Boolean = false, param7:Array = null, param8:Boolean = false) : Array
+      public static function drawMcToBitmapdatas(param1:MovieClip, param2:Boolean, param3:Boolean, param4:Number, param5:Number, param6:Boolean = false, param7:Array = null, param8:Boolean = false, repeats:String = null) : Array
       {
          var _loc15_:Array = null;
          var _loc14_:BitmapData = null;
@@ -112,6 +114,11 @@ package com.game.engine.utils
          if(param1.keyFrames)
          {
             _loc15_ = param1.keyFrames;
+         }
+         var deduplicate:Boolean = param3 && !param6 && !param7 && !_loc15_;
+         if(repeats && (!deduplicate || repeats.length != _loc12_ || param2 || param8 || param4 != 1 || param5 != 1))
+         {
+            repeats = null;
          }
          var _loc22_:Rectangle = new Rectangle();
          var _loc24_:Sprite = new Sprite();
@@ -249,6 +256,12 @@ package com.game.engine.utils
                {
                   _loc22_.height = 1;
                }
+               // 时间轴和矩形照常推进，仅在必经去重的路径上标记静帧。
+               if(repeats && _loc19_ > 0 && repeats.charAt(_loc19_) == "1" && _loc22_.equals(_loc25_[_loc19_ - 1]))
+               {
+                  _loc23_.push(HELD_FRAME);
+                  continue;
+               }
                try
                {
                   _loc14_ = new BitmapData(_loc22_.width,_loc22_.height,true,0);
@@ -268,7 +281,7 @@ package com.game.engine.utils
             }
             _loc23_.push(_loc14_);
          }
-         if(param3 && !param6 && !param7 && !_loc15_)
+         if(deduplicate)
          {
             _loc23_ = clearSameKeyFrame(_loc23_);
          }
@@ -313,9 +326,27 @@ package com.game.engine.utils
          while(_loc6_ < param1.length)
          {
             _loc4_ = param1[_loc6_];
+            // 前槽可能已与更早的帧合并。此时才取最终引用，避免复用已释放的临时位图。
+            if(param1[_loc6_ + 1] === HELD_FRAME)
+            {
+               param1[_loc6_ + 1] = _loc4_;
+               _loc6_++;
+               continue;
+            }
             _loc2_ = param1[_loc6_ + 1];
             if(_loc2_)
             {
+               // 仅提前排除确定不同的相邻帧。复用仍需原始逐像素比较返回 0。
+               var midX:int = _loc4_.width >> 1;
+               var midY:int = _loc4_.height >> 1;
+               if(_loc4_.width != _loc2_.width || _loc4_.height != _loc2_.height ||
+                  _loc4_.getPixel32(midX,midY) != _loc2_.getPixel32(midX,midY) ||
+                  _loc4_.getPixel32(midX >> 1,midY) != _loc2_.getPixel32(midX >> 1,midY) ||
+                  _loc4_.getPixel32(midX,midY >> 1) != _loc2_.getPixel32(midX,midY >> 1))
+               {
+                  _loc6_++;
+                  continue;
+               }
                _loc5_ = _loc4_.compare(_loc2_);
                _loc3_ = typeof _loc5_;
                if(_loc3_ == "number" && _loc5_ == 0)

@@ -4,6 +4,7 @@ package models.managers
    import com.game.engine.textures.Texture;
    import com.game.engine.utils.BitmapUtils;
    import com.game.engine.utils.SimpleTextLog;
+   import com.game.engine.utils.StillFrames;
    import com.game.net.AssetItem;
    import com.game.net.AssetManager;
    import com.game.utils.Singleton;
@@ -342,6 +343,7 @@ package models.managers
          _resource[param1]["hb"] = new Dictionary();
          _resourceMC[param1] = new Dictionary();
          _resourceClass[param1] = new Dictionary();
+         var still:Object = StillFrames.forAsset(param2);
          _loc16_ = param2.classLink.concat();
          SimpleTextLog.getIns().log2(param1,"alllink=",_loc16_);
          if(!_loc25_)
@@ -447,7 +449,13 @@ package models.managers
                   }
                   else
                   {
-                     _loc11_ = Texture.drawMcToTextures(_loc26_,false);
+                     // 只给新建的正向非角色动作提供提示，反向和攻击盒继续原路径。
+                     var repeats:String = null;
+                     if(still && still.hasOwnProperty(_loc23_) && getQualifiedClassName(_loc26_) == _loc23_)
+                     {
+                        repeats = still[_loc23_];
+                     }
+                     _loc11_ = Texture.drawMcToTextures(_loc26_,false,1,1,false,null,false,repeats);
                      _resource[param1]["ac"][_loc23_] = _loc11_;
                      remove(_loc16_,_loc23_);
                   }
