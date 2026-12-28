@@ -37,7 +37,13 @@ package modules.themeFight
       
       private function requestData() : void
       {
-         proxy.sendMessage("scene.copyHandler.getDungeonThemeList",callBack);
+         var gateway:Object = facade.retrieveProxy("LoginSocketProxy");
+         if(gateway && gateway.connected)
+         {
+            proxy.sendMessage("scene.copyHandler.getDungeonThemeList",callBack);
+            return;
+         }
+         // Offline random entry already starts a battle; no second list request.
          var ramzttz:Array = [2068,2069,2070,2071,2072,2073,2074,2075,2076,2077,2078,2079];
          var randomIndex:int = Math.floor(Math.random() * ramzttz.length);
          var randomYear:int = int(ramzttz[randomIndex]);

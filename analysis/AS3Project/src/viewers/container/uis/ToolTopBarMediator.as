@@ -343,7 +343,9 @@ package viewers.container.uis
                   _loc2_ = ItemVoManager.getIns().levelIsPassById(_loc6_.openDungeonId);
                   _loc5_ = _loc2_ && Unify.p1Level >= _loc6_.roleLevel;
                }
-               if(_loc5_)
+               // Some offline configurations are newer than the bundled toolbar.
+               // Keep unrelated entries usable when that symbol is absent.
+               if(_loc5_ && viewer.getBtn(_loc6_.name))
                {
                   viewer.addRemoveBtn(_loc6_.name,"add");
                   viewer.getBtn(_loc6_.name).visible = true;
