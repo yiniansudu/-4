@@ -34,6 +34,8 @@ package modules.treeDay.model
       
       private function startBack(param1:Object) : void
       {
+         if(param1.composeSeed && param1.composeSeed.offlineDay)
+            UserModelManager.getIns().getCurretPlayerInfo().composeSeed = param1.composeSeed;
          EveryWeekManager.getIns().initData(param1);
          this.updateSaveData(param1);
          facade.sendNotification("OPEN_TD_GAME",1);

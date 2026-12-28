@@ -84,6 +84,15 @@ package models.managers
       
       public function get composeSeedNum() : int
       {
+         // The offline activity owns a per-save calendar day. It does not
+         // receive the server's rotating record/weekday counter.
+         var player:Object = UserModelManager.getIns().getCurretPlayerInfo();
+         var seed:Object = player ? player.composeSeed : null;
+         if(seed && seed.offlineDay)
+         {
+            var now:Date = new Date();
+            return new Date(now.fullYear,now.month,now.date).time > seed.offlineDay ? 0 : int(seed.plays);
+         }
          var _loc1_:int = 0;
          if(data)
          {

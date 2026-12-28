@@ -77,6 +77,11 @@ package controllers
                {
                   response = OfflineCollect.handle(requestvo.route,requestvo.param);
                }
+               else if(requestvo.route == "scene.playerFourthHandler.beginComposeSeed" ||
+                  requestvo.route == "scene.playerFourthHandler.endComposeSeed")
+               {
+                  response = OfflineSeed.handle(requestvo.route,requestvo.param);
+               }
                else if(OfflineSurvival.accepts(requestvo.route))
                {
                   response = OfflineSurvival.handle(requestvo.route.split(".").pop(),requestvo.param);
