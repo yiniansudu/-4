@@ -36,6 +36,7 @@ package com.game.net
       private var loader:Loader;
 
       private var textureItem:AssetItem;
+      private var usingVulnerabilityEffect:Boolean = false;
       
       public var name:String;
       
@@ -111,6 +112,20 @@ package com.game.net
                      handleError();
                      return;
                   }
+                  // 明王咒印·易伤的本地副本是网页占位文件。不能把它送进 AIR 执行。
+                  // 只替换视觉素材，保留原请求、缓存键、完成回调和战斗参数。
+                  if(_queueList[0].url == "assets/buff/190106/1.swf" && SwfParser.isWebPlaceholder(_urlLoader.data))
+                  {
+                     if(usingVulnerabilityEffect)
+                     {
+                        failCurrentAsset("易伤替代素材也是占位文件");
+                        return;
+                     }
+                     usingVulnerabilityEffect = true;
+                     SimpleTextLog.getIns().log("BUFF_VISUAL_FALLBACK 190106 -> 190083");
+                     exectue2(_queueList[0],"assets/buff/190083/1.swf");
+                     return;
+                  }
                   _loc2_ = getTimer();
                   _loc5_ = new SwfParser();
                   _loc5_.SwfSymbolClassParser(_urlLoader.data,AssetItem(this._queueList[0]).url,_urlLoader.bytesLoaded,_urlLoader.bytesTotal);
@@ -121,6 +136,11 @@ package com.game.net
                      return;
                   }
                   _loc4_ = _loc5_.getSymbolClassLink();
+                  if(usingVulnerabilityEffect && (!_loc4_ || _loc4_.indexOf("ef") < 0))
+                  {
+                     failCurrentAsset("易伤替代素材缺少 ef");
+                     return;
+                  }
                   AssetItem(this._queueList[0]).setClassLink(_loc4_);
                   handTexture();
                   break;
@@ -196,6 +216,7 @@ package com.game.net
          {
             LocalHold.showMsg("BYTE_START " + param1.url);
          }
+         usingVulnerabilityEffect = false;
          _waitID = AssetItem(param1).id;
          SimpleTextLog.getIns().log("RESOURCE_REQUEST_START " + param1.url + " id=" + _waitID);
          armAssetTimeout(param1,"request");

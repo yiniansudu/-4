@@ -136,10 +136,13 @@ package com.game.net
          var _loc3_:int = 0;
          var _loc2_:int = 0;
          var _loc1_:AssetLoader = null;
+         // 缓存命中可同步进入下一个批次，先移交本批，避免重入重复投递。
+         var batch:Vector.<IQueueVO> = _readyLoadAssets;
+         _readyLoadAssets = new Vector.<IQueueVO>();
          _loc3_ = 0;
-         while(_loc3_ < _readyLoadAssets.length)
+         while(_loc3_ < batch.length)
          {
-            _loc2_ = _readyLoadAssets[_loc3_].channel;
+            _loc2_ = batch[_loc3_].channel;
             if(_loc2_ == 1)
             {
                _loc1_ = _assetLoaders[0];
@@ -148,10 +151,9 @@ package com.game.net
             {
                _loc1_ = getLoader();
             }
-            _loc1_.add(_readyLoadAssets[_loc3_]);
+            _loc1_.add(batch[_loc3_]);
             _loc3_++;
          }
-         _readyLoadAssets.splice(0,_readyLoadAssets.length);
       }
       
       public function getAssetByName(param1:String) : AssetItem

@@ -24,6 +24,13 @@ package com.game.engine.utils
       
       private var url:String;
       
+      // 已知网页占位 SWF，只有根类 Main，没有战斗特效 ef。原图补回后自动恢复。
+      public static function isWebPlaceholder(bytes:ByteArray) : Boolean
+      {
+         return bytes.length == 23832 &&
+            AssetDigest.sha256(bytes) == "7ae5fab9d7c370babffa840557c4566a4d5cc8d89e4bdd6cc80f524eb52b1719";
+      }
+
       public function SwfParser()
       {
          super();

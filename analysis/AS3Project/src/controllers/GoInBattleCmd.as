@@ -89,8 +89,7 @@ package controllers
             setTimeout(execute2,1,this.notification);
             return;
          }
-         var _loc4_:BundleLoader = new BundleLoader();
-         _loc4_.add(_loc3_,"bytes");
+         // 先读地图元数据，主包由 onmapComplete 组装。不要另登记无人监听的单项包。
          AssetManager.getIns().loadAsset(_loc3_,"bytes",onmapComplete);
       }
       
