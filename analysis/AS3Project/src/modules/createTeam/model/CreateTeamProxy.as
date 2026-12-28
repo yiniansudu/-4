@@ -20,8 +20,9 @@ package modules.createTeam.model
       
       private function roomCreateBack(param1:Object) : void
       {
-         trace(param1);
-         facade.sendNotification("OPEN_CT_ROOM",param1.room);
+         // LocalServerMethod starts the single-player dungeon directly and
+         // returns {code:200,id:...}. Only a room response can open the lobby.
+         if(param1.room) facade.sendNotification("OPEN_CT_ROOM",param1.room);
       }
       
       public function roomJoin(param1:Object) : void
