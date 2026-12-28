@@ -213,7 +213,7 @@ class CollectItem extends BasicView
       }
       collectVo = ItemVoManager.getIns().getCollectVoById(param1.id);
       propName = ItemVoManager.getIns().getPropName(collectVo.propId);
-      remainTime = int((param1.endTime - GameData.time) / 1000);
+      remainTime = Math.max(0,Math.ceil((param1.endTime - GameData.time) / 1000));
       startTime = DateModelManager.getIns().getLocalDate().getTime();
       this.removePropBodyAll(propMessage);
       var _loc2_:int = param1.num * collectVo.collectNum;
