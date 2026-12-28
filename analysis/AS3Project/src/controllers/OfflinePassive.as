@@ -1,9 +1,30 @@
 package controllers
 {
+   import models.managers.UserModelManager;
    import modules.skill.model.SkillUpgradeModel;
 
    internal final class OfflinePassive
    {
+      // refreshRole in local-services indexes attributeV[level - 1].
+      // A placeholder is unlearned, exactly like an absent row in a new save.
+      public static function prepareLogin() : void
+      {
+         var index:int = UserModelManager.getIns().rootRecordIndex;
+         var slot:Object = LocalHold.saveInfo[index];
+         if(!slot || !slot.data) return;
+         for each(var role:Object in [slot.data.p1,slot.data.p2])
+         {
+            if(!role || !(role.fightSkills is Array)) continue;
+            var skills:Array = role.fightSkills;
+            for(var i:int = skills.length - 1; i >= 0; --i)
+            {
+               var skill:Object = skills[i];
+               if(skill && skill.skillId >= 10001 && skill.skillId <= 10005 && skill.level === 0)
+                  skills.splice(i,1);
+            }
+         }
+      }
+
       public static function applyLevel(req:Object,learning:Boolean,expected:int) : Object
       {
          var id:int = req.skillId;

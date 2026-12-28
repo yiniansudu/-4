@@ -56,42 +56,35 @@ package modules.skill.view
          this.addChild(mainPanel);
       }
       
+      private function levelOf(id:int) : int
+      {
+         var skills:Vector.<FightSkillVo> = UserModelManager.getIns().getCurretPlayerInfo().currentUserVo.fightSkills;
+         for each(var skill:FightSkillVo in skills)
+            if(skill.skillId == id) return skill.level;
+         return 0;
+      }
+
       private function setSkill() : void
       {
-         var _loc6_:int = 0;
-         var _loc5_:String = null;
-         var _loc3_:SkillItem = null;
-         var _loc4_:int = 0;
-         var _loc1_:FightSkillVo = null;
-         _loc6_ = 1;
-         while(_loc6_ <= skillIds.length)
+         for(var i:int = 0; i < skillIds.length; ++i)
          {
-            _loc5_ = "pskill" + _loc6_;
-            _loc3_ = new SkillItem(mainPanel[_loc5_],_loc6_);
-            _loc3_.name = _loc5_;
-            _loc3_.setData(skillIds[_loc6_ - 1],0);
-            items.push(_loc3_);
-            _loc6_++;
-         }
-         var _loc2_:Vector.<FightSkillVo> = UserModelManager.getIns().getCurretPlayerInfo().currentUserVo.fightSkills;
-         _loc6_ = 0;
-         while(_loc6_ < skillIds.length)
-         {
-            _loc4_ = 0;
-            while(_loc4_ < _loc2_.length)
-            {
-               _loc1_ = _loc2_[_loc4_];
-               if(_loc1_.skillId == skillIds[_loc6_])
-               {
-                  items[_loc6_].setData(_loc1_.skillId,_loc1_.level);
-                  break;
-               }
-               _loc4_++;
-            }
-            _loc6_++;
+            var row:String = "pskill" + (i + 1);
+            var item:SkillItem = new SkillItem(mainPanel[row],i + 1);
+            item.name = row;
+            item.setData(skillIds[i],levelOf(skillIds[i]));
+            items.push(item);
          }
       }
-      
+
+      public function refreshLevels() : void
+      {
+         // A tab can outlive the role data it was created with. Refresh the
+         // existing rows without replacing their click listeners.
+         for each(var item:SkillItem in items)
+            item.setData(item.skillId,levelOf(item.skillId));
+         addMcButton();
+      }
+
       public function upgradeSkillById(param1:int) : void
       {
          for each(var _loc2_:SkillItem in items)

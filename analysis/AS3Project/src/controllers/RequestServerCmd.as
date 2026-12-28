@@ -94,6 +94,7 @@ package controllers
                }
                else if(response == null)
                {
+                  if(requestvo.route == "scene.playerHandler.enterScene") OfflinePassive.prepareLogin();
                   response = LocalServerMethod.getReceive(requestvo);
                   if(requestvo.route == "scene.playerHandler.enterScene" && response && response.code == 200)
                   {

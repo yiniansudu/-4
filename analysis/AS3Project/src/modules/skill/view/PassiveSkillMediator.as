@@ -123,7 +123,7 @@ package modules.skill.view
          {
             case "OPEN_PASSIVE_SKILL":
                container.addChild(_viewer);
-               _viewer.update();
+               _viewer.refreshLevels();
                break;
             case "CLOSE_VIEW":
                _viewer.removeFromParent();
