@@ -145,7 +145,7 @@ package modules.task.view
          {
             checkTaskId(_loc6_);
             _loc8_ = 0;
-            while(_loc8_ < _loc6_.length)
+            while(_loc8_ < _loc6_.length && _loc8_ < items.length)
             {
                _loc1_ = int(_loc6_[_loc8_]);
                if(_loc1_ > 0)

@@ -81,6 +81,10 @@ package controllers
                {
                   response = OfflineSurvival.handle(requestvo.route.split(".").pop(),requestvo.param);
                }
+               else if(requestvo.route.indexOf("scene.taskHandler.") == 0)
+               {
+                  response = OfflineWanted.handle(requestvo.route.split(".").pop(),requestvo.param);
+               }
                else if(requestvo.route == "scene.itemHandler.generalShop")
                {
                   response = OfflineShop.buy(requestvo.param);

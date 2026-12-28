@@ -160,6 +160,16 @@ package
             curSave.areaId = 6;
             UserModelManager.getIns().townID = 6;
          }
+         // A bounty must be cleared after acceptance, not by a historical clear.
+         for each(var current:Object in curSave.curTasks)
+         {
+            var wanted:Object = TaskModelManager.getIns().getTaskVoById(current.taskId);
+            if(wanted && wanted.taskClass == 3 && wanted.targetId == param.dungeonId)
+            {
+               current.taskState = 1;
+               current.taskData.dungeonCnt = 1;
+            }
+         }
          var num:int = 0;
          while(num < curSave.copyHistory.length)
          {
@@ -193,6 +203,11 @@ package
                taskId = int(curSave.curTasks[i].taskId);
                var task:* = curSave.curTasks[i];
                var taskConfig:* = TaskModelManager.getIns().getTaskVoById(taskId);
+               if(taskConfig.taskClass == 3)
+               {
+                  ++i;
+                  continue;
+               }
                if(taskConfig.taskType == 0)
                {
                   LocalHold.show("主要是通过某些关卡boss dungeonCnt");
@@ -361,7 +376,7 @@ package
                "killedList":[0,0,0,0,0]
             }
          };
-         if(taskConfig.taskType == 0)
+         if(taskConfig.taskType == 0 && taskConfig.taskClass != 3)
          {
             var task_old:Object = LocalServerPlayerHandler.getObjFromArrayById("taskId",param.taskId,curSave.oldTasks);
             if(task_old != null)
