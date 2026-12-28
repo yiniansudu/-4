@@ -6,7 +6,7 @@
 
 ## 当前发布版本
 
-当前正式版为 `game-43cdb0b01e0f11fb.swf`，SHA-256 为 `43cdb0b01e0f11fbe340decdcdd12126ae4a870492e943140d07f51a2838d7ea`。当前探索版为 `game-43cdb0b01e0f11fb.swf`，SHA-256 为 `43cdb0b01e0f11fbe340decdcdd12126ae4a870492e943140d07f51a2838d7ea`。性能整合第一步、关卡商店文字和水下重进修复已转正。Windows PowerShell 5.1 通过 `Start-Game.cmd` 加载脚本，脚本须保留 UTF-8 BOM 以正确读取中文路径。
+当前正式版为 `game-43cdb0b01e0f11fb.swf`，SHA-256 为 `43cdb0b01e0f11fbe340decdcdd12126ae4a870492e943140d07f51a2838d7ea`。当前探索版为 `game-d2566153ed66f96d.swf`，SHA-256 为 `d2566153ed66f96de21bcda82d9f0cc3c615a70b98b6ef86b9e948c8e68c99f0`。性能整合第一步、关卡商店文字和水下重进修复已转正。Windows PowerShell 5.1 通过 `Start-Game.cmd` 加载脚本，脚本须保留 UTF-8 BOM 以正确读取中文路径。
 
 更早的旧构建可从上次转正前提交 `63521f54` 取回，本机归档在 `builds/20261224-promotion-63521f54/`。正在游玩的旧版应等对应窗口退出后再归档。
 
