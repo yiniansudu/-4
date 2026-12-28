@@ -1,4 +1,5 @@
 """须弥山专项。匿名档、私有桌面、串行，一次自然采集在其他会话期间计时。"""
+import copy
 import datetime
 import re
 import sys
@@ -151,6 +152,33 @@ def check(report):
     info = state["offlineSurvival"]["info"]
     assert info["curQ"] == 1 and info["curPoint"] > 0 and info["currDay"] == day + 1
     assert len(set(info["question"])) == 10 and state["pointTicket"] == 10000
+    # Question 2003, choice 2, requires power >= 4 AND smart >= 3.
+    # Keep the other nine questions and the fixture for the last-answer test separate.
+    for label, power, smart, passed in (("both", 4, 3, True), ("lowPower", 3, 3, False),
+                                        ("lowSmart", 4, 2, False)):
+        def paired(f):
+            seed(f)
+            pending_quiz = copy.deepcopy(state["offlineSurvival"])
+            pending_quiz["role"].update(health=4, power=power, smart=smart)
+            draw = pending_quiz["info"]["question"]
+            if 2003 in draw:
+                pos = draw.index(2003)
+                draw[1], draw[pos] = draw[pos], draw[1]
+            else:
+                draw[1] = 2003
+            f[0]["data"]["offlineSurvival"] = pending_quiz
+
+        p = run.profile(paired)
+        d = play(label, quiz[:-2] + [run.nth(28900, "modules.question.view::QuesTitleView", "check_box", 1),
+                                    shot(32100), c(32600, "btn_go"), shot(35400)], p)
+        actual = save(p)["offlineSurvival"]
+        assert actual["info"]["curQ"] == 2 and actual["info"]["question"][1] == 2003
+        assert actual["info"]["curPoint"] == info["curPoint"] + (6 if passed else 3)
+        assert actual["role"]["power"] == power + (2 if passed else 0)
+        assert actual["role"]["health"] == (3 if passed else 4)
+        assert ("皇上将宫中秘宝赏赐给你" if passed else "大盗神出鬼没") in (d / "32100.txt").read_text("utf8")
+        report[label] = [power, smart, actual["info"]["curPoint"] - info["curPoint"]]
+
     # Exercise the final answer and threshold through the UI with a separate fixture.
     def pending(f):
         seed(f)

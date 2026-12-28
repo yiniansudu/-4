@@ -104,7 +104,17 @@ package controllers
          var row:XML = questions[id];
          if(info.aresult != 1 || req.day != info.currDay || choice < 1 || choice > 4 || !row)
             return {code:500,error:"本题已结束"};
-         var pass:Boolean = role[String(row["attributeT" + choice])] >= int(row["attributV" + choice]);
+         // Some answers require two attributes, e.g. power;smart with 4;3.
+         var attributes:Array = String(row["attributeT" + choice]).split(";");
+         var limits:Array = String(row["attributV" + choice]).split(";");
+         if(attributes.length != limits.length) return {code:500,error:"题目条件不完整"};
+         var pass:Boolean = true;
+         for(var j:int = 0; j < attributes.length; ++j)
+         {
+            if(!role.hasOwnProperty(attributes[j]) || !isFinite(Number(limits[j])))
+               return {code:500,error:"题目属性无效"};
+            if(role[attributes[j]] < Number(limits[j])) pass = false;
+         }
          var prefix:String = pass ? "successReward" : "failReward";
          var keys:Array = String(row[prefix + "T"]).split(";")[choice - 1].split(",");
          var values:Array = String(row[prefix + "V"]).split(";")[choice - 1].split(",");
