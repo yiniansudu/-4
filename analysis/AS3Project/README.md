@@ -6,7 +6,7 @@
 
 ## 当前性能分支
 
-本分支的探索版为 `game-d716666765499bef.swf`，SHA-256 为 `d716666765499befa21141173a13c2c4b20f3db3d9549c0deab00a073d9f22fa`。六个缺失的 `dragonBones/cache` 类取自交接探索版。单独编译和运行回归可以按进程设置 `ZM4_TOOLS`，具体布局见[性能复跑说明](../回归检查/perf/README.md)。交接探索版可从 `8ab0db11` 取回，本机原件归档在 `builds/origin-S/`。正式版、默认脚本及其配置保持不变。
+本分支的探索版为 `game-860d7fba854e1e16.swf`，SHA-256 为 `860d7fba854e1e16006dbe02898e41ca8e725c3e6b56609ca79d2ecfe1f93f66`。六个缺失的 `dragonBones/cache` 类取自交接探索版。单独编译和运行回归可以按进程设置 `ZM4_TOOLS`，具体布局见[性能复跑说明](../回归检查/perf/README.md)。交接探索版可从 `8ab0db11` 取回，本机原件归档在 `builds/origin-S/`。正式版、默认脚本及其配置保持不变。
 
 ## 交接版本
 
