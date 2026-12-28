@@ -48,7 +48,6 @@ package modules.shop.view
       {
          ShopModelManager.getIns().filterCopyShop(level);
          super.addShopItem();
-         adjustGksdItemTextHeight();
       }
    }
 }

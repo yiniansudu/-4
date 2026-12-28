@@ -197,16 +197,22 @@ package modules.shop.view
       protected function setOfferName(prop:Prop) : void
       {
          nameTxt.text = prop.Name || vo.name;
-         nameTxt.scaleX = 1;
-         nameTxt.width = 110;
-         if(nameTxt.textWidth > 106)
+         fitOfferLine(nameTxt,18);
+      }
+
+      protected function fitOfferLine(field:TextField, size:int, scale:Number = 1) : void
+      {
+         // autoSize=left 的 width 是字串实际宽度，不能把短行横拉到整栏。
+         var fmt:flash.text.TextFormat = field.defaultTextFormat;
+         fmt.size = size;
+         field.setTextFormat(fmt);
+         if(size > 14 && (field.textWidth + 4) * scale > 110)
          {
-            var fmt:flash.text.TextFormat = nameTxt.defaultTextFormat;
             fmt.size = 14;
-            nameTxt.setTextFormat(fmt);
+            field.setTextFormat(fmt);
          }
-         nameTxt.width = Math.max(110,nameTxt.textWidth + 4);
-         nameTxt.scaleX = 110 / nameTxt.width;
+         var ratio:Number = Math.min(scale,110 / (field.textWidth + 4));
+         field.scaleX = field.scaleY = ratio;
       }
 
       protected function checkShopTime() : void

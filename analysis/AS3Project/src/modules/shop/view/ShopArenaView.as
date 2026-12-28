@@ -105,14 +105,6 @@ package modules.shop.view
          }
       }
 
-      protected function adjustGksdItemTextHeight() : void
-      {
-         for each(var item:ShopItem in shopItemVos)
-         {
-            item.adjustGksdTextHeight();
-         }
-      }
-      
       protected function removeNumPageBar() : void
       {
          if(numPagebar)
@@ -253,12 +245,6 @@ class ShopItem extends ShopItemBasic
       super();
    }
 
-   public function adjustGksdTextHeight() : void
-   {
-      nameTxt.scaleY = 1.12;
-      priceTxt.scaleY = 1.12;
-   }
-   
    override protected function initialization() : void
    {
       this.moduleName = "shop";
@@ -457,9 +443,16 @@ class ShopItem extends ShopItemBasic
                priceTxt.text = priceTxt.text.replace("满天赋宠物兑换","满天赋宠物");
          }
       }
-      priceTxt.scaleX = 1;
-      priceTxt.width = Math.max(110,priceTxt.textWidth + 4);
-      priceTxt.scaleX = 110 / priceTxt.width;
+      // 翻页复用卡片，必须在最终商品名和兑换价格写入后重新量字。
+      if(vo.type == 8)
+      {
+         fitOfferLine(nameTxt,20,1.12);
+         fitOfferLine(priceTxt,16,1.12);
+      }
+      else
+      {
+         fitOfferLine(priceTxt,14);
+      }
       if(mcNumberBar)
       {
          mcNumberBar.reset();

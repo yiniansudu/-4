@@ -12,6 +12,7 @@ def main():
     profile = run.profile()
     steps = run.BASE + [
         [12000, "notify", "CMD_CREATE_SHOP", 8],
+        [17000, "shop-layout", 8],
         [17500, "r8-shop-metrics", "gksd-page1"],
         [18500, "shot"],
         [22000, "exit"],
@@ -26,6 +27,17 @@ def main():
     price = next((x for x in metrics if x.get("text") == "200竞技币"), None)
     if not name or not price or name.get("scaleY") != 1.12 or price.get("scaleY") != 1.12:
         raise AssertionError({"metrics": metrics})
+    layout = run.load(session / "shop-layout-8.json")
+    labels = [row for row in layout["text"] if row["text"] in
+              {"避水珠","避火珠","木灵葫芦","火灵葫芦","紫金葫芦","定水珠"}]
+    prices = [row for row in layout["text"] if row["text"].endswith(("竞技币","点券","灵魂"))]
+    if len(labels) != 9 or len(prices) != 9:
+        raise AssertionError((labels, prices))
+    for entries, size in ((labels, 20), (prices, 16)):
+        for entry in entries:
+            if (entry["size"] != size or entry["scaleY"] != 1.12 or
+                    abs(entry["scaleX"] - entry["scaleY"]) > 0.001 or entry["width"] > 110.05):
+                raise AssertionError(entry)
     screenshot = session / "18500.png"
     if not screenshot.is_file():
         raise AssertionError({"missingScreenshot": str(screenshot)})
