@@ -1029,6 +1029,38 @@ package
                }
             },12000);
          }
+         if(a[1] == "pet-equipment-routes") {
+            var petSaveClass:Class = domain.getDefinition("LocalServerMethod") as Class;
+            var petPlayerModel:Object = domain.getDefinition("models.managers.UserModelManager")["getIns"]();
+            var petPlayer:Object = petPlayerModel.getCurretPlayerInfo();
+            var petTicket:int = 143300002;
+            var petReward:int = 180300004;
+            var petTicketBefore:int = petPlayer.itemsBag.getItemNumById(petTicket);
+            var petRewardBefore:int = petPlayer.itemsBag.getItemNumById(petReward);
+            var petRequestClass:Class = domain.getDefinition("models.vo.RequestVO") as Class;
+            var petFacade:Object = domain.getDefinition("modules.ApplicationFacade")["getInstance"]();
+            var petRewardRequest:Object = new petRequestClass("scene.playerFourthHandler.petTrainReward",{
+               dungeonId:7002,rewardData:{itemIds:[petReward],nums:[1]}
+            },function(response:Object):void {
+               petFacade.sendNotification("CMD_GET_REWARD",response);
+               setTimeout(function():void {
+                  domain.getDefinition("LocalHold")["saveDataAll"]();
+                  var saved:Object = petSaveClass["curSave"];
+                  var savedTicket:Object = domain.getDefinition("LocalServerPlayerHandler")["getObjFromArrayById"](
+                     "id",String(petTicket),saved.itemsBag.items,false);
+                  var savedReward:Object = domain.getDefinition("LocalServerPlayerHandler")["getObjFromArrayById"](
+                     "id",String(petReward),saved.itemsBag.items,false);
+                  var rewardAfter:int = petPlayer.itemsBag.getItemNumById(petReward);
+                  dump("obs-pet-save.json",JSON.stringify({returned:response.items,items:saved.itemsBag.items}));
+                  fileHandler.note("PET_ROUTE_RESULT ticketBefore=" + petTicketBefore +
+                     " ticketAfter=" + petPlayer.itemsBag.getItemNumById(petTicket) +
+                     " responseItem=" + petReward + " responseCount=1 rewardBefore=" + petRewardBefore +
+                     " rewardAfter=" + rewardAfter + " savedTicket=" + (savedTicket ? savedTicket.count : 0) +
+                     " savedReward=" + (savedReward ? savedReward.count : 0) + " code=" + response.code);
+               },500);
+            });
+            petFacade.sendNotification("cmdRequestServer",petRewardRequest);
+         }
          if(a[1] == "r9-rechallenge-resources" || a[1] == "r9-water-buff") {
             var withBuff:Boolean = a[1] == "r9-water-buff";
             var waterManager:Object = domain.getDefinition("com.game.net.AssetManager")["getIns"]();

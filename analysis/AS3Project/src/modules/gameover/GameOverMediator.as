@@ -429,7 +429,21 @@ package modules.gameover
             case "btn_return_petTrain":
                if(_viewer.isWin)
                {
-                  rvo = new RequestVO("scene.playerFourthHandler.petTrainReward",{},backTarinReward);
+                  var petTrainLevel:LevelConfigVO = BattleModelManager.getIns().levelInfo;
+                  var petTrainReward:Object = BattleModelManager.getIns().petTrainReward[petTrainLevel.id];
+                  btn = _viewer.getBtn("btn_return_petTrain");
+                  btn.enabled = false;
+                  rvo = new RequestVO("scene.playerFourthHandler.petTrainReward",{
+                     "dungeonId":petTrainLevel.id,
+                     "rewardData":petTrainReward
+                  },backTarinReward);
+                  rvo.allwayCallBack = function(param1:Object):void
+                  {
+                     if(btn && btn.parent)
+                     {
+                        btn.enabled = true;
+                     }
+                  };
                   facade.sendNotification("cmdRequestServer",rvo);
                }
                else

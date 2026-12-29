@@ -106,6 +106,10 @@ package controllers
                {
                   response = OfflineFashion.visibility(requestvo.param);
                }
+               else if(requestvo.route == "scene.playerFourthHandler.petTrainReward")
+               {
+                  response = OfflinePetTraining.claim(requestvo.param);
+               }
                if(response == null && requestvo.route == OfflineRechargeRewards.CLAIM_ROUTE)
                {
                   response = OfflineRechargeRewards.claim(requestvo.param);
@@ -113,7 +117,12 @@ package controllers
                else if(response == null)
                {
                   if(requestvo.route == "scene.playerHandler.enterScene") OfflinePassive.prepareLogin();
+                  var petTicketBefore:int = OfflinePetTraining.ticketCountForCopy(requestvo);
                   response = LocalServerMethod.getReceive(requestvo);
+                  if(petTicketBefore >= 0)
+                  {
+                     response = OfflinePetTraining.finishEntry(requestvo,response,petTicketBefore);
+                  }
                   if(requestvo.route == "scene.playerHandler.enterScene" && response && response.code == 200)
                   {
                      OfflineFashion.recoverBag(response.curRecord);
