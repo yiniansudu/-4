@@ -860,7 +860,13 @@ package
                data.item = item.vo.id;
                var btn:DisplayObject = find(item as DisplayObject,item.vo.changeID=="-1" ? "btn_gm" : "btn_dh");
                data.button = btn && btn.visible ? btn.name : "";
-               if(a[4] && btn) btn.dispatchEvent(new MouseEvent("click",true));
+               var limitField:TextField=find(item as DisplayObject,"limitTxt") as TextField;
+               data.limitText=limitField ? limitField.text : "";
+               var quantityField:TextField=find(item as DisplayObject,"txt_sl") as TextField;
+               if(a[4] && btn) {
+                  if(quantityField) quantityField.text="1";
+                  btn.dispatchEvent(new MouseEvent("click",true));
+               }
             }
          } else {
             var sys:Object=domain.getDefinition("models.GameData")["systemData"].readSo();
@@ -1382,6 +1388,71 @@ package
             var itemConfig:Object = domain.getDefinition("models.vo.module.ItemVoManager")["getIns"]().getPropVoById(a[2]);
             bagView.backFunction({way:1,type:"scene.playerHandler.useItem1",itemId:a[2],propType:itemConfig.propType});
          }
+         if(a[1] == "shop-buy") {
+            var shopRequestClass:Class=domain.getDefinition("models.vo.RequestVO") as Class;
+            var shopRequest:Object=new shopRequestClass("scene.itemHandler.generalShop",
+               {goodsId:int(a[3]),num:1},function(reply:Object):void {
+                  dump("obs-"+a[2]+"-reply.json",JSON.stringify(reply));
+               });
+            shopRequest.allwayCallBack=shopRequest.callBackFunc;
+            domain.getDefinition("modules.ApplicationFacade")["getInstance"]().sendNotification("cmdRequestServer",shopRequest);
+         }
+         if(a[1] == "buff-rules") {
+            var buffData:Object = {};
+            var buffManager:Object = domain.getDefinition("models.managers.BuffSceneManager")["getIns"]();
+            var gameData:Object = domain.getDefinition("models.GameData");
+            var localServer:Object = domain.getDefinition("LocalServerMethod");
+            var savedTimed:Object = {id:"9900103",buffId:32001,number:0,endTime:10000};
+            var savedOther:Object = {id:"9900208",buffId:42004,number:0,endTime:5000};
+            var savedCount:Object = {id:"9900103",buffId:32002,number:1,endTime:5000};
+            localServer.curSave.buffs=[savedTimed,savedOther,savedCount];
+            buffManager.data={buffs:localServer.curSave.buffs};
+            var sceneBuffs:Object = buffManager.buffSceneVos;
+            buffData.initial=[sceneBuffs.length,sceneBuffs[0].time,sceneBuffs[0].buffId];
+            gameData.playerIsInTown=true;
+            buffManager.advanceTime(3000);
+            buffData.town=[sceneBuffs.length,sceneBuffs[0].time];
+            gameData.playerIsInTown=false;
+            buffManager.advanceTime(2500);
+            buffData.map=[sceneBuffs.length,sceneBuffs[0].time];
+            buffData.savedMap=[savedTimed.endTime,savedCount.endTime,localServer.curSave.buffs.length];
+            gameData.playerIsInTown=true;
+            buffManager.advanceTime(4000);
+            buffData.exitMap=[sceneBuffs.length,sceneBuffs[0].time,savedTimed.endTime,savedCount.endTime];
+            buffManager.addBuffData({id:3,buffId:32001,number:0,endTime:5000});
+            buffData.shortRefresh=[sceneBuffs.length,sceneBuffs[0].time];
+            buffManager.addBuffData({id:4,buffId:32001,number:0,endTime:12000});
+            buffData.longRefresh=[sceneBuffs.length,sceneBuffs[0].time];
+            buffManager.addBuffData({id:5,buffId:42004,number:0,endTime:8000});
+            buffData.differentBuffs=[sceneBuffs.length,sceneBuffs[0].buffId,sceneBuffs[1].buffId];
+            gameData.playerIsInTown=true;
+            var timedSpecial:Object = domain.getDefinition("LocalServerPlayerHandler")["addBuff"](98001,true);
+            buffData.special98001=timedSpecial ? timedSpecial.endTime : -1;
+            domain.getDefinition("LocalHold")["saveDataAll"]();
+            dump("obs-"+a[2]+".json",JSON.stringify(buffData));
+         }
+         if(a[1] == "buff-reload") {
+            var reloadedManager:Object = domain.getDefinition("models.managers.BuffSceneManager")["getIns"]();
+            var reloadedServer:Object = domain.getDefinition("LocalServerMethod");
+            var reloadedHandler:Object = domain.getDefinition("LocalServerPlayerHandler");
+            var currentBuffs:Array = reloadedHandler.getCurBuffs();
+            reloadedManager.data={buffs:currentBuffs};
+            var firstTimed:Object = null;
+            var specialTimed:Object = null;
+            for each(var savedBuff:Object in reloadedServer.curSave.buffs) {
+               if(savedBuff.buffId == 32001) firstTimed=savedBuff;
+               if(savedBuff.buffId == 98001) specialTimed=savedBuff;
+            }
+            var reloadedData:Object = {loaded:reloadedManager.buffSceneVos.length,
+               remaining:firstTimed ? firstTimed.endTime : -1,
+               special:specialTimed ? specialTimed.endTime : -1};
+            domain.getDefinition("models.GameData").playerIsInTown=true;
+            reloadedManager.advanceTime(2500);
+            reloadedHandler.getCurBuffs();
+            reloadedData.afterTownWait=firstTimed ? firstTimed.endTime : -1;
+            reloadedData.specialAfterTownWait=specialTimed ? specialTimed.endTime : -1;
+            dump("obs-"+a[2]+".json",JSON.stringify(reloadedData));
+         }
          if(a[1] == "state") {
             var manager:Object = domain.getDefinition("models.managers.UserModelManager")["getIns"]();
             var player:Object = manager.getCurretPlayerInfo();
@@ -1400,7 +1471,8 @@ package
             var progress:MovieClip = find(stage,"preload") as MovieClip;
             dump("state-" + a[2] + ".json",JSON.stringify({
                town:town ? town.name : null, progress:progress ? progress.currentFrame : null,
-               spirit:player.spirit, gem:player.pointTicket, counts:counts, body:save.body,
+               spirit:player.spirit, gem:player.pointTicket, petArenaCoin:player.petArenaCoin,
+               diskPetArenaCoin:save.petArenaCoin, counts:counts, body:save.body,
                wing:save.wingList, diskExp:save.p1.experience, level:save.p1.level, diskSpirit:save.spirit, errors:errors}));
          }
          if(a[1] == "limit") {

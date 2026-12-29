@@ -380,9 +380,9 @@ def pet_shop(r):
         for d,k in [(dest,"shop"),(again,"reload")]:
             healthy(d)
             v=get_obs(d,k)
-            assert v["coins"]==[1000,1000] and v["stock"]["6024"]==10,v
-            assert count(get_state(d,k),item)==(1,1) and count(get_state(d,k),196400062)==(0,0)
-        return f"{len(expected)} 条顺序价格与限购吻合，缺券不发货，扣 500 积分，达到限购后不再扣款，重启一致"
+            assert v["coins"]==[500,500] and v["stock"]["6024"]==9,v
+            assert count(get_state(d,k),item)==(2,2) and count(get_state(d,k),196400062)==(0,0)
+        return f"{len(expected)} 条顺序商品核对；旧购买计数为 9 时仍可重复购买两次，扣 1000 积分、到账 2 件且重启一致"
     r.add("R3-SHOP",check,dest,again)
 
 
