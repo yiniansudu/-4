@@ -325,8 +325,17 @@ class WindowBar:
 
     def place(self, placement):
         if not self.shown or self.placement != placement:
-            self.move(self.caption, w.HWND(-2 if self.background else -1), *placement, 0x0250 if self.explore else 0x0050)
+            # HWND_NOTOPMOST clears any stale topmost state left by older
+            # versions, then places the caption in the ordinary z-order.
+            self.move(self.caption, w.HWND(-2), *placement, 0x0250 if self.explore else 0x0050)
             self.shown, self.placement = True, placement
+
+    def handle_foreign_foreground(self, foreground, scaled, now):
+        # The caption is a separate owned HWND. Hide it while another app owns
+        # the foreground instead of competing for z-order or repositioning it
+        # on every timer tick.
+        self.direct_input(foreground, scaled, now)
+        self.hide()
 
     def toggle_strip(self):
         # A hidden strip cannot receive another right click. The top edge
@@ -529,12 +538,7 @@ class WindowBar:
                 self.background = foreign
                 self.placement = None
             if foreign:
-                self.direct_input(foreground, scaled, now)
-                if (scaled and not self.restore_pending and self.enabled(self.source)
-                        and self.get_prop(scaled, 'Magpie.Windowed') and self.get_rect(scaled, c.byref(rect))):
-                    self.display_strip(scaled, rect, True)
-                else:
-                    self.hide()
+                self.handle_foreign_foreground(foreground, scaled, now)
                 return
             self.foreign_since = None
             if not self.enabled(self.source) or foreground not in (self.source, scaled, self.caption):

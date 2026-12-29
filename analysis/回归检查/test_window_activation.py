@@ -1,3 +1,4 @@
+import ctypes
 import sys
 import unittest
 from pathlib import Path
@@ -50,6 +51,32 @@ class WindowActivation(unittest.TestCase):
         self.bar.foreground.return_value = 40
         self.activate()
         self.bar.focus.assert_not_called()
+
+    def test_foreign_foreground_hides_caption_without_z_order_move(self):
+        self.bar.shown = True
+        self.bar.placement = (0, 0, 600, 100)
+        self.bar.show = Mock()
+        self.bar.move = Mock()
+        self.bar.direct_input = Mock()
+
+        self.bar.handle_foreign_foreground(40, 30, 12.0)
+
+        self.bar.direct_input.assert_called_once_with(40, 30, 12.0)
+        self.bar.show.assert_called_once_with(20, 0)
+        self.bar.move.assert_not_called()
+        self.assertFalse(self.bar.shown)
+
+    def test_caption_is_removed_from_topmost_band_when_placed(self):
+        self.bar.shown = False
+        self.bar.placement = None
+        self.bar.move = Mock()
+
+        self.bar.place((10, 20, 600, 100))
+
+        self.bar.move.assert_called_once()
+        self.assertEqual(self.bar.move.call_args.args[1].value, ctypes.c_void_p(-2).value)
+        self.assertEqual(self.bar.move.call_args.args[2:], (10, 20, 600, 100, 0x0250))
+        self.assertTrue(self.bar.shown)
 
     def test_fullscreen_minimized_drag_and_exit(self):
         self.bar.get_prop.return_value = 0

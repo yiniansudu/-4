@@ -66,11 +66,11 @@ def measure(name):
                     out = report["explore"]
                     out["hdVisibleBottom"] = bar.bounds(bar.caption).bottom
                     out["hdWidth"] = bar.placement[2]
-                    out["partial"] = bar.blocked(other,output)
+                    out["partial"] = bool(bar.blocked(other,output))
                     bar.move(other,None,0,0,1300,950,0x14)
-                    out["total"] = bar.blocked(other,output)
+                    out["total"] = bool(bar.blocked(other,output))
                     bar.move(other,None,1220,10,200,200,0x14)
-                    out["outside"] = bar.blocked(other,output)
+                    out["outside"] = bool(bar.blocked(other,output))
                     remove(output,"Magpie.Windowed")
                     bar.follow()
                     out["fullscreen"] = bar.full and bar.shown
@@ -83,6 +83,17 @@ def measure(name):
                     checked(prop(output,"Magpie.Windowed",1))
                     bar.move(other,None,110,150,450,700,0x14)
                     bar.foreground = lambda: other
+                    direct_input = bar.direct_input
+                    bar.direct_input = lambda *args: None
+                    bar.handle_foreign_foreground(other,output,9)
+                    out["backgroundHidden"] = not bool(bar.visible(bar.caption))
+                    bar.direct_input = direct_input
+                    bar.show(bar.caption,5)
+                    bar.shown = True
+                    def pointer(ptr):
+                        ptr._obj.x, ptr._obj.y = 36,160
+                        return True
+                    bar.pointer = pointer
                     bar.direct_input(other,output,10)
                     bar.direct_input(other,output,11)
                     msg = w.MSG()
@@ -115,7 +126,7 @@ if __name__ == "__main__":
             assert current["hdVisibleBottom"] == 131 and current["hdWidth"] == 1192
             assert current["partial"] and not current["total"] and not current["outside"]
             assert current["fullscreen"] and current["folded"] and current["reopened"]
-            assert current["pausePosted"] and current["activation"]["attempts"] == 0
+            assert current["pausePosted"] and current["backgroundHidden"] and current["activation"]["attempts"] == 0
         except Exception:
             path.with_suffix(".log").write_text(traceback.format_exc(), encoding="utf8")
             raise
