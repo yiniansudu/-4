@@ -116,7 +116,7 @@ package modules.loginReward.view
          }
          else if(mcBtn.currentPage == 2)
          {
-            if(numLimit > 0)
+            if(numLimit != 0)
             {
                againSure(0,"是否花费" + mallVo.consumeYB + "点券购买" + mallVo.name + "？").backFunction = (function():*
                {
@@ -225,7 +225,7 @@ package modules.loginReward.view
          }
          else if(mcBtn.currentPage == 2)
          {
-            txtNum.htmlText = mallVo.name + "  限购" + numLimit + "次";
+            txtNum.htmlText = mallVo.name;
             txtTitle.htmlText = vo.describe;
          }
       }

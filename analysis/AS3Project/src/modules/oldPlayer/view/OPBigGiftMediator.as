@@ -12,7 +12,7 @@ package modules.oldPlayer.view
       
       override protected function buttonHandler(param1:String) : void
       {
-         if(OPBigGiftView(viewer).maxNum <= 0)
+         if(OPBigGiftView(viewer).maxNum == 0)
          {
             viewer.alert(0,"购买次数不足");
             return;

@@ -29,7 +29,7 @@ package modules.mall.view
                _loc3_++;
             }
          }
-         remainTxt.text = "还可购买" + maxNum + "次";
+         remainTxt.text = maxNum < 0 ? "" : "还可购买" + maxNum + "次";
          if(_mallVo.consumeSpirit > 0)
          {
             priceTxt.text = "" + _mallVo.consumeSpirit + "灵魂";

@@ -1,8 +1,7 @@
 package modules.oldPlayer.view
 {
    import flash.text.TextField;
-   import models.managers.UserModelManager;
-   import models.vo.module.MallVo;
+      import models.vo.module.MallVo;
    import models.vo.players.ItemVo;
    import modules.oldPlayer.model.OldPlayerProxy;
    import modules.utils.Unify;
@@ -73,27 +72,9 @@ package modules.oldPlayer.view
       
       public function updateLimit() : void
       {
-         var _loc2_:int = 0;
-         var _loc1_:Array = UserModelManager.getIns().getCurretPlayerInfo().specialItemBuyNum;
-         maxNum = vo.purchaseMaxNum;
-         if(_loc1_)
-         {
-            _loc2_ = 0;
-            while(_loc2_ < _loc1_.length)
-            {
-               if(_loc1_[_loc2_].goodsId == vo.id)
-               {
-                  maxNum = vo.purchaseMaxNum - _loc1_[_loc2_].num;
-               }
-               _loc2_++;
-            }
-         }
-         maxNum = maxNum > 0 ? maxNum : 0;
-         numTxt.text = "限购" + maxNum + "次";
-         if(maxNum == 0)
-         {
-            this.buttonIsGray(this.getBtn("btn_buy"),true);
-         }
+         maxNum = -1;
+         numTxt.text = "";
+         this.buttonIsGray(this.getBtn("btn_buy"),false);
       }
       
       public function get param() : Object

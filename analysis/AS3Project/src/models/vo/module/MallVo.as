@@ -62,12 +62,14 @@ package models.vo.module
       override public function buildFormXML(xml:XML) : void
       {
          super.buildFormXML(xml);
-         // Normalize every catalog load, including lazy lookups and activity stores.
+         // Preserve the established no-expiry behavior for gift products.
          if(mallType == 1 || (name && /礼包|礼袋|礼盒|百变宝?袋/.test(name)))
          {
             shelfTime = underTime = "-1";
-            purchaseMaxNum = -1;
          }
+         // Product purchase counts are not a gameplay limit in the offline build.
+         // Keep other shelf and eligibility rules intact.
+         purchaseMaxNum = -1;
       }
 
       public function MallVo()

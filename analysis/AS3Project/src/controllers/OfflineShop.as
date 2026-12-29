@@ -43,24 +43,12 @@ package controllers
             n != request.num || n < 1 || n > (offer.type == ShopModelManager.SHOP_BAOJUAN ? 999 : 99) || (offer.canMoreBuy != 1 && n > 1))
             return {code:500,error:"商品或购买数量无效"};
          var save:Object = LocalServerMethod.curSave;
-         refreshWeek(save);
-         var used:int = int(save.shopBuyNum[offer.id]);
-         var weekly:Object;
-         if(offer.weekPurchaseMaxNum > 0)
-         {
-            weekly = LocalServerPlayerHandler.getObjFromArrayById("itemId",String(offer.itemId),save.weekBuyGoodsNum,false);
-            if((weekly ? int(weekly.num) : 0) + n > offer.weekPurchaseMaxNum)
-               return {code:500,error:"超过本周限购数量"};
-         }
-         var limit:int = offer.type == ShopModelManager.SHOP_BAOJUAN ? offer.voucherLimit : offer.purchaseMaxNum;
-         if(limit >= 0 && used + n > limit)
-            return {code:500,error:"超过限购数量"};
-         var ticket:int = int(offer.changeID);
-         var cost:int = int(offer.purchaseNum) * n;
          var account:Object = save;
          var field:String;
          var unit:int;
          var currency:String;
+         var ticket:int = int(offer.changeID);
+         var cost:int = int(offer.purchaseNum) * n;
          if(ticket > 0)
          {
             var item:Object = LocalServerPlayerHandler.getObjFromArrayById("id",String(ticket),save.itemsBag.items,false);
@@ -111,17 +99,9 @@ package controllers
             else if(field == "score") response.consumeActivity = account;
             else response[field] = account[field];
          }
-         if(offer.weekPurchaseMaxNum > 0)
-         {
-            if(!weekly)
-            {
-               weekly = {itemId:offer.itemId,num:0,petShopWeek:new Date().time};
-               save.weekBuyGoodsNum.push(weekly);
-            }
-            weekly.num += n;
-         }
-         if(limit > 0) save.shopBuyNum[offer.id] = used + n;
-         response.goodsNum = limit > 0 ? used + n : 0;
+         // Legacy counters remain untouched for old-save compatibility. Product
+         // eligibility no longer depends on purchased-count fields.
+         response.goodsNum = 0;
          return response;
       }
    }

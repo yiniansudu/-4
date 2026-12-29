@@ -27,7 +27,7 @@ package modules.activityAlone.view
          var _loc1_:TextField = createTitleText(342,538,252,"",0,"center",20,16764949,true);
          _loc1_.text = Unify.getEndTime(vo);
          _loc1_ = createTitleText(379,432,178,"",0,"center",18,7557166);
-         _loc1_.text = mallVo.consumeYB + "点券，限购1次";
+         _loc1_.text = mallVo.consumeYB + "点券";
       }
    }
 }

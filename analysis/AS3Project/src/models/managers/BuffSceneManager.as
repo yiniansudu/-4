@@ -3,6 +3,7 @@ package models.managers
    import com.game.engine.animation.IAnimatable;
    import com.game.utils.Singleton;
    import controllers.team2.TeamHorseModelManager;
+   import models.GameData;
    import models.vo.BuffSceneConfigVo;
    import models.vo.BuffSceneVo;
    import models.vo.SkillConfigVO;
@@ -52,6 +53,7 @@ package models.managers
                _loc2_++;
             }
          }
+         syncTimedBuffsToSave();
       }
       
       public function getNewBuffName(param1:Object) : String
@@ -94,6 +96,7 @@ package models.managers
       public function addBuffData(param1:Object) : void
       {
          pushBuff(param1);
+         syncTimedBuffsToSave();
       }
       
       public function removeBuffData(param1:Object) : void
@@ -105,11 +108,13 @@ package models.managers
          {
             if(_buffSceneVos[_loc2_].configId == _loc3_)
             {
+               removeSavedTimedBuff(_buffSceneVos[_loc2_]);
                _buffSceneVos.splice(_loc2_,1);
                break;
             }
             _loc2_++;
          }
+         syncTimedBuffsToSave();
       }
       
       public function get hasNewYearBuff() : Boolean
@@ -208,6 +213,8 @@ package models.managers
       
       public function pushBuff(param1:Object) : void
       {
+         var _loc4_:BuffSceneVo = null;
+         var _loc5_:int = 0;
          var _loc2_:BuffSceneConfigVo = ItemVoManager.getIns().getBuffSceneConfigVoById(param1.buffId);
          var _loc3_:BuffSceneVo = new BuffSceneVo();
          _loc3_.id = param1.id;
@@ -230,6 +237,28 @@ package models.managers
          _loc3_.configId = param1.buffId;
          _loc3_.eid = param1.eid;
          _loc3_.skid = param1.skid;
+         // Timed scene buffs with the same underlying effect and source are one
+         // active benefit. Refresh their timer without stacking effect or duration.
+         if(_loc3_.consumeType == 0)
+         {
+            _loc5_ = 0;
+            while(_loc5_ < _buffSceneVos.length)
+            {
+               _loc4_ = _buffSceneVos[_loc5_];
+               if(_loc4_.consumeType == 0 && sameBuffSource(_loc4_,_loc3_))
+               {
+                  if(_loc3_.forever || (!_loc4_.forever && _loc3_.time > _loc4_.time))
+                  {
+                     _loc4_.id = _loc3_.id;
+                     _loc4_.configId = _loc3_.configId;
+                     _loc4_.time = _loc3_.time;
+                     _loc4_.forever = _loc3_.forever;
+                  }
+                  return;
+               }
+               _loc5_++;
+            }
+         }
          _buffSceneVos.push(_loc3_);
       }
       
@@ -238,6 +267,11 @@ package models.managers
          var _loc4_:int = 0;
          var _loc3_:int = 0;
          var _loc2_:int = 0;
+         // Scene buffs are combat-duration benefits. Town and menus do not consume time.
+         if(GameData.playerIsInTown)
+         {
+            return;
+         }
          _loc4_ = 0;
          while(_loc4_ < _buffSceneVos.length)
          {
@@ -259,6 +293,9 @@ package models.managers
          }
          if(_loc2_ > 0)
          {
+            // Persist zero while the expired entries still exist in the manager.
+            // The save service drops them on the next load without consuming wall time.
+            syncTimedBuffsToSave();
             _loc3_ = _buffSceneVos.length - 1;
             while(_loc3_ >= 0)
             {
@@ -272,6 +309,93 @@ package models.managers
             _loc2_--;
          }
          _loc2_ = -1;
+         syncTimedBuffsToSave();
+      }
+
+      private function syncTimedBuffsToSave() : void
+      {
+         var save:Object = LocalServerMethod.curSave;
+         if(!save || !save.buffs)
+         {
+            return;
+         }
+         var seen:Object = {};
+         var saveIndex:int = save.buffs.length - 1;
+         while(saveIndex >= 0)
+         {
+            var record:Object = save.buffs[saveIndex];
+            if(record.endTime != -1)
+            {
+               var matched:BuffSceneVo = null;
+               for each(var scene:BuffSceneVo in _buffSceneVos)
+               {
+                  if(scene.consumeType == 0 && sameSavedTimedBuff(record,scene))
+                  {
+                     matched = scene;
+                     break;
+                  }
+               }
+               if(matched)
+               {
+                  var key:String = savedTimedBuffKey(record);
+                  if(!seen[key])
+                  {
+                     record.endTime = Math.max(0,matched.time);
+                     seen[key] = true;
+                  }
+                  else
+                  {
+                     save.buffs.splice(saveIndex,1);
+                  }
+               }
+            }
+            saveIndex--;
+         }
+      }
+
+      private function removeSavedTimedBuff(scene:BuffSceneVo) : void
+      {
+         var save:Object = LocalServerMethod.curSave;
+         if(!save || !save.buffs || !scene || scene.consumeType != 0)
+         {
+            return;
+         }
+         var index:int = save.buffs.length - 1;
+         while(index >= 0)
+         {
+            var record:Object = save.buffs[index];
+            if(record.endTime != -1 && sameSavedTimedBuff(record,scene))
+            {
+               save.buffs.splice(index,1);
+            }
+            index--;
+         }
+      }
+
+      private function sameSavedTimedBuff(record:Object, scene:BuffSceneVo) : Boolean
+      {
+         var recordEntity:Number = Number(record.eid);
+         var sameEntity:Boolean = scene.eid == recordEntity || (isNaN(scene.eid) && isNaN(recordEntity));
+         return int(record.buffId) == scene.configId && String(record.id) == String(scene.buffId) &&
+            sameEntity && int(record.skid) == scene.skid;
+      }
+
+      private function savedTimedBuffKey(record:Object) : String
+      {
+         return String(record.buffId) + ":" + String(record.id) + ":" + String(record.eid) + ":" + String(record.skid);
+      }
+
+      private function sameBuffSource(left:BuffSceneVo, right:BuffSceneVo) : Boolean
+      {
+         var sameEntity:Boolean = left.eid == right.eid || (isNaN(left.eid) && isNaN(right.eid));
+         return left.buffId == right.buffId && sameEntity && left.skid == right.skid;
+      }
+
+      private function sameBuffData(scene:BuffSceneVo, data:Object, buffId:int) : Boolean
+      {
+         var entityId:Number = Number(data.eid);
+         var sameEntity:Boolean = scene.eid == entityId || (isNaN(scene.eid) && isNaN(entityId));
+         return scene.buffId == buffId && sameEntity && scene.skid == int(data.skid);
       }
       
       public function Start(param1:int) : void
@@ -354,6 +478,7 @@ package models.managers
             _loc4_++;
          }
          this.addSuitAttribute(param1);
+         syncTimedBuffsToSave();
       }
       
       public function End() : void
@@ -365,10 +490,12 @@ package models.managers
          {
             if(_buffSceneVos[_loc1_].id == 111)
             {
+               removeSavedTimedBuff(_buffSceneVos[_loc1_]);
                _buffSceneVos.splice(_loc1_,1);
             }
             _loc1_--;
          }
+         syncTimedBuffsToSave();
       }
       
       private function addBuff(param1:BuffSceneVo, param2:int) : void
@@ -408,10 +535,12 @@ package models.managers
          {
             if(_buffSceneVos[_loc3_].eid == param1 && _buffSceneVos[_loc3_].skid == param2.id)
             {
+               removeSavedTimedBuff(_buffSceneVos[_loc3_]);
                _buffSceneVos.splice(_loc3_,1);
             }
             _loc3_--;
          }
+         syncTimedBuffsToSave();
       }
       
       public function updateBattle(param1:Object) : void
@@ -432,9 +561,18 @@ package models.managers
             _loc7_ = 0;
             while(_loc7_ < _buffSceneVos.length)
             {
-               if(_buffSceneVos[_loc7_].buffId == _loc6_.buffId)
+               if(sameBuffData(_buffSceneVos[_loc7_],_loc3_,_loc6_.buffId))
                {
-                  _buffSceneVos[_loc7_].time = _loc3_.endTime;
+                  var incomingTime:Number = Number(_loc3_.endTime);
+                  if(_buffSceneVos[_loc7_].forever || incomingTime == -1)
+                  {
+                     _buffSceneVos[_loc7_].time = -1;
+                     _buffSceneVos[_loc7_].forever = true;
+                  }
+                  else if(incomingTime > _buffSceneVos[_loc7_].time)
+                  {
+                     _buffSceneVos[_loc7_].time = incomingTime;
+                  }
                   _loc8_ = true;
                   break;
                }
@@ -453,6 +591,7 @@ package models.managers
          }
          if(_loc5_)
          {
+            syncTimedBuffsToSave();
             return;
          }
          clear();
@@ -463,6 +602,7 @@ package models.managers
          }
          ApplicationFacade.getInstance().sendNotification("NF_UPDATE_BUFF_SCENE");
          Start(0);
+         syncTimedBuffsToSave();
       }
       
       public function updateBuff(param1:Object) : void

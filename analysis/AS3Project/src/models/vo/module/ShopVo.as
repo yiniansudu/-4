@@ -86,13 +86,12 @@ package models.vo.module
          // listings incorrectly declare them as stackable items.
          if(type == 2 && itemId >= 255000010 && itemId <= 255000012) itemType = 2;
          if(itemId == 199400011) name = "一袋年兽牙礼包";
-         // Normalize every catalog load, including lazy lookups and activity stores.
-         if(offlineGift)
-         {
-            shelfTime = underTime = "-1";
-            purchaseMaxNum = -1;
-            weekPurchaseMaxNum = -1;
-         }
+         // Keep the established unlimited availability rule for gift products.
+         if(offlineGift) shelfTime = underTime = "-1";
+         // Product purchase counts are not a gameplay limit in the offline build.
+         // Keep the fields for compatibility, but normalize every catalog load.
+         purchaseMaxNum = -1;
+         weekPurchaseMaxNum = -1;
       }
 
       public function get offlineGift() : Boolean
@@ -100,14 +99,10 @@ package models.vo.module
          return name != null && /礼包|礼袋|礼盒|百变.*(袋|宝盒)/.test(name);
       }
 
-      // The recharge shop has an additional tier counter, independent of the
-      // common daily/weekly limits. Use the same tier for display and billing.
+      // Recharge progress is an activity value, not a product purchase cap.
       public function get voucherLimit() : int
       {
-         if(offlineGift) return -1;
-         var balances:Object = RechargeManager.getIns().activityRechargeGem;
-         var paid:int = balances ? int(balances[activeId]) : 0;
-         return int(extNum.split(";")[Unify.getIndexByArrayAndValue(extGem.split(";"),paid)]);
+         return -1;
       }
 
       public function ShopVo()

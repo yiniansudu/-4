@@ -188,7 +188,8 @@ class ShopItem extends ShopItemBasic
       total = vo.voucherLimit;
       if(total < 0)
       {
-         limitTxt.text = "不限购";
+         limitTxt.text = "";
+         txtSm.text = "";
          this.hide("tip");
          this.buttonIsGray(mainPanel.btn_gm,false);
          mcNumberBar.totalPage = 999;

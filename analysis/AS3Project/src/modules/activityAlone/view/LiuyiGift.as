@@ -59,7 +59,7 @@ package modules.activityAlone.view
          var _loc1_:TextField = createTitleText(342,557,252,"",0,"center",20,16764949,true);
          _loc1_.text = Unify.getEndTime(vo);
          _loc1_ = createTitleText(379,432,178,"",0,"center",18);
-         _loc1_.text = mallVo.consumeYB + "点券，限购1次";
+         _loc1_.text = mallVo.consumeYB + "点券";
          _loc1_ = this.createtTitleTextMultiline(246,130,436,90,"",0,20,16777215,true);
          _loc1_.htmlText = TipsManager.align(Unify.tip(310));
       }

@@ -59,7 +59,7 @@ package modules.activityAlone.view
          var _loc1_:TextField = createTitleText(342,557,252,"",0,"center",20,16764949,true);
          _loc1_.text = Unify.getEndTime(vo);
          _loc1_ = createTitleText(379,453,178,"",0,"center",18);
-         _loc1_.text = mallVo.consumeYB + "点券，限购1次";
+         _loc1_.text = mallVo.consumeYB + "点券";
       }
       
       override protected function onMoonHandler(param1:MoonEvent) : void

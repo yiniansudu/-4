@@ -83,6 +83,10 @@ package modules.mall.view
             timeTxt.text = "";
             remainTxt.text = "可重复购买";
          }
+         else if(maxNum < 0)
+         {
+            remainTxt.text = "";
+         }
          else
          {
             remainTxt.text = "还可购买" + maxNum + "次";
@@ -102,7 +106,7 @@ package modules.mall.view
             priceTxt.text = "现价：" + _mallVo.consumeYB + "点券";
             oldPriceTxt.appendText("点券");
          }
-         if(!_mallVo.offlineGiftSale && maxNum <= 0)
+         if(!_mallVo.offlineGiftSale && maxNum == 0)
          {
             imageIsGray(mainPanel["btn_gm"],true);
             mainPanel["btn_gm"].mouseEnabled = false;
