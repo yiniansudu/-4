@@ -487,3 +487,74 @@ class WindowActivation(unittest.TestCase):
         self.assertEqual((explore["autoScale"],explore["fullscreenInitialToolbarState"]),(0,0))
         for field in ("scalingMode","captureMethod","cropping","customInitialWindowedScaleFactor"):
             self.assertEqual(stable[field],explore[field])
+
+
+
+    def test_runtime_background_keeps_caption_and_capture_untouched(self):
+        b = self.bar
+        b.foreground.return_value = 40
+        b.scaled_window.return_value = 30
+        b.get_pid = lambda hwnd, ptr: setattr(ptr._obj, "value", 999)
+        b.magpie = Mock(pid=202)
+        b.monitor_output = Mock()
+        b.poll_shortcuts = Mock()
+        b.capture_window = Mock(return_value=30)
+        b.handle_foreign_foreground = Mock()
+        b.hide = Mock()
+        b.show = Mock()
+        b.move = Mock()
+        b.minimize_sent = 0
+        b.was_minimized = False
+        b.restore_pending = False
+        b.suspended = None
+        b.last_active = 0
+        b.follow()
+        b.handle_foreign_foreground.assert_not_called()
+        b.hide.assert_not_called()
+        b.show.assert_not_called()
+        b.move.assert_not_called()
+        b.capture_window.assert_not_called()
+
+    def test_caption_moves_only_after_output_geometry_changes(self):
+        from ctypes.wintypes import RECT
+        b = self.bar
+        b.foreground.return_value = b.source
+        b.scaled_window.return_value = 30
+        b.get_pid = lambda hwnd, ptr: setattr(ptr._obj, "value", 101)
+        b.magpie = Mock(pid=202)
+        b.monitor_output = Mock()
+        b.poll_shortcuts = Mock()
+        b.capture_window = Mock(return_value=30)
+        b.dpi = Mock(return_value=96)
+        b.minimize_sent = 0
+        b.was_minimized = False
+        b.restore_pending = False
+        b.suspended = None
+        b.last_active = 0
+        b.rect = RECT(100, 100, 1292, 849)
+        b.get_rect = lambda hwnd, out: (setattr(out._obj, "left", b.rect.left),
+                                        setattr(out._obj, "top", b.rect.top),
+                                        setattr(out._obj, "right", b.rect.right),
+                                        setattr(out._obj, "bottom", b.rect.bottom), True)[-1]
+        b.display_strip = Mock()
+        b.follow()
+        b.follow()
+        b.display_strip.assert_called_once()
+        b.rect = RECT(100, 100, 1400, 920)
+        b.follow()
+        self.assertEqual(b.display_strip.call_count, 2)
+
+    def test_f11_and_escape_are_single_edge_fullscreen_controls(self):
+        b = self.bar
+        b.iconic.return_value = False
+        b.toggle_fullscreen = Mock()
+        b.key = Mock(side_effect=lambda key: 0x8000 if key == 0x7A else 0)
+        b.poll_shortcuts(30, 30, 1)
+        b.poll_shortcuts(30, 30, 2)
+        b.key = Mock(return_value=0)
+        b.poll_shortcuts(30, 30, 3)
+        b.full = True
+        b.key = Mock(side_effect=lambda key: 0x8000 if key == 0x1B else 0)
+        b.poll_shortcuts(30, 30, 4)
+        b.poll_shortcuts(30, 30, 5)
+        self.assertEqual(b.toggle_fullscreen.call_count, 2)

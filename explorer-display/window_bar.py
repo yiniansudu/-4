@@ -8,6 +8,7 @@ WNDPROC = c.WINFUNCTYPE(LRESULT, w.HWND, w.UINT, w.WPARAM, w.LPARAM)
 WINEVENTPROC = c.WINFUNCTYPE(None, w.HANDLE, w.DWORD, w.HWND, w.LONG, w.LONG, w.DWORD, w.DWORD)
 EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MINIMIZEEND = 0x0016, 0x0017
 EVENT_SYSTEM_FOREGROUND = 0x0003
+EVENT_OBJECT_LOCATIONCHANGE = 0x800B
 TITLE = '造梦西游4 · 探索版'
 CLASS = 'ZaomengExplorerCaption'
 WM_MOUSEACTIVATE, MA_NOACTIVATE = 0x0021, 3
@@ -62,15 +63,21 @@ class WindowBar:
     live_since = None
     last_output_mode = None
     fullscreen_transition_since = None
+    geometry_dirty = True
+    last_geometry = None
+    fullscreen_toggle_until = 0.0
+    last_f11 = False
+    last_escape = False
 
     def __init__(self, win, source, game, magpie, scaled_window, capture_window, *, explore=False):
         self.win, self.source = win, source
         self.explore = explore
         # launch.py has already seen a windowed output before constructing us.
         self.had_windowed = explore
-        if explore:
-            from direct_surface import DirectSurface
-            self.surface = DirectSurface(self)
+        # Keep Magpie alive while another application occludes the game.  The
+        # former DirectSurface fallback resized AIR and caused a blurred frame
+        # on return to the desktop.
+        self.surface = None
         self.activation = dict(attempts=0, refused=0, modal=0, caption=0)
         self.enabled = win('IsWindowEnabled', w.BOOL, w.HWND)
         self.visible = win('IsWindowVisible', w.BOOL, w.HWND)
@@ -89,6 +96,11 @@ class WindowBar:
         self.caption = None
         self.timer = 0
         self.full = False
+        self.geometry_dirty = True
+        self.last_geometry = None
+        self.fullscreen_toggle_until = 0.0
+        self.last_f11 = False
+        self.last_escape = False
         self.collapsed = True
         self.strip_until = 0.0
         self.await_leave = False
@@ -164,6 +176,17 @@ class WindowBar:
         self.activation_callback = WINEVENTPROC(self.on_output_foreground)
         self.foreground_hook = hook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND,
                                     None, self.activation_callback, magpie.pid, 0, 0)
+        # Geometry notifications mark the caption dirty.  The timer remains for
+        # lifecycle and key-edge checks and never repositions an unchanged bar.
+        self.geometry_callback = WINEVENTPROC(self.on_geometry_event)
+        self.geometry_hook = hook(EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_LOCATIONCHANGE,
+                                  None, self.geometry_callback, 0, 0, 0)
+
+    def on_geometry_event(self, hook, event, hwnd, obj, child, thread, timestamp):
+        if obj or child or not hwnd:
+            return
+        if hwnd == self.source or hwnd == self.caption or hwnd == self.scaled_window():
+            self.geometry_dirty = True
 
     def on_output_foreground(self, hook, event, hwnd, obj, child, thread, timestamp):
         if hwnd and not obj and not child and hwnd == self.scaled_window():
@@ -209,6 +232,7 @@ class WindowBar:
         elif self.was_minimized:
             self.restore_pending = True
             self.ready_since = None
+            self.geometry_dirty = True
 
     def hide(self):
         if self.shown:
@@ -216,10 +240,35 @@ class WindowBar:
             self.shown = False
 
     def fullscreen(self):
+        return self.toggle_fullscreen()
+
+    def toggle_fullscreen(self):
+        # Serialize one Magpie mode change for this game only.
+        now = time.monotonic()
+        if now < self.fullscreen_toggle_until or self.game.poll() is not None:
+            return False
         self.restore_pending = False
         self.focus(self.source)
-        if self.foreground() == self.source:
-            self.send_hotkey(0)
+        if self.foreground() != self.source:
+            return False
+        command = 1 if getattr(self, 'full', False) else 0
+        sent = bool(self.send_hotkey(command))
+        if sent:
+            self.fullscreen_toggle_until = now + 0.9
+            self.activation["fullscreenCommands"] = self.activation.get("fullscreenCommands", 0) + 1
+        return sent
+
+    def poll_shortcuts(self, foreground, scaled, now):
+        # Handle explicit F11/Esc edges without changing background geometry.
+        active = bool(scaled or getattr(self, 'full', False)) and foreground in (self.source, self.caption, scaled)
+        f11 = bool(self.key(0x7A) & 0x8000)
+        escape = bool(self.key(0x1B) & 0x8000)
+        if active and not self.iconic(self.source):
+            if f11 and not self.last_f11:
+                self.toggle_fullscreen()
+            elif escape and not self.last_escape and getattr(self, 'full', False):
+                self.toggle_fullscreen()
+        self.last_f11, self.last_escape = f11, escape
 
     def send_hotkey(self, command):
         if self.explore:
@@ -404,6 +453,7 @@ class WindowBar:
         if belongs and not self.get_prop(candidate, 'Magpie.Windowed'):
             if self.last_output_mode != 'fullscreen':
                 self.fullscreen_transition_since = now
+                self.geometry_dirty = True
             self.last_output_mode = 'fullscreen'
             self.had_windowed = False
             self.live_output = None
@@ -411,6 +461,8 @@ class WindowBar:
                     or now - self.fullscreen_transition_since < 5.0):
                 return
         if scaled and belongs:
+            if self.last_output_mode != 'windowed':
+                self.geometry_dirty = True
             self.last_output_mode = 'windowed'
             self.fullscreen_transition_since = None
             self.had_windowed = True
@@ -463,6 +515,7 @@ class WindowBar:
             foreground = self.foreground()
         if self.explore:
             self.monitor_output(scaled, now)
+        self.poll_shortcuts(foreground, scaled, now)
         if self.surface:
             self.surface.update(scaled, now)
         if self.explore and self.suspended:
@@ -536,20 +589,26 @@ class WindowBar:
                        and pid.value not in (self.game.pid, self.magpie.pid)))
             if self.background != foreign:
                 self.background = foreign
-                self.placement = None
             if foreign:
-                self.handle_foreign_foreground(foreground, scaled, now)
+                # Ordinary z-order naturally occludes the caption.  Do not
+                # hide/show it or close the capture while another app is active.
+                self.foreign_since = None
                 return
             self.foreign_since = None
             if not self.enabled(self.source) or foreground not in (self.source, scaled, self.caption):
-                self.hide()
                 return
         if scaled and active and self.get_rect(scaled, c.byref(rect)):
             windowed = bool(self.get_prop(scaled, 'Magpie.Windowed'))
             if self.explore or windowed:
-                self.display_strip(scaled, rect, windowed)
+                geometry = (rect.left, rect.top, rect.right, rect.bottom, windowed,
+                            self.dpi(scaled))
+                if (getattr(self, "geometry_dirty", True) or
+                        getattr(self, "last_geometry", None) != geometry or
+                        getattr(self, "full", False)):
+                    self.display_strip(scaled, rect, windowed)
+                    self.last_geometry = geometry
+                    self.geometry_dirty = False
                 return
-        self.hide()
 
     def on_message(self, hwnd, message, wp, lp):
         if message == WM_TIMER:
@@ -580,12 +639,9 @@ class WindowBar:
             action = wp & 0xFFF0
             if self.explore and (self.game.poll() is not None or not self.enabled(self.source)):
                 return 0
-            if action == 0xF030:  # Maximize the capture.
-                if self.explore and self.full:
-                    if self.foreground() == self.source and self.enabled(self.source):
-                        self.send_hotkey(1)
-                else:
-                    self.fullscreen()
+            if action == 0xF030:  # Maximize or restore the capture.
+                if self.explore and self.enabled(self.source):
+                    self.toggle_fullscreen()
                 return 0
             if action == 0xF020:
                 # The caption can be the foreground during a native button press.
@@ -626,6 +682,8 @@ class WindowBar:
             self.surface.clear_preview()
         if self.foreground_hook:
             self.unhook(self.foreground_hook)
+        if getattr(self, "geometry_hook", None):
+            self.unhook(self.geometry_hook)
         if self.restore_hook:
             self.unhook(self.restore_hook)
         if self.timer:
