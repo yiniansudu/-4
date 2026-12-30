@@ -49,7 +49,9 @@ def measure(name):
                 report["explore" if explore else "baseline"] = dict(
                     dpi=bar.dpi(output), top=rect.top, bottom=rect.bottom, output=target.top,
                     visibleBottom=bar.bounds(bar.caption).bottom, inset=bar.frame_inset,
-                    overlap=rect.bottom-target.top, width=rect.right-rect.left, shown=bool(bar.visible(bar.caption)))
+                    overlap=rect.bottom-target.top, width=rect.right-rect.left,
+                    visibleLeft=bar.bounds(bar.caption).left, visibleRight=bar.bounds(bar.caption).right,
+                    outputLeft=target.left, outputRight=target.right, shown=bool(bar.visible(bar.caption)))
                 if explore:
                     # Real Windows geometry and hit-testing. The foreground and
                     # Magpie HWND properties are supplied by this isolated test.
@@ -66,6 +68,10 @@ def measure(name):
                     out = report["explore"]
                     out["hdVisibleBottom"] = bar.bounds(bar.caption).bottom
                     out["hdWidth"] = bar.placement[2]
+                    out["hdVisibleLeft"] = bar.bounds(bar.caption).left
+                    out["hdVisibleRight"] = bar.bounds(bar.caption).right
+                    out["hdOutputLeft"] = bar.bounds(output).left
+                    out["hdOutputRight"] = bar.bounds(output).right
                     out["partial"] = bool(bar.blocked(other,output))
                     bar.move(other,None,0,0,1300,950,0x14)
                     out["total"] = bool(bar.blocked(other,output))
@@ -86,7 +92,25 @@ def measure(name):
                     direct_input = bar.direct_input
                     bar.direct_input = lambda *args: None
                     bar.handle_foreign_foreground(other,output,9)
-                    out["backgroundHidden"] = not bool(bar.visible(bar.caption))
+                    out["backgroundStillVisible"] = bool(bar.visible(bar.caption))
+                    stable_geometry = None
+                    stable_samples = 0
+                    stable_until = time.monotonic() + 30.0
+                    while time.monotonic() < stable_until:
+                        bar.handle_foreign_foreground(other,output,time.monotonic())
+                        current_rect = w.RECT()
+                        current_visible = bar.bounds(bar.caption)
+                        checked(bar.get_rect(bar.caption,c.byref(current_rect)))
+                        geometry = (current_rect.left,current_rect.top,current_rect.right,current_rect.bottom,
+                                    current_visible.left,current_visible.top,current_visible.right,current_visible.bottom)
+                        if stable_geometry is None:
+                            stable_geometry = geometry
+                        if geometry != stable_geometry or not bar.visible(bar.caption):
+                            raise AssertionError({"backgroundGeometryChanged":geometry,"baseline":stable_geometry})
+                        stable_samples += 1
+                        time.sleep(.1)
+                    out["backgroundStability"] = {"seconds":30,"samples":stable_samples,
+                        "rect":stable_geometry,"visible":bool(bar.visible(bar.caption))}
                     bar.direct_input = direct_input
                     bar.show(bar.caption,5)
                     bar.shown = True
@@ -120,13 +144,24 @@ if __name__ == "__main__":
             result = measure(name)
             path.write_text(json.dumps(result), encoding="utf8")
             current = result["explore"]
-            assert current["shown"] and current["width"] == 940
+            assert current["shown"]
+            assert current["width"] == (current["outputRight"] - current["outputLeft"]
+                                         + current["activation"]["frameLeftInset"]
+                                         + current["activation"]["frameRightInset"])
             assert current["top"] < current["bottom"] == current["output"] + current["inset"]
             assert current["visibleBottom"] == current["output"]
-            assert current["hdVisibleBottom"] == 131 and current["hdWidth"] == 1192
+            assert current["visibleLeft"] == current["outputLeft"]
+            assert current["visibleRight"] == current["outputRight"]
+            assert current["hdVisibleBottom"] == 131
+            assert current["hdVisibleRight"] - current["hdVisibleLeft"] == 1192
+            assert current["hdVisibleLeft"] == current["hdOutputLeft"]
+            assert current["hdVisibleRight"] == current["hdOutputRight"]
             assert current["partial"] and not current["total"] and not current["outside"]
             assert current["fullscreen"] and current["folded"] and current["reopened"]
-            assert current["pausePosted"] and current["backgroundHidden"] and current["activation"]["attempts"] == 0
+            assert current["pausePosted"] and current["backgroundStillVisible"] and current["activation"]["attempts"] == 0
+            assert current["backgroundStability"]["seconds"] == 30
+            assert current["backgroundStability"]["samples"] >= 250
+            assert current["backgroundStability"]["visible"]
         except Exception:
             path.with_suffix(".log").write_text(traceback.format_exc(), encoding="utf8")
             raise

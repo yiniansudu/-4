@@ -110,6 +110,8 @@ class WindowBar:
         self.suspended = None
         self.f10 = False
         self.frame_inset = 0
+        self.frame_left_inset = 0
+        self.frame_right_inset = 0
         self.key = win('GetAsyncKeyState', c.c_short, w.INT)
         self.pointer = win('GetCursorPos', w.BOOL, c.POINTER(w.POINT))
         self.frame_bounds = c.WinDLL('dwmapi').DwmGetWindowAttribute
@@ -380,11 +382,9 @@ class WindowBar:
             self.shown, self.placement = True, placement
 
     def handle_foreign_foreground(self, foreground, scaled, now):
-        # The caption is a separate owned HWND. Hide it while another app owns
-        # the foreground instead of competing for z-order or repositioning it
-        # on every timer tick.
+        # Let ordinary owned-window z-order cover the caption naturally. Hiding
+        # and showing it on activation made the strip visibly blink in the background.
         self.direct_input(foreground, scaled, now)
-        self.hide()
 
     def toggle_strip(self):
         # A hidden strip cannot receive another right click. The top edge
@@ -434,14 +434,34 @@ class WindowBar:
         # bottom must touch the rendered destination, not the outer HWND.
         y = c.c_ssize_t(self.get_prop(scaled, 'Magpie.DestTop') or 0).value
         edge = y if self.get_prop(scaled, 'Magpie.DestBottom') and rect.top <= y < rect.bottom else rect.top
-        self.place((rect.left, edge - height + self.frame_inset, rect.right - rect.left, height))
+        self.place((rect.left - self.frame_left_inset,
+                    edge - height + self.frame_inset,
+                    rect.right - rect.left + self.frame_left_inset + self.frame_right_inset,
+                    height))
         outer, visible = w.RECT(), self.bounds(self.caption)
         if visible and self.get_rect(self.caption, c.byref(outer)):
             inset = outer.bottom - visible.bottom
             if 0 <= inset <= frame and inset != self.frame_inset:
                 self.frame_inset = inset
-                self.place((rect.left, edge - height + inset, rect.right - rect.left, height))
+                self.place((rect.left - self.frame_left_inset,
+                            edge - height + inset,
+                            rect.right - rect.left + self.frame_left_inset + self.frame_right_inset,
+                            height))
+                outer = w.RECT()
+                visible = self.bounds(self.caption)
+                self.get_rect(self.caption, c.byref(outer))
+            if visible:
+                left_inset = max(0, visible.left - outer.left)
+                right_inset = max(0, outer.right - visible.right)
+                if left_inset != self.frame_left_inset or right_inset != self.frame_right_inset:
+                    self.frame_left_inset, self.frame_right_inset = left_inset, right_inset
+                    self.place((rect.left - left_inset,
+                                edge - height + self.frame_inset,
+                                rect.right - rect.left + left_inset + right_inset,
+                                height))
             self.activation['frameInset'] = self.frame_inset
+            self.activation['frameLeftInset'] = self.frame_left_inset
+            self.activation['frameRightInset'] = self.frame_right_inset
 
     def monitor_output(self, scaled, now):
         # Fullscreen switches can hide or replace the output between shortcut

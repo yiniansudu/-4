@@ -309,7 +309,11 @@ class LayoutItem extends BasicView
       {
          icon = MaterialManager.getIns().getBitmap("load_prop_icon");
          mainPanel.petHead.addChild(icon);
-         AssetManager.getIns().loadAsset(AssetsURL.getPetHeadUrl(data.petHeadIcon),"pic",onComplete);
+         var requestedIcon:String = data.petHeadIcon;
+         AssetManager.getIns().loadAsset(AssetsURL.getPetHeadUrl(requestedIcon),"pic",function(... rest) : void
+         {
+            onCompleteFor(requestedIcon,rest[0] as AssetItem);
+         });
       }
       else
       {
@@ -320,15 +324,23 @@ class LayoutItem extends BasicView
    
    protected function onComplete(... rest) : void
    {
-      var _loc2_:AssetItem = rest[0];
-      if(_loc2_ && data)
+      onCompleteFor(data ? data.petHeadIcon : null,rest[0] as AssetItem);
+   }
+
+   protected function onCompleteFor(requestedIcon:String, item:AssetItem) : void
+   {
+      if(!requestedIcon || !item || !item.bitmap)
       {
-         PropList.dataPetHead[data.petHeadIcon] = _loc2_.bitmap;
-         addIcon();
+         return;
+      }
+      PropList.dataPetHead[requestedIcon] = item.bitmap;
+      if(data && data.petHeadIcon == requestedIcon)
+      {
+         addIcon(requestedIcon);
       }
    }
    
-   protected function addIcon() : void
+   protected function addIcon(requestedIcon:String = null) : void
    {
       this.removeCover();
       if(icon)
@@ -339,7 +351,7 @@ class LayoutItem extends BasicView
          }
          icon = null;
       }
-      icon = PropList.getClonePetHead(data.petHeadIcon);
+      icon = PropList.getClonePetHead(requestedIcon ? requestedIcon : data.petHeadIcon);
       mainPanel.petHead.addChild(icon);
    }
    

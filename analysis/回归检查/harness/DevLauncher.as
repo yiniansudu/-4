@@ -1071,6 +1071,8 @@ package
                {id:20027,dungeon:7005,count:1}, {id:20028,dungeon:7003,count:1}
             ];
             var taskClaims:Array=[];
+            var earlyTaskClaims:Array=[];
+            var taskTrace:Array=[];
             for each(var taskRow:Object in taskRows) {
                for(var taskPos:int=taskSaveClass["curSave"].curTasks.length-1;taskPos>=0;taskPos--) {
                   if(int(taskSaveClass["curSave"].curTasks[taskPos].taskId)==int(taskRow.id))
@@ -1079,8 +1081,21 @@ package
                taskPlayer.taskListVo.remove(int(taskRow.id));
                var acceptedTask:Object=taskCopyClass["startTask"]({taskId:int(taskRow.id)});
                taskPlayer.taskListVo.add(acceptedTask.taskData[0]);
-               for(var taskWin:int=0;taskWin<int(taskRow.count);taskWin++)
+               taskTrace.push({id:taskRow.id,stage:"started",stored:taskSaveClass["curSave"].curTasks.length,
+                  state:acceptedTask.taskData[0].taskState});
+               taskCopyClass["finishDungeon"]({dungeonId:int(taskRow.dungeon)});
+               taskTrace.push({id:taskRow.id,stage:"one",stored:taskSaveClass["curSave"].curTasks.length,
+                  state:acceptedTask.taskData[0].taskState,dungeonCnt:acceptedTask.taskData[0].taskData.dungeonCnt});
+               if(int(taskRow.count)>1) {
+                  var earlyClaim:Object=taskCopyClass["handoverTask"]({taskId:int(taskRow.id)});
+                  earlyTaskClaims.push({id:taskRow.id,response:earlyClaim,
+                     state:acceptedTask.taskData[0].taskState,
+                     dungeonCnt:acceptedTask.taskData[0].taskData.dungeonCnt});
+               }
+               for(var taskWin:int=1;taskWin<int(taskRow.count);taskWin++)
                   taskCopyClass["finishDungeon"]({dungeonId:int(taskRow.dungeon)});
+               taskTrace.push({id:taskRow.id,stage:"finished",stored:taskSaveClass["curSave"].curTasks.length,
+                  state:acceptedTask.taskData[0].taskState,dungeonCnt:acceptedTask.taskData[0].taskData.dungeonCnt});
             }
             var taskSaved:Array=[];
             var taskLive:Array=[];
@@ -1092,14 +1107,29 @@ package
                taskLive.push({id:taskRow.id,state:taskInfo ? taskInfo.taskState : -1,
                   dungeonCnt:taskInfo && taskInfo.taskDataVo ? taskInfo.taskDataVo.dungeonCnt : -1});
             }
+            var duplicateClaims:Array=[];
             for each(taskRow in taskRows) {
                var taskClaim:Object=taskCopyClass["handoverTask"]({taskId:int(taskRow.id)});
                taskClaims.push({id:taskRow.id,response:taskClaim});
+               duplicateClaims.push({id:taskRow.id,response:taskCopyClass["handoverTask"]({taskId:int(taskRow.id)})});
             }
             domain.getDefinition("LocalHold")["saveDataAll"]();
             dump("obs-pet-tasks.json",JSON.stringify({saved:taskSaved,live:taskLive,claims:taskClaims,
-               oldTasks:taskSaveClass["curSave"].oldTasks}));
-            fileHandler.note("PET_TASK_RESULT " + JSON.stringify({saved:taskSaved,live:taskLive,claims:taskClaims}));
+               earlyClaims:earlyTaskClaims,duplicateClaims:duplicateClaims,oldTasks:taskSaveClass["curSave"].oldTasks,
+               trace:taskTrace}));
+            fileHandler.note("PET_TASK_RESULT " + JSON.stringify({saved:taskSaved,live:taskLive,claims:taskClaims,
+               earlyClaims:earlyTaskClaims,duplicateClaims:duplicateClaims,trace:taskTrace}));
+         }
+         if(a[1] == "pet-task-reload") {
+            var reloadSave:Object = domain.getDefinition("LocalServerMethod")["curSave"];
+            var reloadItems:Object = {};
+            for each(var reloadItem:Object in reloadSave.itemsBag.items)
+               reloadItems[int(reloadItem.id)] = int(reloadItem.count);
+            dump("obs-pet-task-reload.json",JSON.stringify({curTasks:reloadSave.curTasks,
+               oldTasks:reloadSave.oldTasks,items:reloadItems,spirit:reloadSave.spirit,
+               experience:reloadSave.p1.experience}));
+            fileHandler.note("PET_TASK_RELOAD " + JSON.stringify({curTasks:reloadSave.curTasks,
+               oldTasks:reloadSave.oldTasks,spirit:reloadSave.spirit,experience:reloadSave.p1.experience}));
          }
          if(a[1] == "r9-rechallenge-resources" || a[1] == "r9-water-buff") {
             var withBuff:Boolean = a[1] == "r9-water-buff";

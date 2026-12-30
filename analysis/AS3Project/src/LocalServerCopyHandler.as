@@ -180,8 +180,13 @@ package
             wanted = TaskModelManager.getIns().getTaskVoById(current.taskId);
             if(wanted && wanted.taskClass == 3 && wanted.targetId == param.dungeonId)
             {
-               current.taskState = 1;
-               current.taskData.dungeonCnt = 1;
+               needed = int(wanted.targetNum);
+               completed = int(current.taskData.dungeonCnt) + 1;
+               current.taskData.dungeonCnt = needed > 0 ? Math.min(needed,completed) : completed;
+               if(needed <= 0 || completed >= needed)
+               {
+                  current.taskState = 1;
+               }
             }
             else if(wanted && wanted.taskType == 0 && int(wanted.targetId) == int(param.dungeonId))
             {
@@ -221,7 +226,7 @@ package
                   }
                }
                // Task 20027/20028 say “or”, so one listed boss is sufficient.
-               if(matched)
+               if(matched && recorded >= targetCount)
                {
                   current.taskState = 1;
                }
@@ -278,15 +283,13 @@ package
                if(taskConfig.taskType == 0)
                {
                   LocalHold.show("主要是通过某些关卡boss dungeonCnt");
-                  j = 0;
-                  while(j < curSave.copyHistory.length)
+                  // Historical clears must not satisfy a newly accepted task.
+                  // Use only the progress stored on this active task.
+                  var dungeonNeeded:int = int(taskConfig.targetNum);
+                  if(dungeonNeeded > 0 && int(task.taskData.dungeonCnt) >= dungeonNeeded)
                   {
-                     if(curSave.copyHistory[j].id == taskConfig.targetId)
-                     {
-                        task.taskState = 1;
-                        task.taskData.dungeonCnt = 1;
-                     }
-                     j++;
+                     task.taskData.dungeonCnt = dungeonNeeded;
+                     task.taskState = 1;
                   }
                }
                else if(taskConfig.taskType == 1)
@@ -300,9 +303,9 @@ package
                         if(ids[j] == taskConfig.targetId)
                         {
                            var _loc13_:* = task.taskData;
-                           var _loc14_:Number = Number(_loc13_.mobKilled) + 1;
-                           _loc13_.mobKilled = _loc14_;
-                           if(task.taskData.mobKilled == taskConfig.targetNum)
+                           var _loc14_:int = int(taskConfig.targetNum);
+                           _loc13_.mobKilled = _loc14_ > 0 ? Math.min(_loc14_,int(_loc13_.mobKilled) + 1) : int(_loc13_.mobKilled) + 1;
+                           if(_loc14_ <= 0 || int(task.taskData.mobKilled) >= _loc14_)
                            {
                               task.taskState = 1;
                            }
@@ -322,9 +325,9 @@ package
                         if(ids[j] == taskConfig.targetId)
                         {
                            _loc13_ = task.taskData;
-                           _loc14_ = Number(_loc13_.collectedNum) + 1;
-                           _loc13_.collectedNum = _loc14_;
-                           if(task.taskData.collectedNum == taskConfig.targetNum)
+                           _loc14_ = int(taskConfig.targetNum);
+                           _loc13_.collectedNum = _loc14_ > 0 ? Math.min(_loc14_,int(_loc13_.collectedNum) + 1) : int(_loc13_.collectedNum) + 1;
+                           if(_loc14_ <= 0 || int(task.taskData.collectedNum) >= _loc14_)
                            {
                               task.taskState = 1;
                            }
@@ -386,7 +389,21 @@ package
          LocalHold.showMsg("获取任务完成奖励");
          var curSave:Object = LocalServerMethod.curSave;
          var taskId:* = param.taskId;
-         LocalServerPlayerHandler.getObjFromArrayById("taskId",taskId,curSave.curTasks);
+         var activeTask:Object = null;
+         var activeIndex:int = 0;
+         while(activeIndex < curSave.curTasks.length)
+         {
+            if(int(curSave.curTasks[activeIndex].taskId) == int(taskId))
+            {
+               activeTask = curSave.curTasks[activeIndex];
+               break;
+            }
+            activeIndex++;
+         }
+         if(activeTask == null || int(activeTask.taskState) != 1)
+         {
+            return {"code":400,"taskId":taskId,"message":"任务尚未完成或已领取"};
+         }
          var task:* = LocalServerPlayerHandler.getObjFromArrayById("taskId",taskId,curSave.oldTasks);
          if(task == null)
          {
@@ -411,6 +428,12 @@ package
          var rewardId:* = taskConfig["rewardId" + roleNum];
          var ret:* = LocalServerUseItemHandler.getReword(rewardId);
          ret.taskId = taskId;
+         if(activeIndex >= 0)
+         {
+            curSave.curTasks.splice(activeIndex,1);
+         }
+         AddRecordNewManager();
+         LocalHold.saveDataAll();
          return ret;
       }
       
