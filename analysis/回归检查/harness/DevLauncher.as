@@ -1061,6 +1061,46 @@ package
             });
             petFacade.sendNotification("cmdRequestServer",petRewardRequest);
          }
+         if(a[1] == "pet-task-completion") {
+            var taskSaveClass:Class = domain.getDefinition("LocalServerMethod") as Class;
+            var taskCopyClass:Class = domain.getDefinition("LocalServerCopyHandler") as Class;
+            var taskPlayer:Object = domain.getDefinition("models.managers.UserModelManager")["getIns"]().getCurretPlayerInfo();
+            var taskRows:Array = [
+               {id:100006,dungeon:7005,count:3}, {id:100007,dungeon:7002,count:3},
+               {id:100008,dungeon:7004,count:3}, {id:100009,dungeon:7003,count:3},
+               {id:20027,dungeon:7005,count:1}, {id:20028,dungeon:7003,count:1}
+            ];
+            var taskClaims:Array=[];
+            for each(var taskRow:Object in taskRows) {
+               for(var taskPos:int=taskSaveClass["curSave"].curTasks.length-1;taskPos>=0;taskPos--) {
+                  if(int(taskSaveClass["curSave"].curTasks[taskPos].taskId)==int(taskRow.id))
+                     taskSaveClass["curSave"].curTasks.splice(taskPos,1);
+               }
+               taskPlayer.taskListVo.remove(int(taskRow.id));
+               var acceptedTask:Object=taskCopyClass["startTask"]({taskId:int(taskRow.id)});
+               taskPlayer.taskListVo.add(acceptedTask.taskData[0]);
+               for(var taskWin:int=0;taskWin<int(taskRow.count);taskWin++)
+                  taskCopyClass["finishDungeon"]({dungeonId:int(taskRow.dungeon)});
+            }
+            var taskSaved:Array=[];
+            var taskLive:Array=[];
+            for each(taskRow in taskRows) {
+               for each(var taskStored:Object in taskSaveClass["curSave"].curTasks)
+                  if(int(taskStored.taskId)==int(taskRow.id)) taskSaved.push({id:taskRow.id,state:taskStored.taskState,
+                     dungeonCnt:taskStored.taskData.dungeonCnt,killedList:taskStored.taskData.killedList});
+               var taskInfo:Object=taskPlayer.taskListVo.getTaskInfoById(int(taskRow.id));
+               taskLive.push({id:taskRow.id,state:taskInfo ? taskInfo.taskState : -1,
+                  dungeonCnt:taskInfo && taskInfo.taskDataVo ? taskInfo.taskDataVo.dungeonCnt : -1});
+            }
+            for each(taskRow in taskRows) {
+               var taskClaim:Object=taskCopyClass["handoverTask"]({taskId:int(taskRow.id)});
+               taskClaims.push({id:taskRow.id,response:taskClaim});
+            }
+            domain.getDefinition("LocalHold")["saveDataAll"]();
+            dump("obs-pet-tasks.json",JSON.stringify({saved:taskSaved,live:taskLive,claims:taskClaims,
+               oldTasks:taskSaveClass["curSave"].oldTasks}));
+            fileHandler.note("PET_TASK_RESULT " + JSON.stringify({saved:taskSaved,live:taskLive,claims:taskClaims}));
+         }
          if(a[1] == "r9-rechallenge-resources" || a[1] == "r9-water-buff") {
             var withBuff:Boolean = a[1] == "r9-water-buff";
             var waterManager:Object = domain.getDefinition("com.game.net.AssetManager")["getIns"]();

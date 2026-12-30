@@ -98,6 +98,12 @@ package controllers.battle
             "mpPer":_loc2_,
             "classType":lev.classType
          };
+         if((result == 1 || BattleModelManager.getIns().monsterTotal == 0) && lev.isPetTrain())
+         {
+            // Pet-training battles do not enter the normal syncDrop/startLoad
+            // path. Record the accepted dungeon task at victory time instead.
+            LocalServerCopyHandler.finishDungeon({dungeonId:lev.id});
+         }
          if(lev.isQC())
          {
             data.uvo1 = param1.getBody().uvo1;
@@ -143,6 +149,11 @@ package controllers.battle
          if(result == 1 || BattleModelManager.getIns().monsterTotal == 0)
          {
             lev.Pass();
+            if(!_hasRec && lev.isPetPk())
+            {
+               // Pet-PK victories bypass the normal syncDrop request.
+               LocalServerCopyHandler.finishDungeon({dungeonId:lev.id});
+            }
          }
          _hasRec = true;
          if(down == 1)

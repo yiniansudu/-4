@@ -153,6 +153,20 @@ package
       
       public static function finishDungeon(param:Object) : *
       {
+         var wanted:Object;
+         var needed:int;
+         var completed:int;
+         var alternatives:Array;
+         var targets:Array;
+         var progress:Array;
+         var matched:Boolean;
+         var taskIndex:int;
+         var targetCount:int;
+         var recorded:int;
+         var liveTask:Object;
+         var entry:Object;
+         var num:int = 0;
+         var obj:Object;
          LocalHold.show("更新通关记录");
          var curSave:Object = LocalServerMethod.curSave;
          if(param.dungeonId == 1047)
@@ -163,30 +177,83 @@ package
          // A bounty must be cleared after acceptance, not by a historical clear.
          for each(var current:Object in curSave.curTasks)
          {
-            var wanted:Object = TaskModelManager.getIns().getTaskVoById(current.taskId);
+            wanted = TaskModelManager.getIns().getTaskVoById(current.taskId);
             if(wanted && wanted.taskClass == 3 && wanted.targetId == param.dungeonId)
             {
                current.taskState = 1;
                current.taskData.dungeonCnt = 1;
             }
+            else if(wanted && wanted.taskType == 0 && int(wanted.targetId) == int(param.dungeonId))
+            {
+               needed = int(wanted.targetNum);
+               completed = int(current.taskData.dungeonCnt) + 1;
+               current.taskData.dungeonCnt = needed > 0 ? Math.min(needed,completed) : completed;
+               if(needed <= 0 || completed >= needed)
+               {
+                  current.taskState = 1;
+               }
+            }
+            else if(wanted && wanted.taskType == 10 && wanted.targetIdList)
+            {
+               alternatives = String(wanted.targetIdList).split(";");
+               targets = String(wanted.targetNumList).split(";");
+               progress = current.taskData.killedList as Array;
+               if(!progress)
+               {
+                  progress = [];
+                  current.taskData.killedList = progress;
+               }
+               matched = false;
+               for(taskIndex = 0; taskIndex < alternatives.length; taskIndex++)
+               {
+                  if(int(alternatives[taskIndex]) == int(param.dungeonId))
+                  {
+                     targetCount = taskIndex < targets.length ? int(targets[taskIndex]) : 1;
+                     entry = taskIndex < progress.length ? progress[taskIndex] : null;
+                     recorded = entry && typeof entry == "object" && entry.hasOwnProperty("num") ? int(entry.num) : int(entry);
+                     recorded = Math.min(targetCount,recorded + 1);
+                     progress[taskIndex] = {modbId:int(alternatives[taskIndex]),num:recorded};
+                     matched = true;
+                  }
+                  else if(taskIndex < progress.length && typeof progress[taskIndex] == "number")
+                  {
+                     progress[taskIndex] = {modbId:int(alternatives[taskIndex]),num:int(progress[taskIndex])};
+                  }
+               }
+               // Task 20027/20028 say “or”, so one listed boss is sufficient.
+               if(matched)
+               {
+                  current.taskState = 1;
+               }
+            }
+            liveTask = UserModelManager.getIns().getCurretPlayerInfo().taskListVo.getTaskInfoById(int(current.taskId));
+            if(liveTask)
+            {
+               liveTask.taskState = int(current.taskState);
+               liveTask.taskDataVo.buildFromObject(current.taskData);
+               liveTask.updateTaskData();
+            }
          }
-         var num:int = 0;
          while(num < curSave.copyHistory.length)
          {
             if(curSave.copyHistory[num].id == param.dungeonId)
             {
                curSave.copyHistory[num].num += 1;
-               return;
+               break;
             }
             num++;
          }
-         LocalHold.show("没有查询到关卡数据,直接新增");
-         var obj:Object = new Object();
-         obj.id = param.dungeonId;
-         obj.num = 1;
-         obj.level = 1;
-         curSave.copyHistory.push(obj);
-         checkTask();
+         if(num >= curSave.copyHistory.length)
+         {
+            LocalHold.show("没有查询到关卡数据,直接新增");
+            obj = new Object();
+            obj.id = param.dungeonId;
+            obj.num = 1;
+            obj.level = 1;
+            curSave.copyHistory.push(obj);
+         }
+         AddRecordNewManager();
+         LocalHold.saveDataAll();
       }
       
       public static function checkTask(ids:Array = null) : *
