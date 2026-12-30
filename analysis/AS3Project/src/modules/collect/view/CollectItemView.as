@@ -2,6 +2,7 @@ package modules.collect.view
 {
    import flash.text.TextField;
    import flash.text.TextFormat;
+   import models.configs.CommonConfig;
    import models.managers.UserModelManager;
    import models.managers.VipModelManager;
    import models.vo.module.CollectVo;
@@ -113,13 +114,14 @@ package modules.collect.view
          };
       }
       
-      public function get tips() : String
+      public function confirmation(payWithTickets:Boolean) : String
       {
          var _loc4_:int = data.num * collectVo.collectPower;
          var _loc7_:String = ItemVoManager.getIns().getPropName(collectVo.propId);
          var _loc2_:int = data.num * collectVo.collectNum;
          var _loc1_:int = _loc2_ * VipModelManager.getIns().getVIPVoById(5).collectNumAdd;
-         var _loc3_:String = TipsManager.white("你确定消耗" + _loc4_ + "体力，采集" + data.num + "次" + _loc7_ + "吗？\n采集结束后" + "可获得" + _loc2_ + "个" + _loc7_ + "。");
+         var payment:String = payWithTickets ? "体力不足，使用" + (data.num * CommonConfig.collectPointTicket) + "点券" : "你确定消耗" + _loc4_ + "体力";
+         var _loc3_:String = TipsManager.white(payment + "，采集" + data.num + "次" + _loc7_ + "吗？\n采集结束后" + "可获得" + _loc2_ + "个" + _loc7_ + "。");
          var _loc6_:int = VipModelManager.getIns().vipVo.id;
          var _loc5_:String = "\nVIP5可额外获得" + _loc1_ + "个" + _loc7_;
          if(VipModelManager.getIns().vipVo.id >= 5)

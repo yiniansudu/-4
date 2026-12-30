@@ -1269,6 +1269,25 @@ package
             dump("obs-rolls.json",JSON.stringify(draws));
             return;
          }
+         if(a[1] == "collect-click") {
+            var sample:DisplayObject = find(stage,"modules.collect.view::CollectItemView");
+            if(!sample) throw new Error("Collect list unavailable");
+            var rows:DisplayObjectContainer = sample.parent;
+            for(var rowNo:int = 0; rowNo < rows.numChildren; rowNo++) {
+               var row:DisplayObjectContainer = rows.getChildAt(rowNo) as DisplayObjectContainer;
+               if(!row || !row.visible || getQualifiedClassName(row) != getQualifiedClassName(sample)
+                  || Object(row).data.id != a[2]) continue;
+               for(var cell:int = 0; cell < row.numChildren; cell++) {
+                  var amount:TextField = row.getChildAt(cell) as TextField;
+                  if(amount && amount.type == "input") amount.text = String(a[3]);
+               }
+               if(Object(row).data.num != a[3]) throw new Error("Collect quantity mismatch");
+               fileHandler.note("collect-click " + a[2] + " " + a[3]);
+               find(row,"btn_cj").dispatchEvent(new MouseEvent("click",true));
+               return;
+            }
+            throw new Error("Collect id not visible " + a[2]);
+         }
          if(a[1] == "town-action") {
             var townRoutes:Object = {
                seedEnd:"scene.playerFourthHandler.endComposeSeed",

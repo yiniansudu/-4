@@ -21,6 +21,11 @@ package controllers
       public static function handle(route:String, req:Object) : Object
       {
          var save:Object = LocalServerMethod.curSave;
+         // StartGameCmd and recharge both use the shared account wallet.
+         var account:Object = LocalHold.saveInfo[9];
+         var balance:Number = account ? Number(account.gem) : NaN;
+         var price:int = CommonConfig.collectPointTicket;
+         var insufficient:Object = {code:500,error:"点券不足"};
          var now:Date = new Date();
          var today:Number = new Date(now.fullYear,now.month,now.date).time;
          if(!save.collectInfo || !(save.collectInfo.slots is Array)) save.collectInfo = {slots:[null,null,null]};
@@ -53,11 +58,20 @@ package controllers
                   if(unlocked.id == req.id) cfg = unlocked;
                n = int(req.num);
                if(!cfg || n != req.num || n < 1 || n > 60 || cfg.collectTime <= 0 || cfg.collectPower <= 0) return invalid;
-               if(save.collectPower < n * cfg.collectPower) return {code:500,error:"采集体力不足"};
+               var paid:Boolean = req.payWithTickets === true;
+               if(!paid && save.collectPower < n * cfg.collectPower) return {code:500,error:"采集体力不足"};
                for(i = 0; i < 3 && slots[i]; ++i) {}
                if(i == 3) return {code:500,error:"三个采集栏均已占用，请先完成或停止采集"};
-               slots[i] = {id:cfg.id,num:n,endTime:now.time + 1000 * n * cfg.collectTime};
-               save.collectPower -= n * cfg.collectPower;
+               var entry:Object = {id:cfg.id,num:n,endTime:now.time + 1000 * n * cfg.collectTime};
+               if(paid)
+               {
+                  if(price <= 0) return invalid;
+                  if(!isFinite(balance) || balance < n * price) return insufficient;
+                  entry.ticketPrice = price;
+                  account.gem = balance - n * price;
+               }
+               else save.collectPower -= n * cfg.collectPower;
+               slots[i] = entry;
             }
          }
          else
@@ -68,7 +82,8 @@ package controllers
             cfg = items.getCollectVoById(job.id);
             if(!cfg || cfg.collectTime <= 0 || job.num < 1 || job.num > 60 || !isFinite(job.endTime)) return invalid;
             var left:int = Math.min(job.num,Math.max(0,Math.ceil((job.endTime - now.time) / (1000 * cfg.collectTime))));
-            var cost:int = 0;
+            var cost:Number = 0;
+            var ticketRefund:Number = 0;
             var refund:int = 0;
             n = job.num;
             if(req.type == 2)
@@ -77,12 +92,27 @@ package controllers
             }
             else if(req.isSubGem == 1)
             {
-               cost = left * CommonConfig.collectPointTicket;
-               if(cost && !(save.pointTicket >= cost)) return {code:500,error:"点券不足"};
+               if(job.hasOwnProperty("ticketPrice"))
+               {
+                  if(int(job.ticketPrice) <= 0 || job.ticketPrice != int(job.ticketPrice)) return invalid;
+               }
+               else
+               {
+                  if(price <= 0) return invalid;
+                  cost = left * price;
+                  if(cost && (!isFinite(balance) || balance < cost)) return insufficient;
+               }
             }
             else if(req.isSubGem == 0)
             {
-               refund = left * cfg.collectPower;
+               // Jobs without a recorded ticket price were paid with stamina.
+               if(job.hasOwnProperty("ticketPrice"))
+               {
+                  if(int(job.ticketPrice) <= 0 || job.ticketPrice != int(job.ticketPrice) || !isFinite(balance)) return invalid;
+                  ticketRefund = left * job.ticketPrice;
+                  if(balance + ticketRefund > int.MAX_VALUE) return invalid;
+               }
+               else refund = left * cfg.collectPower;
                n -= left;
             }
             else return invalid;
@@ -94,12 +124,12 @@ package controllers
                LocalServerEquipHandler.addItem(cfg.propId,count);
                result.data.push({id:cfg.propId,count:count});
             }
-            if(cost) save.pointTicket -= cost;
+            if(cost || ticketRefund) account.gem = balance - cost + ticketRefund;
             if(refund) save.collectPower = Math.min(CommonConfig.collectPower,save.collectPower + refund);
             slots[i] = null;
          }
          result.collectPower = save.collectPower;
-         result.gem = save.pointTicket;
+         if(isFinite(balance)) result.gem = account.gem;
          return result;
       }
    }

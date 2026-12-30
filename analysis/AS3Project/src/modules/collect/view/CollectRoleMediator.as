@@ -52,12 +52,14 @@ package modules.collect.view
          var data:Object = param1;
          if(data.type == 0)
          {
-            str = Unify.tip(189);
+            str = data.ticketPrice > 0 ? "停止采集将只获得已完成的材料，未完成部分按每次" +
+               data.ticketPrice + "点券退回。确定停止采集吗？" : Unify.tip(189);
          }
          else
          {
             gem = CommonConfig.collectPointTicket * data.num;
-            str = "你确定花费" + gem + "点券立即完成采集？";
+            str = data.ticketPrice > 0 ? "本队列已用点券支付，确定立即完成采集吗？" :
+               "你确定花费" + gem + "点券立即完成采集？";
          }
          warnBar = CreateComponent.createWarnBar(str);
          warnBar.newAddEventListener("sure",(function():*

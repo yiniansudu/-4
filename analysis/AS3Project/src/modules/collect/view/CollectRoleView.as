@@ -173,6 +173,8 @@ class CollectItem extends BasicView
    private var collectTotal:int;
    
    private var collectNum:int;
+
+   private var ticketPrice:int;
    
    private var propName:String;
    
@@ -212,6 +214,7 @@ class CollectItem extends BasicView
          return;
       }
       collectVo = ItemVoManager.getIns().getCollectVoById(param1.id);
+      ticketPrice = int(param1.ticketPrice);
       propName = ItemVoManager.getIns().getPropName(collectVo.propId);
       remainTime = Math.max(0,Math.ceil((param1.endTime - GameData.time) / 1000));
       startTime = DateModelManager.getIns().getLocalDate().getTime();
@@ -291,9 +294,11 @@ class CollectItem extends BasicView
       switch(_loc2_.name)
       {
          case "btn_tzcj":
+            _loc3_.ticketPrice = ticketPrice;
             _loc3_.type = 0;
             break;
          case "btn_ljwc":
+            _loc3_.ticketPrice = ticketPrice;
             _loc3_.type = 1;
             break;
          case "btn_lq":

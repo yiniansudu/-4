@@ -6,6 +6,7 @@ package modules.collect
    import models.configs.CommonConfig;
    import models.managers.UserModelManager;
    import models.vo.module.CollectVo;
+   import modules.ApplicationFacade;
    import modules.ModuleBasic;
    import modules.basic.BasicHelp;
    import modules.collect.model.CollectModelManager;
@@ -84,24 +85,30 @@ package modules.collect
          var warnBar:WarnBar;
          var e:MouseEvent = param1;
          var item:CollectItemView = e.currentTarget.parent.parent as CollectItemView;
-         if(item.hasPower == false)
-         {
-            CreateComponent.createAutoWarnBar("当前体力不足");
-            return;
-         }
-         if(item.data.num == 0)
+         var order:Object = item.data;
+         if(order.num == 0)
          {
             CreateComponent.createAutoWarnBar("采集次数不能少于1");
             return;
          }
-         str = item.tips;
+         if(!item.hasPower)
+         {
+            var gateway:Object = ApplicationFacade.getInstance().retrieveProxy("LoginSocketProxy");
+            if((gateway && gateway.connected) || CommonConfig.collectPointTicket <= 0)
+            {
+               CreateComponent.createAutoWarnBar("当前体力不足");
+               return;
+            }
+            order.payWithTickets = true;
+         }
+         str = item.confirmation(order.payWithTickets === true);
          warnBar = CreateComponent.createWarnBar(str);
          warnBar.newAddEventListener("sure",(function():*
          {
             var onWarn:Function;
             return onWarn = function():void
             {
-               backFunction(item.data);
+               backFunction(order);
             };
          })());
       }

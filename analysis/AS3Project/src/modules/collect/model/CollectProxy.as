@@ -20,7 +20,7 @@ package modules.collect.model
       
       public function start(param1:Object) : void
       {
-         sendMessage("scene.copyHandler.collectData",startBack,param1);
+         sendMessageSPWByType("scene.copyHandler.collectData",startBack,param1,param1.payWithTickets === true);
       }
       
       protected function startBack(param1:Object) : void
@@ -69,7 +69,6 @@ package modules.collect.model
                _loc7_ = CreateComponent.createWarnBar(_loc4_);
                _loc7_.onlyShowSureBtn();
             }
-            UserModelManager.getIns().getCurretPlayerInfo().pointTicket = param1.gem;
          }
          facade.sendNotification("scene.copyHandler.collectData",param1.collectInfo);
          this.updatePower(param1);
@@ -77,6 +76,10 @@ package modules.collect.model
       
       protected function updatePower(param1:Object) : void
       {
+         if(param1.hasOwnProperty("gem"))
+         {
+            UserModelManager.getIns().getCurretPlayerInfo().pointTicket = param1.gem;
+         }
          if(param1.hasOwnProperty("collectPower"))
          {
             UserModelManager.getIns().getCurretPlayerInfo().collectPower = param1.collectPower;
