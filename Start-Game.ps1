@@ -1,6 +1,6 @@
 ﻿param(
     [switch]$Smoke,
-    [string]$GameFile = 'game-43cdb0b01e0f11fb.swf'
+    [string]$GameFile = 'game-60d7573da069f8ae.swf'
 )
 
 $ErrorActionPreference = 'Stop'
