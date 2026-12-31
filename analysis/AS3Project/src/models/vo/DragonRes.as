@@ -10,6 +10,8 @@ package models.vo
    import flash.display.BitmapData;
    import flash.display.Loader;
    import flash.events.Event;
+   import flash.system.ImageDecodingPolicy;
+   import flash.system.LoaderContext;
    import flash.utils.ByteArray;
    import flash.utils.getTimer;
    import models.proxys.DragonFactory;
@@ -66,10 +68,25 @@ package models.vo
          }
          SimpleTextLog.getIns().log2("len2=",getTimer());
          var _loc7_:Loader = new Loader();
-         _loc7_.loadBytes(_loc5_);
+         // 明王咒印间隔约 15 秒重播，让 AIR 在加载时解码这两张大图集。
+         if(isSealAtlas)
+         {
+            var context:LoaderContext = new LoaderContext();
+            context.imageDecodingPolicy = ImageDecodingPolicy.ON_LOAD;
+            _loc7_.loadBytes(_loc5_,context);
+         }
+         else
+         {
+            _loc7_.loadBytes(_loc5_);
+         }
          _loc7_.contentLoaderInfo.addEventListener("complete",this.pngload);
       }
       
+      private function get isSealAtlas() : Boolean
+      {
+         return url == "assets/man/9300300/man" || url == "assets/man/9300300/skill";
+      }
+
       protected function pngload(param1:Event) : void
       {
          var _loc4_:Loader = param1.currentTarget.loader;
@@ -79,6 +96,11 @@ package models.vo
          if(_dragonFactory.deleted)
          {
             return;
+         }
+         if(isSealAtlas)
+         {
+            // AIR 30 仅指定 ON_LOAD 仍会在重播时停顿。让原图集在交给工厂前完成首次像素访问。
+            _loc7_.getPixel32(0,0);
          }
          var _loc6_:Object = JSON.parse(this.skeJson);
          var _loc5_:DragonBonesData = DataParser.parseData(_loc6_);
