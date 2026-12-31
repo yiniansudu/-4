@@ -27,15 +27,18 @@ python -B -X utf8 analysis/回归检查/run.py --case TASK --case SAVE
 
 ```powershell
 python -B -X utf8 analysis/回归检查/test_pet_task_completion.py --main-task
+python -B -X utf8 analysis/回归检查/test_pet_task_completion.py --main-flow
 python -B -X utf8 analysis/回归检查/test_pet_task_completion.py
 python -B -X utf8 analysis/回归检查/map_light.py
 python -B -X utf8 analysis/回归检查/caption_bounds.py
 python -B -X utf8 -m unittest discover -s analysis/回归检查 -p test_window_activation.py
 ```
 
+- `--main-flow` 在匿名档完成任务 30 后点击任务面板领奖，检查任务 31 的接取请求、可见行、内存和存档，重启复核并覆盖两条同状态旧记录与进度合并。
 - 主线专项在 75 级匿名档中放入任务 30 的未完成和完成记录，检查重复接取后任务列表、领取、再次接取及重启。无参数时沿用 100006–100009 等六项次数和奖励检查。
 - 地图专项模拟前 29 关通关，采集苍梧渊及北俱芦洲按钮各 14 帧，比较同帧有无外发光时的像素，核对悬停、移出和返回。可加 `--stable` 记录 5aa77d53 的无附加光晕基线。
-- 顶栏专项在私有桌面使用真实 Win32 测试窗口及模拟的 Magpie 目标矩形和 DPI 数值。涵盖放大、缩小、尺寸切换、全屏收放和后台稳定性。未启动真实 Magpie 或切换物理显示器。
+- 窗口单测覆盖探索版原生标题的配置隔离、缩放时不叠加第二顶栏、最大化和切换失败后的样式恢复。
+- 顶栏专项检查原有独立顶栏路径，在私有桌面使用真实 Win32 测试窗口及模拟的 Magpie 目标矩形和 DPI 数值。涵盖放大、缩小、尺寸切换、全屏收放和后台稳定性。未启动真实 Magpie 或切换物理显示器。
 
 ## 第十轮须弥山与角色专项
 
