@@ -96,6 +96,7 @@ package controllers
                   {
                      if(_loc10_ > 0 && getTaskVoById(_loc10_))
                      {
+                        p.taskListVo.pendingSuccessor = _loc10_;
                         _loc7_ = new RequestVO("scene.taskHandler.startTask",{"taskId":_loc10_},backFunStartTask);
                         facade.sendNotification("cmdRequestServer",_loc7_);
                      }
@@ -169,7 +170,18 @@ package controllers
       
       private function backFunStartTask(param1:Object) : void
       {
-         pushTaskInfo(param1["taskData"][0]);
+         var task:Object = param1["taskData"][0];
+         pushTaskInfo(task);
+         var list:TaskListVo = p.taskListVo;
+         if(list.pendingSuccessor == task.taskId)
+         {
+            list.pendingSuccessor = 0;
+            if(list.refreshSuccessor)
+            {
+               list.refreshSuccessor = false;
+               facade.sendNotification("REFRESH_TASK",0);
+            }
+         }
       }
       
       private function pushTaskInfo(param1:Object) : void

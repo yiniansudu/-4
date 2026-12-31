@@ -447,8 +447,27 @@ package
          return ret;
       }
       
-      // Old saves may contain several copies of a non-repeatable dungeon quest.
-      // Keep one whole record (completed first), never add their counters together.
+      // A repeated acceptance tracks the same kills. Preserve the strongest
+      // progress per objective, without adding counters or granting completion.
+      private static function mergeMainProgress(keep:Object, other:Object) : void
+      {
+         if(!other) return;
+         for each(var key:String in ["dungeonCnt","mobKilled","collectedNum"])
+         {
+            if(int(other[key]) > int(keep[key])) keep[key] = other[key];
+         }
+         if(!(other.killedList is Array)) return;
+         if(!(keep.killedList is Array)) keep.killedList = [];
+         for(var i:int = 0; i < other.killedList.length; ++i)
+         {
+            var next:* = other.killedList[i];
+            var prev:* = keep.killedList[i];
+            var count:int = next && next.hasOwnProperty("num") ? int(next.num) : int(next);
+            var prior:int = prev && prev.hasOwnProperty("num") ? int(prev.num) : int(prev);
+            if(count > prior) keep.killedList[i] = next;
+         }
+      }
+
       public static function normalizeMainTasks(active:Array, history:Array) : void
       {
          if(!active || !history) return;
@@ -464,7 +483,7 @@ package
             if(!row) continue;
             var id:int = int(row.taskId);
             var config:Object = TaskModelManager.getIns().getTaskVoById(id);
-            if(!config || config.taskClass != 0 || config.taskType != 0 || config.isRepeat) continue;
+            if(!config || config.taskClass != 0 || config.isRepeat) continue;
             if(!claimed[id])
             {
                if(!slots.hasOwnProperty(id))
@@ -473,12 +492,9 @@ package
                   continue;
                }
                var previous:Object = active[slots[id]];
-               if(int(row.taskState) > int(previous.taskState) ||
-                  (row.taskState == previous.taskState && row.taskData &&
-                   (!previous.taskData || int(row.taskData.dungeonCnt) > int(previous.taskData.dungeonCnt))))
-               {
-                  active[slots[id]] = row;
-               }
+               if(int(row.taskState) > int(previous.taskState)) previous.taskState = row.taskState;
+               if(!previous.taskData) previous.taskData = row.taskData;
+               else mergeMainProgress(previous.taskData,row.taskData);
             }
             active.splice(i--,1);
          }
@@ -492,7 +508,7 @@ package
          ret.code = 200;
          var taskConfig:* = TaskModelManager.getIns().getTaskVoById(param.taskId);
          ret.taskData = [];
-         if(taskConfig.taskClass == 0 && taskConfig.taskType == 0 && !taskConfig.isRepeat)
+         if(taskConfig.taskClass == 0 && !taskConfig.isRepeat)
          {
             if(LocalServerPlayerHandler.getObjFromArrayById("taskId",param.taskId,curSave.oldTasks,false))
             {

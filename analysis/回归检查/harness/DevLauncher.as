@@ -1061,6 +1061,29 @@ package
             });
             petFacade.sendNotification("cmdRequestServer",petRewardRequest);
          }
+         if(a[1] == "main-flow") {
+            var flowSave:Object = domain.getDefinition("LocalServerMethod")["curSave"];
+            var flowPlayer:Object = domain.getDefinition("models.managers.UserModelManager")["getIns"]().getCurretPlayerInfo();
+            if(a[2] == "finish30") {
+               domain.getDefinition("LocalServerCopyHandler")["finishDungeon"]({dungeonId:30});
+            }
+            var flowPanel:DisplayObjectContainer = find(stage,"modules.task::TaskModule") as DisplayObjectContainer;
+            var flowData:Object = {active:flowSave.curTasks, history:flowSave.oldTasks, live:[], main:[],
+               spirit:flowSave.spirit, rows:[], panel:!!flowPanel,
+               claim:!!find(flowPanel,"btn_getreward")};
+            for each(var flowInfo:Object in flowPlayer.taskListVo.taskInfoVos)
+               flowData.live.push([flowInfo.taskId,flowInfo.taskState,flowInfo.taskDataVo.killedList]);
+            for each(var flowMain:Object in domain.getDefinition("modules.task.model.TaskModelManager")["getIns"]().getMainTaskVos())
+               flowData.main.push(flowMain.id);
+            if(flowPanel) {
+               for(var fi:int=0;fi<flowPanel.numChildren;fi++) {
+                  var flowChild:DisplayObject = flowPanel.getChildAt(fi);
+                  if(flowChild.visible && getQualifiedClassName(flowChild) == "modules.task::IconBtn")
+                     flowData.rows.push(collectText(flowChild));
+               }
+            }
+            dump("obs-"+a[2]+".json",JSON.stringify(flowData));
+         }
          if(a[1] == "duplicate-main") {
             var mainCopy:Class = domain.getDefinition("LocalServerCopyHandler") as Class;
             var mainSave:Object = domain.getDefinition("LocalServerMethod")["curSave"];

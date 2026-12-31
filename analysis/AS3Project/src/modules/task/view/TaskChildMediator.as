@@ -124,7 +124,14 @@ package modules.task.view
          if(_loc3_ == 0)
          {
             TaskModelManager.getIns().removeTaskInfoVoById(_loc2_.id);
-            if(_loc2_.nextTaskId > 0 && TaskModelManager.getIns().getTaskVoById(_loc2_.nextTaskId))
+            var list:TaskListVo = UserModelManager.getIns().getCurretPlayerInfo().taskListVo;
+            var nextId:int = _loc2_.nextTaskId;
+            if(nextId > 0 && list.pendingSuccessor == nextId)
+            {
+               list.refreshSuccessor = true;
+            }
+            else if(nextId > 0 && !list.getTaskInfoById(nextId) && !list.getTaskOldById(nextId)
+               && TaskModelManager.getIns().getTaskVoById(nextId))
             {
                _loc4_ = new RequestVO("scene.taskHandler.startTask",{"taskId":_loc2_.nextTaskId},backFunStartTask);
                facade.sendNotification("cmdRequestServer",_loc4_);

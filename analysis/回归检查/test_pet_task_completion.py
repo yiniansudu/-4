@@ -13,6 +13,68 @@ import round_five
 import run
 
 
+def check_flow(result):
+    game, digest = run.copy_build(run.prepare(), "explore")
+    result.update(build=game, sha256=digest, sessions=[])
+
+    def seed(fixture):
+        data = fixture[0]["data"]
+        data["p1"]["level"] = 75
+        data["oldTasks"] = [dict(taskId=i, num=1) for i in range(1, 30)]
+        data["curTasks"] = [task(100003), task(30)]
+
+    def task(task_id, kills=(0, 0)):
+        return dict(taskId=task_id, taskState=0, taskData=dict(
+            dungeonCnt=0, mobKilled=0, collectedNum=0, killedList=[*kills, 0, 0, 0]))
+
+    def play(profile, steps):
+        path = run.native(game, profile, run.BASE + steps)
+        result["sessions"].append(path.name)
+        if not run.result_ok(path) or run.load(path / "process.json").get("exit") != 0:
+            raise AssertionError(str(path))
+        return path
+
+    def verify(path, label, progress):
+        state = run.get_obs(path, label)
+        stored = [t for t in state["active"] if t["taskId"] == 31]
+        live = [t for t in state["live"] if t[0] == 31]
+        result[label] = dict(ids=state["main"], rows=state["rows"], stored=len(stored),
+                             live=len(live), spirit=state["spirit"])
+        assert state["main"] == [31] and len(live) == len(stored) == 1, result[label]
+        assert len(state["rows"]) == 1 and "寒山犀牛" in state["rows"][0], state["rows"]
+        assert stored[0]["taskData"]["killedList"][:2] == live[0][2][:2] == progress
+        assert sum(t["taskId"] == 100003 for t in state["active"]) == 1
+        assert [t["num"] for t in state["history"] if t["taskId"] == 30] == [1]
+        return state
+
+    profile = run.profile(seed)
+    path = play(profile, [[11600,"main-flow","finish30"], [12000,"click","btn_rw"],
+                          [13700,"main-flow","ready30"], [14100,"click","btn_getreward"],
+                          [16000,"main-flow","next31"], [16500,"shot"], [17500,"exit"]])
+    before = run.get_obs(path, "ready30")
+    assert before["claim"] and before["main"] == [30], before["rows"]
+    events = run.log(path)
+    result["requests"] = [line[:100] for line in events.splitlines()
+                          if "联网接口获取: scene.taskHandler." in line]
+    assert "click btn_getreward" in events
+    after = verify(path, "next31", [0,0])
+    assert after["spirit"] > before["spirit"]
+    assert len([x for x in result["requests"] if "startTask" in x and '"taskId":31' in x]) == 1
+
+    def reopen(profile, name, progress):
+        return verify(play(profile, [[12000,"click","btn_rw"], [13800,"main-flow",name],
+                                     [14600,"exit"]]), name, progress)
+
+    assert reopen(profile, "reload31", [0,0])["spirit"] == after["spirit"]
+    for name, kills in (("equal31", (0,0)), ("partial31", (0,1))):
+        def old(fixture):
+            seed(fixture)
+            data = fixture[0]["data"]
+            data["oldTasks"].append(dict(taskId=30, num=1))
+            data["curTasks"] = [task(100003), task(31), task(31, kills)]
+        reopen(run.profile(old), name, list(kills))
+
+
 def check_main(result):
     game, digest = run.copy_build(run.prepare(), "explore")
     def seed(fixture):
@@ -141,7 +203,10 @@ if len(sys.argv) >= 2 and sys.argv[1].startswith(desk.PREFIX):
     name = sys.argv[1]
     result = {"desktop": name}
     try:
-        (check_main if "--main-task" in sys.argv else check)(result)
+        if "--main-flow" in sys.argv:
+            check_flow(result)
+        else:
+            (check_main if "--main-task" in sys.argv else check)(result)
     except Exception:
         result["error"] = traceback.format_exc()
         return_code = 1
