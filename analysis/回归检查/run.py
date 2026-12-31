@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 import csv
 from copy import deepcopy
+from fnmatch import fnmatchcase
 import hashlib
 import importlib
 import json
@@ -859,25 +860,119 @@ def automatic_cases(rows, version):
     return rows, automated
 
 
+# Rules use repository-relative paths. A file may select several groups.
+SMOKE = "BOOT SAVE TASK MALL-PAGE WORLD-XUMI ITEM-RELOAD R4-KEY".split()
+SOURCE = "analysis/AS3Project/src/"
+CONFIG = "造梦西游4/config/"
+RULES = (
+    (("Start-Game.*", "explorer-display/*.py", "explorer-display/*.json"), "BOOT R6-WINDOWS"),
+    (("analysis/AS3Project/Build-Swf.ps1", SOURCE+"Preload.as", SOURCE+"Main.as",
+      "造梦西游4/assets/游戏配置*.json"), "BOOT NEW-NEZHA SAVE WORLD-XUMI"),
+    ((SOURCE+"LocalServerCopyHandler.as",), "TASK SAVE WORLD-XUMI R4-KEY"),
+    ((SOURCE+"controllers/HandleTaskCmd.as", SOURCE+"models/vo/task/*.as",
+      SOURCE+"modules/task/*.as", CONFIG+"*Task*.xml"), "TASK SAVE"),
+    ((SOURCE+"viewers/component/MovieClipButton.as", SOURCE+"viewers/container/Town*.as",
+      SOURCE+"models/*/Level*.as", CONFIG+"Dungeon.xml", "造梦西游4/assets/ui/town*.swf",
+      "造梦西游4/assets/关卡配置.json"), "WORLD-XUMI R3-TOWN"),
+    ((SOURCE+"*/StillFrames.as", SOURCE+"*/BattleMap*.as", SOURCE+"*/Bundle*.as"),
+     "WORLD-XUMI R8-CAPACITY-DROPS R9-REMATCH-RESOURCES"),
+    ((SOURCE+"modules/mall/*.as", CONFIG+"Mall.xml"),
+     "SEARCH-RESET SEARCH-BLANK SEARCH-EMPTY MALL-PAGE MALL-OPEN-TIME MALL-TAB-TIME"),
+    ((SOURCE+"modules/shop/*.as", SOURCE+"controllers/OfflineShop.as", CONFIG+"Shop*.xml"),
+     "R3-SHOP R4-SHOP R4-BOX"),
+    ((SOURCE+"modules/giftBag/*.as", CONFIG+"PropGift.xml"),
+     "GIFT-PAGES GIFT-ORDER GIFT-PURCHASE GIFT-FUNDS GIFT-COUPONS GIFT-NINE"),
+    ((SOURCE+"modules/vip*.as", CONFIG+"VIP*.xml"), "VIP-TOPUP VIP-CLAIM VIP-SLOTS VIP-RELOAD"),
+    ((SOURCE+"modules/recharge*.as", SOURCE+"controllers/OfflineRechargeRewards.as"),
+     "RECHARGE-OPEN RECHARGE-CLAIM RECHARGE-RELOAD RECHARGE-OTHER"),
+    ((SOURCE+"modules/activity*.as", CONFIG+"Activity*.xml"), "ACTIVITY ALPACA R3-TOWN"),
+    ((SOURCE+"modules/warehouse/*.as", SOURCE+"controllers/OfflineWarehouse.as"),
+     "BAG-PAGES R6-STORE R6-FULL"),
+    ((SOURCE+"*Bag*.as", CONFIG+"Prop.xml", CONFIG+"Equipment.xml"),
+     "BAG-PAGES BAG-DRAG BAG-CROSS ITEM-SINGLE ITEM-RELOAD R8-CAPACITY-DROPS"),
+    ((SOURCE+"modules/refine/*.as",), "REFINE-PAGE REFINE-ICONS"),
+    ((SOURCE+"modules/wing/*.as", SOURCE+"controllers/OfflineFeathers.as", CONFIG+"Wing*.xml"),
+     "WING R4-RESOLVE R4-WASH R6-WING R6-GRANT"),
+    ((SOURCE+"modules/pet*.as", SOURCE+"modules/horse*.as", SOURCE+"LocalServerAnimalHandler.as",
+      SOURCE+"controllers/OfflinePetTraining.as", CONFIG+"Pet*.xml", CONFIG+"Horse*.xml"),
+     "KEY-B KEY-N R3-PET R4-FEED R4-SKILL R7-PET-MOUNT"),
+    ((SOURCE+"modules/skill/*.as", CONFIG+"Skill*.xml"), "KEY-V R4-KEY"),
+)
+
+
+def changed_paths(revision):
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=PROJECT).decode("utf-8")
+    if revision:
+        commit = git("rev-parse", "--verify", "--end-of-options", revision+"^{commit}").strip()
+        parents = git("rev-list", "--parents", "-n", "1", commit).split()
+        files = git("diff-tree", "--root", "--no-commit-id", "-r", "--name-only", "-z",
+                    "--no-renames", *([parents[1]] if len(parents) > 1 else []), commit, "--")
+    else:
+        files = git("diff", "--name-only", "-z", "--no-renames", "HEAD", "--")
+        files += git("ls-files", "--others", "--exclude-standard", "-z")
+    return sorted(set(files.split("\0")) - {""})
+
+
+def mapped_cases(paths, automated):
+    selected = set()
+    for path in paths:
+        ids = {case for patterns, cases in RULES
+               if any(fnmatchcase(path, pattern) for pattern in patterns)
+               for case in cases.split()}
+        if not ids:
+            print(f"{path} 无法归类，需执行方判断或跑冒烟/全量")
+        elif not ids & automated:
+            print(f"{path} 当前版本没有对应的自动项")
+        selected.update(ids & automated)
+    return selected
+
+
+def summary(version, variant, out, changed):
+    counts = variant["合计"]
+    cases = ",".join(sorted(variant["检查"]))
+    print(f"{version} case={cases} 通过={counts.get('通过',0)} 失败={counts.get('失败',0)} "
+          f"跳过={counts.get('未执行',0)} 阻塞={counts.get('阻塞',0)} "
+          f"保护变化={len(changed)} 报告={out}", flush=True)
+
+
 def run():
     parser=argparse.ArgumentParser(description="在隔离档回归所选版本，默认探索版")
     parser.add_argument("--version",choices=("stable","explore"),default="explore")
     parser.add_argument("--jobs", type=int, choices=range(1, 5),
                         default=min(4, max(1, (os.cpu_count() or 1) // 3)),
                         help="独立功能组的并发上限，每 3 个逻辑处理器一组，最多 4 组。1 为原串行顺序")
-    parser.add_argument("--case",action="append",default=[],help="只运行指定编号，可以多次使用")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--smoke", action="store_true", help="只运行当前版本的核心冒烟集")
+    mode.add_argument("--changed", nargs="?", const="", metavar="REV",
+                      help="按工作区相对 HEAD 的改动，或指定单次提交，选取自动项")
+    mode.add_argument("--case",action="append",default=[],help="只运行指定编号，可以多次使用")
     parser.add_argument("--manual",choices=("native",),help="仅打开有声音的隔离档，供人工操作")
     parser.add_argument("--list",action="store_true",help="只列映射和可运行编号")
     args=parser.parse_args()
     with CASE_FILE.open(encoding="utf-8-sig",newline="") as f:
         rows=list(csv.DictReader(f))
-    if args.list:
-        for x in rows:
-            print(x["编号"],x["方式"],x["问题"])
-        return 0
     rows, automated = automatic_cases(rows, args.version)
+    if args.smoke or args.changed is not None:
+        if args.manual:
+            parser.error("--manual 不接受子集筛选")
+        try:
+            selected = (set(SMOKE) & automated if args.smoke else
+                        mapped_cases(changed_paths(args.changed), automated))
+        except (OSError, subprocess.CalledProcessError, UnicodeError) as exc:
+            parser.error(f"读取 Git 改动失败 {exc}")
+        if not selected:
+            print("没有匹配的自动项，未启动回归。可指定 --case 或 --smoke。")
+            return 2
+        args.case = [x["编号"] for x in rows if x["编号"] in selected]
+        print("所选 case=" + ",".join(args.case), flush=True)
     if set(args.case)-automated:
         parser.error("指定了未知编号或非自动项目")
+    if args.list:
+        for x in rows:
+            if not args.case or x["编号"] in args.case:
+                print(x["编号"],x["方式"],x["问题"])
+        return 0
     if args.manual and args.case:
         parser.error("--manual 不接受 --case")
     with run_lock():
@@ -930,7 +1025,7 @@ def record_unexecuted(args, rows, automated, reason, *, out=None, protected=None
         "检查": result.rows, "合计": dict(Counter(v["状态"] for v in result.rows.values()))}
     changed = check_protection(report, protected if protected is not None else protected_paths())
     dump(out, report)
-    print(out, flush=True)
+    summary(args.version, report["版本结果"][args.version], out, changed)
     return 1 if changed or blocked else 2
 
 
@@ -964,8 +1059,7 @@ def background_run(args, rows, automated):
                                  out=out, protected=protected, blocked=True)
     changed = check_protection(done, protected)
     dump(out, done)
-    print(args.version, variant["合计"], flush=True)
-    print(out, flush=True)
+    summary(args.version, variant, out, changed)
     if changed or code not in (0, 2) or variant["合计"].get("失败") or variant["合计"].get("阻塞"):
         if code not in (0, 1, 2):
             print(error, file=sys.stderr)

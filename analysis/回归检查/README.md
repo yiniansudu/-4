@@ -2,6 +2,41 @@
 
 这里把[项目进展报告](../../项目进展报告.md)和会话里已记录的修复转换为可重复的检查。[检查项目录.csv](检查项目录.csv)按问题列出编号、出处、历史复现依据和验证边界。[本轮实测](本轮实测.md)保留历次验收记录。一个历史问题可以有多条窄检查，例如礼包购买分为限购、余额和即时入包。
 
+## 冒烟和改动子集
+
+在独立开发仓库根目录运行。以下命令默认使用探索版、匿名档和私有桌面。需要串行复核时加 `--jobs 1`。
+
+```powershell
+python -B -X utf8 analysis/回归检查/run.py --smoke
+python -B -X utf8 analysis/回归检查/run.py --version stable --smoke --list
+python -B -X utf8 analysis/回归检查/run.py --changed --list
+python -B -X utf8 analysis/回归检查/run.py --changed
+python -B -X utf8 analysis/回归检查/run.py --changed e511d0d9
+python -B -X utf8 analysis/回归检查/run.py --case TASK --case SAVE
+```
+
+- 冒烟集覆盖启动、读写档、任务面板、商城翻页、世界入口与新关提示、道具重载。两版共用 BOOT、SAVE、TASK、MALL-PAGE、WORLD-XUMI、ITEM-RELOAD，探索版再检查 R4-KEY 的关卡设置和回城。
+- `--changed` 合并相对 HEAD 的已暂存、未暂存净变化和未忽略的新文件。指定 REV 时取该次提交相对第一父提交的变化，根提交取全部路径。改名按旧、新路径分别判断。提交只用于选项，实际运行的包仍由当前 Start-Game.cs 和 `--version` 决定。工具不会构建、检出或切换入口。
+- 映射表在 run.py 的 RULES，按仓库相对路径匹配，区分大小写。多项命中取并集，按版本过滤，再按目录顺序去重。TASK 只检查面板，涉及接取、发奖或历史进度时还需下面的任务专项。共享逻辑、资源和配置可能超出映射覆盖范围，需人工判断是否追加专项或全量。
+- 无法归类的路径逐条提示。有匹配项时继续运行匹配项。没有匹配项时退出 2，不启动游戏。Git 参数错误退出 2。三种筛选互斥，均可配合 `--list` 预览。省略筛选才按原规则执行全量。
+- 自动运行结束可搜索 `case=` 读取一行摘要，含编号、通过、失败、跳过（未执行）、阻塞、保护变化数和 JSON 路径。跳过只统计所选范围内的未执行项。
+
+### 主线、地图和顶栏专项
+
+以下专项独立于标准编号。逐条串行执行，保留报告和会话数据。
+
+```powershell
+python -B -X utf8 analysis/回归检查/test_pet_task_completion.py --main-task
+python -B -X utf8 analysis/回归检查/test_pet_task_completion.py
+python -B -X utf8 analysis/回归检查/map_light.py
+python -B -X utf8 analysis/回归检查/caption_bounds.py
+python -B -X utf8 -m unittest discover -s analysis/回归检查 -p test_window_activation.py
+```
+
+- 主线专项在 75 级匿名档中放入任务 30 的未完成和完成记录，检查重复接取后任务列表、领取、再次接取及重启。无参数时沿用 100006–100009 等六项次数和奖励检查。
+- 地图专项模拟前 29 关通关，采集苍梧渊及北俱芦洲按钮各 14 帧，比较同帧有无外发光时的像素，核对悬停、移出和返回。可加 `--stable` 记录 5aa77d53 的无附加光晕基线。
+- 顶栏专项在私有桌面使用真实 Win32 测试窗口及模拟的 Magpie 目标矩形和 DPI 数值。涵盖放大、缩小、尺寸切换、全屏收放和后台稳定性。未启动真实 Magpie 或切换物理显示器。
+
 ## 第十轮须弥山与角色专项
 
 在仓库根目录运行 `python -B -X utf8 analysis/回归检查/round_ten.py`，串行使用私有桌面与匿名档，读取当前探索入口。此专项独立于 74 项标准清单，结果见 `sandbox/reports/*-r10.json`。每次约 12 分钟，请勿与其他回归同时运行。采集按真实时钟倒计时，答题与悬赏按本机日期和天气取配置，复测建议避开午夜。
