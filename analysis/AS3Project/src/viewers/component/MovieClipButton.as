@@ -5,6 +5,7 @@ package viewers.component
    import flash.events.Event;
    import flash.events.EventDispatcher;
    import flash.events.MouseEvent;
+   import flash.filters.GlowFilter;
    import flash.utils.getTimer;
    
    public class MovieClipButton extends EventDispatcher
@@ -16,6 +17,9 @@ package viewers.component
 
       private var highlight:MovieClip;
       private var highlightStart:int;
+      private var mapHint:Boolean;
+      private var originalFilters:Array;
+      private var halo:GlowFilter;
       
       private var _visible:Boolean;
       
@@ -53,10 +57,11 @@ package viewers.component
          mc.visible = param1;
       }
       
-      public function showFirstCanEnter() : void
+      public function showFirstCanEnter(onMap:Boolean = false) : void
       {
          stopHighlight();
          _firstCanEnter = true;
+         mapHint = onMap;
          this.mc.gotoAndStop(2);
          for(var index:int = 0; index < mc.numChildren; index++)
          {
@@ -65,21 +70,38 @@ package viewers.component
             {
                highlight = effect;
                highlight.gotoAndStop(1);
-               highlightStart = getTimer();
-               mc.addEventListener(Event.ENTER_FRAME,advanceHighlight);
-               mc.addEventListener(Event.REMOVED_FROM_STAGE,stopHighlight);
                break;
             }
+         }
+         // The world map's second frame can be a Shape with no animated child.
+         if(mapHint)
+         {
+            originalFilters = mc.filters;
+            halo = new GlowFilter(0xFFCE36,0.5,16,16,2,2);
+         }
+         if(highlight || halo)
+         {
+            highlightStart = getTimer();
+            advanceHighlight(null);
+            mc.addEventListener(Event.ENTER_FRAME,advanceHighlight);
+            mc.addEventListener(Event.REMOVED_FROM_STAGE,stopHighlight);
          }
       }
 
       private function advanceHighlight(event:Event) : void
       {
          var phase:uint = uint(getTimer() - highlightStart) % 2000;
-         var frame:int = 1 + int(phase * highlight.totalFrames / 2000);
-         if(highlight.currentFrame != frame)
+         if(highlight)
          {
-            highlight.gotoAndStop(frame);
+            var frame:int = 1 + int(phase * highlight.totalFrames / 2000);
+            if(highlight.currentFrame != frame) highlight.gotoAndStop(frame);
+         }
+         if(halo)
+         {
+            var pulse:Number = 0.5 - 0.5 * Math.cos(phase * Math.PI / 1000);
+            halo.alpha = 0.28 + 0.65 * pulse;
+            halo.blurX = halo.blurY = 12 + 16 * pulse;
+            mc.filters = originalFilters.concat(halo);
          }
       }
 
@@ -88,6 +110,12 @@ package viewers.component
          mc.removeEventListener(Event.ENTER_FRAME,advanceHighlight);
          mc.removeEventListener(Event.REMOVED_FROM_STAGE,stopHighlight);
          highlight = null;
+         if(halo)
+         {
+            mc.filters = originalFilters;
+            originalFilters = null;
+            halo = null;
+         }
       }
       
       public function removeFirstCanEnter() : void
@@ -137,7 +165,7 @@ package viewers.component
          mc.gotoAndStop(1);
          if(battle && _firstCanEnter)
          {
-            showFirstCanEnter();
+            showFirstCanEnter(mapHint);
          }
       }
       

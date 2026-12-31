@@ -1264,6 +1264,56 @@ package
                " controls=" + layoutData.controls.length + " bitmaps=" + layoutData.bitmaps.length +
                " denied=" + layoutData.denied);
          }
+         if(a[1] == "map-light") {
+            var mapView:Object = find(stage,"viewers.container::TownMap");
+            var mapRows:Array = [];
+            var lightTarget:MovieClip = null;
+            for each(var mapButton:Object in mapView.btns) {
+               var mapIcon:MovieClip = mapButton.display;
+               if(mapIcon.name == "s30" || mapIcon.name == "st30") lightTarget = mapIcon;
+               if(a[3] && mapIcon.name == a[3]) mapIcon.dispatchEvent(new MouseEvent(a[4],true));
+               var mapRect:Rectangle = mapIcon.getBounds(stage);
+               var mapRow:Object = {name:mapIcon.name, frame:mapIcon.currentFrame, frames:mapIcon.totalFrames,
+                  enabled:mapIcon.mouseEnabled, x:mapRect.x, y:mapRect.y, width:mapRect.width, height:mapRect.height,
+                  filters:mapIcon.filters.length, layers:[]};
+               for(var mi:int=0;mi<mapIcon.numChildren;mi++) {
+                  var layer:DisplayObject = mapIcon.getChildAt(mi);
+                  mapRow.layers.push([getQualifiedClassName(layer), layer is MovieClip ? MovieClip(layer).currentFrame : 0,
+                     layer is MovieClip ? MovieClip(layer).totalFrames : 0, layer.x, layer.y,
+                     layer.width,layer.height,layer.scaleX,layer.scaleY,layer.alpha,layer.filters.length]);
+               }
+               mapRows.push(mapRow);
+            }
+            var boundsOnStage:Rectangle = lightTarget.getBounds(stage);
+            var crop:Matrix = new Matrix(1,0,0,1,32-int(boundsOnStage.left),32-int(boundsOnStage.top));
+            b = new BitmapData(int(boundsOnStage.width)+64,int(boundsOnStage.height)+64,false,0);
+            b.draw(stage,crop);
+            var savedFilters:Array = lightTarget.filters;
+            var plain:BitmapData = new BitmapData(b.width,b.height,false,0);
+            try {
+               lightTarget.filters = [];
+               plain.draw(stage,crop);
+            } finally {
+               lightTarget.filters = savedFilters;
+            }
+            var diffPixels:int = 0;
+            var outsidePixels:int = 0;
+            for(var px:int=0; px<b.width; px++) {
+               for(var py:int=0; py<b.height; py++) {
+                  var bright:int = b.getPixel(px,py);
+                  var dark:int = plain.getPixel(px,py);
+                  if((bright >> 16) - (dark >> 16) >= 12 && ((bright >> 8)&255) - ((dark >> 8)&255) >= 6) {
+                     diffPixels++;
+                     if(px<32 || py<32 || px>=b.width-32 || py>=b.height-32) outsidePixels++;
+                  }
+               }
+            }
+            dump("obs-"+a[2]+".json",JSON.stringify({rows:mapRows,lit:diffPixels,outside:outsidePixels,time:getTimer()}));
+            dump(a[2] + ".png", b.encode(b.rect,new PNGEncoderOptions(true)));
+            dump(a[2] + "-plain.png", plain.encode(plain.rect,new PNGEncoderOptions(true)));
+            plain.dispose();
+            b.dispose();
+         }
          if(a[1] == "town-skills") {
             var townPlayer:Object = domain.getDefinition("models.managers.UserModelManager")["getIns"]().getCurretPlayerInfo();
             var townSave:Object = domain.getDefinition("LocalServerMethod")["curSave"];

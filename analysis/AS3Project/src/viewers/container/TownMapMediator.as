@@ -106,7 +106,7 @@ package viewers.container
                {
                   if(_loc3_.passNum == 0 && _loc1_)
                   {
-                     _loc2_[_loc4_].showFirstCanEnter();
+                     _loc2_[_loc4_].showFirstCanEnter(true);
                   }
                   else
                   {
