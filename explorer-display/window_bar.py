@@ -64,6 +64,7 @@ class WindowBar:
     last_output_mode = None
     fullscreen_transition_since = None
     layout_retries = 0
+    native_title = False
     track_destination = False
     geometry_dirty = True
     last_geometry = None
@@ -71,10 +72,13 @@ class WindowBar:
     last_f11 = False
     last_escape = False
 
-    def __init__(self, win, source, game, magpie, scaled_window, capture_window, *, explore=False, track_destination=False):
+    def __init__(self, win, source, game, magpie, scaled_window, capture_window, *, explore=False, track_destination=False, native_title=False):
         self.win, self.source = win, source
         self.explore = explore
         self.track_destination = track_destination
+        self.native_title = native_title
+        self.title_suppressed = False
+        self.maximize_pending = False
         # launch.py has already seen a windowed output before constructing us.
         self.had_windowed = explore
         # Keep Magpie alive while another application occludes the game.  The
@@ -247,6 +251,27 @@ class WindowBar:
     def fullscreen(self):
         return self.toggle_fullscreen()
 
+    def source_title(self, show):
+        # Magpie 0.13 captures the client only for WS_THICKFRAME without
+        # WS_CAPTION. Keep the AIR client and its pixel mapping unchanged.
+        if not self.native_title or self.title_suppressed == (not show):
+            return True
+        pid = w.DWORD()
+        self.get_pid(self.source, c.byref(pid))
+        if pid.value != self.game.pid or self.game.poll() is not None:
+            return False
+        get = self.win('GetWindowLongW', w.LONG, w.HWND, w.INT)
+        put = self.win('SetWindowLongW', w.LONG, w.HWND, w.INT, w.LONG)
+        style = get(self.source, -16)
+        caption = 0x00c00000
+        if not show and (style & 0x00c40000) != 0x00c40000:
+            return False
+        value = style | caption if show else style & ~caption
+        if not put(self.source, -16, value):
+            return False
+        self.title_suppressed = not show
+        return True
+
     def toggle_fullscreen(self):
         # Serialize one Magpie mode change for this game only.
         now = time.monotonic()
@@ -257,7 +282,11 @@ class WindowBar:
         if self.foreground() != self.source:
             return False
         command = 1 if getattr(self, 'full', False) else 0
+        if not self.source_title(command == 1):
+            return False
         sent = bool(self.send_hotkey(command))
+        if not sent:
+            self.source_title(command != 1)
         if sent:
             self.fullscreen_toggle_until = now + 0.9
             self.activation["fullscreenCommands"] = self.activation.get("fullscreenCommands", 0) + 1
@@ -553,6 +582,18 @@ class WindowBar:
         if scaled and foreground == scaled and not self.restore_pending:
             self.activate_source(scaled)
             foreground = self.foreground()
+        if self.native_title and not self.full and foreground == self.source:
+            if self.win('IsZoomed', w.BOOL, w.HWND)(self.source):
+                # Native maximize and a double click on the integrated title
+                # should enter the same HD fullscreen path as F11.
+                if not self.maximize_pending:
+                    self.maximize_pending = True
+                    self.post(self.source, WM_SYSCOMMAND, 0xF120, 0)
+                return
+            if self.maximize_pending:
+                self.maximize_pending = False
+                self.toggle_fullscreen()
+                return
         if self.explore:
             self.monitor_output(scaled, now)
         self.poll_shortcuts(foreground, scaled, now)
@@ -609,6 +650,7 @@ class WindowBar:
                             return
                         # WM_HOTKEY acknowledgement is not proof of a live WGC
                         # output. Keep watching through the direct surface timeout.
+                        self.source_title(True)
                         sent = self.send_hotkey(1)
                         self.restore_attempts += 1
                         self.restore_after = now + 3.5
@@ -639,6 +681,15 @@ class WindowBar:
                 return
         if scaled and active and self.get_rect(scaled, c.byref(rect)):
             windowed = bool(self.get_prop(scaled, 'Magpie.Windowed'))
+            if self.native_title and windowed:
+                if self.title_suppressed and now >= self.fullscreen_toggle_until:
+                    self.source_title(True)
+                # The source non-client title and game are rendered in a
+                # single Magpie surface. Never stack a second caption on it.
+                self.hide()
+                self.full = False
+                self.geometry_dirty = True
+                return
             if self.explore or windowed:
                 if self.track_destination and windowed:
                     rect = self.destination(scaled, rect)
@@ -732,6 +783,7 @@ class WindowBar:
         return self.default(hwnd, message, wp, lp)
 
     def dispose(self):
+        self.source_title(True)
         if self.surface:
             self.surface.clear_preview()
         if self.foreground_hook:

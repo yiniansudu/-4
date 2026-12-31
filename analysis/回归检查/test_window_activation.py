@@ -555,6 +555,79 @@ class WindowActivation(unittest.TestCase):
         b.follow()
         self.assertEqual(b.display_strip.call_count, 2)
 
+    def test_integrated_title_is_exploration_only(self):
+        import launch
+        from unittest.mock import patch
+        template = launch.PROJECT / 'explorer-display/magpie-hd.default.json'
+        read_template = launch.read_json
+        with patch.object(launch, 'read_json', side_effect=lambda _: read_template(template)):
+            stable = launch.magpie_settings(Path('test'), True)['profiles'][1]
+            explore = launch.magpie_settings(Path('test'), True, native_title=True)['profiles'][1]
+        self.assertFalse(stable['captureTitleBar'])
+        self.assertEqual(explore, dict(stable, captureTitleBar=True))
+
+    def integrated_bar(self):
+        b = self.bar
+        b.foreground.return_value = b.source
+        b.native_title = b.track_destination = True
+        b.title_suppressed = b.maximize_pending = b.full = False
+        b.suspended = None
+        b.restore_pending = b.was_minimized = False
+        b.fullscreen_toggle_until = 0
+        b.shown = True
+        b.show, b.post, b.send_hotkey = Mock(), Mock(), Mock(return_value=True)
+        b.monitor_output, b.display_strip = Mock(), Mock()
+        b.magpie = Mock(pid=202)
+        b.api = {'IsZoomed': Mock(return_value=False),
+                 'GetWindowLongW': Mock(return_value=0x10cf0000),
+                 'SetWindowLongW': Mock(return_value=0x10cf0000)}
+        b.win = lambda name, *args: b.api[name]
+        return b
+
+    def test_windowed_capture_never_adds_a_second_title(self):
+        from ctypes.wintypes import RECT
+        b = self.integrated_bar()
+        for dpi, width, height in [(96, 940, 627), (120, 1175, 784), (144, 1410, 941)]:
+            b.dpi = Mock(return_value=dpi)
+            rect = RECT(-width, 0, 0, height)
+            b.get_rect = lambda hwnd, out: ctypes.memmove(out, ctypes.byref(rect), ctypes.sizeof(rect))
+            b.follow()
+            self.assertFalse(b.shown)
+        b.display_strip.assert_not_called()
+        b.show.assert_called_once_with(b.caption, 0)
+
+    def test_native_maximize_then_return_to_windowed(self):
+        b = self.integrated_bar()
+        b.api['IsZoomed'].return_value = True
+        b.follow()
+        b.follow()
+        b.post.assert_called_once_with(b.source, 0x112, 0xf120, 0)
+        b.api['IsZoomed'].return_value = False
+        b.follow()
+        b.send_hotkey.assert_called_once_with(0)
+        b.api['SetWindowLongW'].assert_called_once_with(b.source, -16, 0x100f0000)
+        b.full, b.fullscreen_toggle_until = True, 0
+        b.api['GetWindowLongW'].return_value = 0x100f0000
+        self.assertTrue(b.toggle_fullscreen())
+        b.send_hotkey.assert_called_with(1)
+        b.api['SetWindowLongW'].assert_called_with(b.source, -16, 0x10cf0000)
+        self.assertFalse(b.title_suppressed)
+
+    def test_failed_fullscreen_restores_native_title(self):
+        b = self.integrated_bar()
+        b.send_hotkey.return_value = False
+        b.api['GetWindowLongW'].side_effect = [0x10cf0000, 0x100f0000]
+        self.assertFalse(b.toggle_fullscreen())
+        self.assertFalse(b.title_suppressed)
+        b.api['SetWindowLongW'].assert_called_with(b.source, -16, 0x10cf0000)
+
+    def test_replaced_source_window_keeps_its_style(self):
+        b = self.integrated_bar()
+        b.get_pid = lambda hwnd, ptr: setattr(ptr._obj, 'value', 999)
+        self.assertFalse(b.toggle_fullscreen())
+        b.api['SetWindowLongW'].assert_not_called()
+        b.send_hotkey.assert_not_called()
+
     def test_f11_and_escape_are_single_edge_fullscreen_controls(self):
         b = self.bar
         b.iconic.return_value = False

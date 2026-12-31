@@ -175,13 +175,15 @@ def existing_magpie():
     return b'"magpie.exe"' in result.stdout.lower()
 
 
-def magpie_settings(run, explore=False):
+def magpie_settings(run, explore=False, native_title=False):
     source = PROJECT / 'explorer-display/magpie-hd.default.json'
     custom = source.with_name('magpie-hd.local.json')
     config = read_json(custom if custom.is_file() else source)
     for profile in config['profiles']:
         profile['screenshotsDir'] = str(run)
     config['profiles'][1]['pathRule'] = str(AIR_ENTRY)
+    if native_title:
+        config['profiles'][1]['captureTitleBar'] = True
     if explore:
         # Magpie otherwise starts scaling on a foreground transition every
         # 50 ms, possibly between the user's physical mouse down and up.
@@ -192,15 +194,17 @@ def magpie_settings(run, explore=False):
     return config
 
 
-def configure_magpie(run, explore=False):
-    write_json(MAGPIE / 'config/config.json', magpie_settings(run, explore))
+def configure_magpie(run, explore=False, native_title=False):
+    write_json(MAGPIE / 'config/config.json', magpie_settings(run, explore, native_title))
 
 
-def idle_magpie(app, profile, modern_window):
+def idle_magpie(app, profile, modern_window, native_title=False):
     if modern_window and profile == 'play' and app == PROJECT / '造梦西游4':
         try:
             from magpie_session import borrow_idle
-            proc = borrow_idle(app, MAGPIE, magpie_settings, read_json, api, window_pid, MAGPIE_CLASS)
+            def settings(session, modern):
+                return magpie_settings(session, modern, native_title)
+            proc = borrow_idle(app, MAGPIE, settings, read_json, api, window_pid, MAGPIE_CLASS)
             if proc:
                 return proc
         except (ImportError, OSError, ValueError, KeyError, IndexError, TypeError):
@@ -235,6 +239,7 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
     # Round six promotes the resizable AIR/HD path with the game, including stable.
     modern_window = game_file != 'game-a8094f3a99e03941.swf'
 
+    native_title = modern_window and version == "explore"
     adl = AIR_ENTRY if mode == 'hd' else AIR / 'bin/adl.exe'
     for path in (adl, AIR / 'runtime', app / descriptor, app / game_file, app / 'launcher.swf'):
         if not path.exists():
@@ -291,7 +296,7 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
                         immediate_fallback = False
                         if existing_magpie():
                             immediate_fallback = True
-                            borrowed = idle_magpie(app, profile, modern_window)
+                            borrowed = idle_magpie(app, profile, modern_window, native_title)
                             immediate_fallback = False
                         if (state['source']['width'], state['source']['height']) != (940, 590):
                             raise RuntimeError('源客户区未保持 940×590。')
@@ -335,7 +340,7 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
                             else:
                                 if existing_magpie():
                                     raise RuntimeError('启动期间出现其他 Magpie。')
-                                configure_magpie(session, modern_window)
+                                configure_magpie(session, modern_window, native_title)
                                 magpie = subprocess.Popen([str(MAGPIE / 'Magpie.exe'), '-t'], cwd=MAGPIE,
                                                           creationflags=subprocess.CREATE_NO_WINDOW)
 
@@ -382,7 +387,8 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
                     try:
                         from window_bar import WindowBar
                         controls = WindowBar(api, hwnd, game, magpie, scaled_window, capture_window,
-                                             explore=modern_window, track_destination=version == "explore")
+                                             explore=modern_window, track_destination=version == "explore",
+                                             native_title=native_title)
                         if modern_window:
                             state['activation'] = controls.activation
                         state['controls'] = True
