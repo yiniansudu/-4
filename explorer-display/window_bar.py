@@ -63,15 +63,18 @@ class WindowBar:
     live_since = None
     last_output_mode = None
     fullscreen_transition_since = None
+    layout_retries = 0
+    track_destination = False
     geometry_dirty = True
     last_geometry = None
     fullscreen_toggle_until = 0.0
     last_f11 = False
     last_escape = False
 
-    def __init__(self, win, source, game, magpie, scaled_window, capture_window, *, explore=False):
+    def __init__(self, win, source, game, magpie, scaled_window, capture_window, *, explore=False, track_destination=False):
         self.win, self.source = win, source
         self.explore = explore
+        self.track_destination = track_destination
         # launch.py has already seen a windowed output before constructing us.
         self.had_windowed = explore
         # Keep Magpie alive while another application occludes the game.  The
@@ -395,6 +398,15 @@ class WindowBar:
         if self.collapsed:
             self.hide()
 
+    def destination(self, scaled, outer):
+        # Magpie publishes these screen coordinates separately from WM_WINDOWPOSCHANGED.
+        dest = w.RECT(*(c.c_ssize_t(self.get_prop(scaled, 'Magpie.Dest' + side) or 0).value
+                        for side in ('Left', 'Top', 'Right', 'Bottom')))
+        if (outer.left <= dest.left < dest.right <= outer.right and
+                outer.top <= dest.top < dest.bottom <= outer.bottom):
+            return dest
+        return outer
+
     def display_strip(self, scaled, rect, windowed):
         dpi = self.dpi(scaled)
         frame = self.metric(33, dpi) + self.metric(92, dpi)
@@ -434,6 +446,12 @@ class WindowBar:
         # bottom must touch the rendered destination, not the outer HWND.
         y = c.c_ssize_t(self.get_prop(scaled, 'Magpie.DestTop') or 0).value
         edge = y if self.get_prop(scaled, 'Magpie.DestBottom') and rect.top <= y < rect.bottom else rect.top
+        if self.track_destination:
+            edge = rect.top
+            # Until WM_DPICHANGED reaches our own HWND, Windows still enforces
+            # the minimum non-client height at the caption's previous DPI.
+            own = self.dpi(self.caption)
+            height = max(height, self.metric(4, own) + 2 * (self.metric(33, own) + self.metric(92, own)))
         self.place((rect.left - self.frame_left_inset,
                     edge - height + self.frame_inset,
                     rect.right - rect.left + self.frame_left_inset + self.frame_right_inset,
@@ -453,6 +471,8 @@ class WindowBar:
             if visible:
                 left_inset = max(0, visible.left - outer.left)
                 right_inset = max(0, outer.right - visible.right)
+                if self.track_destination and max(left_inset, right_inset) > frame:
+                    return  # Ignore stale DWM bounds while a resize is in flight.
                 if left_inset != self.frame_left_inset or right_inset != self.frame_right_inset:
                     self.frame_left_inset, self.frame_right_inset = left_inset, right_inset
                     self.place((rect.left - left_inset,
@@ -620,14 +640,28 @@ class WindowBar:
         if scaled and active and self.get_rect(scaled, c.byref(rect)):
             windowed = bool(self.get_prop(scaled, 'Magpie.Windowed'))
             if self.explore or windowed:
+                if self.track_destination and windowed:
+                    rect = self.destination(scaled, rect)
                 geometry = (rect.left, rect.top, rect.right, rect.bottom, windowed,
                             self.dpi(scaled))
+                if self.track_destination and windowed:
+                    geometry += (self.dpi(self.caption),)
                 if (getattr(self, "geometry_dirty", True) or
                         getattr(self, "last_geometry", None) != geometry or
                         getattr(self, "full", False)):
+                    if self.track_destination and windowed and geometry != self.last_geometry:
+                        self.layout_retries = 3
                     self.display_strip(scaled, rect, windowed)
                     self.last_geometry = geometry
                     self.geometry_dirty = False
+                    if self.track_destination and windowed and self.layout_retries:
+                        # DWM may report the previous frame for one tick after a DPI change.
+                        visible = self.bounds(self.caption)
+                        if not visible or (visible.left, visible.bottom, visible.right) != (
+                                rect.left, rect.top, rect.right):
+                            self.layout_retries -= 1
+                            self.placement = None
+                            self.geometry_dirty = True
                 return
 
     def on_message(self, hwnd, message, wp, lp):

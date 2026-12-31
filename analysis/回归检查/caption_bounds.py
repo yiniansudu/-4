@@ -37,7 +37,7 @@ def measure(name):
         source, output = handles
         checked(prop(output, "Magpie.Windowed", 1))
         for explore in (False, True):
-            bar = WindowBar(api, source, proc, proc, lambda: output, lambda: output, explore=explore)
+            bar = WindowBar(api, source, proc, proc, lambda: output, lambda: output, explore=explore, track_destination=explore)
             try:
                 bar.foreground = lambda: source  # private desktops may have no active window
                 bar.last_active = time.monotonic()
@@ -72,6 +72,28 @@ def measure(name):
                     out["hdVisibleRight"] = bar.bounds(bar.caption).right
                     out["hdOutputLeft"] = bar.bounds(output).left
                     out["hdOutputRight"] = bar.bounds(output).right
+                    # A property update can follow the HWND resize without a second
+                    # location event. Exercise real HWNDs with simulated DPI metrics.
+                    original_dpi = bar.dpi
+                    out["resize"] = []
+                    for dpi, x, y, width, height, pad in (
+                            (120, 40, 100, 1440, 900, 4), (144, 30, 145, 1600, 1000, 9),
+                            (96, 100, 180, 940, 590, 0), (96, 10, 130, 1192, 749, 0)):
+                        bar.dpi = lambda hwnd: dpi if hwnd == output else original_dpi(hwnd)
+                        checked(bar.move(output, None, x, y, width, height, 0x14))
+                        bar.follow()
+                        expected = [x + pad, y + 1, x + width - pad]
+                        for side, value in zip(("Left","Top","Right","Bottom"), expected + [y + height]):
+                            checked(prop(output, "Magpie.Dest" + side, value))
+                        bar.geometry_dirty = False
+                        bar.follow()
+                        visible = bar.bounds(bar.caption)
+                        actual = [visible.left, visible.bottom, visible.right]
+                        out["resize"].append(dict(dpi=dpi, size=[width,height], expected=expected,
+                                                  actual=actual, captionHeight=bar.placement[3],
+                                                  expectedHeight=max(bar.metric(4, d) + 2 * (bar.metric(33, d) + bar.metric(92, d))
+                                                                     for d in (dpi, original_dpi(bar.caption)))))
+                    bar.dpi = original_dpi
                     out["partial"] = bool(bar.blocked(other,output))
                     bar.move(other,None,0,0,1300,950,0x14)
                     out["total"] = bool(bar.blocked(other,output))
@@ -156,6 +178,8 @@ if __name__ == "__main__":
             assert current["hdVisibleRight"] - current["hdVisibleLeft"] == 1192
             assert current["hdVisibleLeft"] == current["hdOutputLeft"]
             assert current["hdVisibleRight"] == current["hdOutputRight"]
+            assert all(item["actual"] == item["expected"] for item in current["resize"]), current["resize"]
+            assert all(item["captionHeight"] == item["expectedHeight"] for item in current["resize"])
             assert current["partial"] and not current["total"] and not current["outside"]
             assert current["fullscreen"] and current["folded"] and current["reopened"]
             assert current["pausePosted"] and current["backgroundStillVisible"] and current["activation"]["attempts"] == 0
@@ -170,7 +194,7 @@ if __name__ == "__main__":
         path = HERE / "sandbox/reports" / (name + ".json")
         path.parent.mkdir(parents=True, exist_ok=True)
         code = run_on_private_desktop(name, [sys.executable, "-B", "-X", "utf8", str(Path(__file__).resolve()), name],
-                                      HERE, deadline=30)
+                                      HERE, deadline=60)
         for file in (path, path.with_suffix(".log")):
             if file.exists():
                 print(file.name, file.read_text("utf8"))

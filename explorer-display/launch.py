@@ -382,7 +382,7 @@ def run(mode, project=PROJECT, descriptor=DESCRIPTOR, profile='play', steps=(), 
                     try:
                         from window_bar import WindowBar
                         controls = WindowBar(api, hwnd, game, magpie, scaled_window, capture_window,
-                                             explore=modern_window)
+                                             explore=modern_window, track_destination=version == "explore")
                         if modern_window:
                             state['activation'] = controls.activation
                         state['controls'] = True
