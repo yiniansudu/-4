@@ -1,10 +1,11 @@
-"""只读校验守卫须弥山动作表，资源变化时拒绝沿用旧提示。"""
+"""只读校验关卡怪物动作表，资源变化时拒绝沿用旧提示。"""
 import hashlib
 import re
 import zlib
 from pathlib import Path
 
 ASSETS = "3472/1 3601/1V1 4097/1 3308/1 3320/1 3357/1 3356/1 3399/1 3501/1 3540/1 3566/1V1 3583/1 3371/1 3372/1 3542/1 3563/1".split()
+ASSETS += "3353/1V1 3401/1 3409/1_V435 3481/1 3499/1 3367/1 3400/1 3408/1 3484/1 3487/1".split()
 
 
 def number(data, pos=0):
@@ -33,10 +34,13 @@ def timeline(defs, symbol, parents=()):
     kind, body = defs[symbol]
     if parents and kind in (2,22,32,83,35,36):
         return ""
-    if kind != 39 or symbol in parents or (parents and number(body,2) != 1):
+    if kind != 39 or symbol in parents:
         raise ValueError("子图有独立动画或未识别")
     mask, held = "", False
     for tag, data in tags(body,4):
+        # 3481 的五帧子图在首帧后只有连续 ShowFrame 和 End。逐层拒绝后续显示指令。
+        if parents and mask and tag not in (0,1):
+            raise ValueError("子图有独立动画")
         if tag == 1:
             mask += "1" if held else "0"
         elif tag in (26,70):
@@ -47,7 +51,7 @@ def timeline(defs, symbol, parents=()):
         elif tag not in (0,28):
             raise ValueError("动态或未知标签")
         held = tag==1
-    if len(mask) != number(body,2):
+    if not mask or len(mask) != number(body,2):
         raise ValueError("帧数不符")
     return mask
 
