@@ -121,6 +121,11 @@ package models.vo.task
          _loc2_.taskDataVo = new TaskDataVo();
          _loc2_.taskDataVo.buildFromObject(param1.taskData);
          _loc2_.updateTaskData();
+         if(_taskInfoDic[_loc2_.taskId] && _loc2_.taskConfigVo && _loc2_.taskConfigVo.taskClass == 0
+            && _loc2_.taskConfigVo.taskType == 0 && !_loc2_.taskConfigVo.isRepeat)
+         {
+            return;
+         }
          _taskInfoVos.push(_loc2_);
          _taskInfoDic[_loc2_.taskId] = _loc2_;
       }

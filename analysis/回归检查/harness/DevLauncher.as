@@ -1061,6 +1061,21 @@ package
             });
             petFacade.sendNotification("cmdRequestServer",petRewardRequest);
          }
+         if(a[1] == "duplicate-main") {
+            var mainCopy:Class = domain.getDefinition("LocalServerCopyHandler") as Class;
+            var mainSave:Object = domain.getDefinition("LocalServerMethod")["curSave"];
+            var mainList:Object = domain.getDefinition("models.managers.UserModelManager")["getIns"]().getCurretPlayerInfo().taskListVo;
+            var mainModel:Object = domain.getDefinition("modules.task.model.TaskModelManager")["getIns"]();
+            var repeated:Object = mainCopy["startTask"]({taskId:30});
+            mainList.add(repeated.taskData[0]);
+            var mainResult:Object = {ids:[],active:[],state:mainList.getTaskInfoById(30).taskState};
+            for each(var mainRow:Object in mainModel.getMainTaskVos()) mainResult.ids.push(mainRow.id);
+            for each(mainRow in mainSave.curTasks) mainResult.active.push(mainRow.taskId);
+            mainResult.claim = mainCopy["handoverTask"]({taskId:30}).code;
+            mainResult.duplicate = mainCopy["handoverTask"]({taskId:30}).code;
+            mainResult.restart = mainCopy["startTask"]({taskId:30}).code;
+            dump("obs-duplicate-main.json",JSON.stringify(mainResult));
+         }
          if(a[1] == "pet-task-completion") {
             var taskSaveClass:Class = domain.getDefinition("LocalServerMethod") as Class;
             var taskCopyClass:Class = domain.getDefinition("LocalServerCopyHandler") as Class;

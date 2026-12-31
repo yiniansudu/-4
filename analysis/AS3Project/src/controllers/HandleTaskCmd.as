@@ -41,6 +41,13 @@ package controllers
          {
             return;
          }
+         var record:Object = RecordNewManager.getIns().task;
+         var save:Object = LocalServerMethod.curSave;
+         LocalServerCopyHandler.normalizeMainTasks(record.curTasks,record.oldTasks);
+         if(save && save.curTasks !== record.curTasks)
+         {
+            LocalServerCopyHandler.normalizeMainTasks(save.curTasks,save.oldTasks);
+         }
          p.taskListVo = new TaskListVo();
          p.taskListVo.dailyTasksNum = RecordNewManager.getIns().task.dailyTasksNum;
          p.taskListVo.buildFromObject(RecordNewManager.getIns().task.curTasks);
@@ -109,7 +116,7 @@ package controllers
             _loc9_ = _loc4_[_loc8_];
             if(_loc9_.id < 10000)
             {
-               if(isTaskOld(_loc9_.id) == false)
+               if(!isTaskOld(_loc9_.id) && !isTaskInfo(_loc9_.id))
                {
                   if(isTaskOld(_loc9_.preTaskId) && (isTaskOld(_loc9_.nextTaskId) || isTaskInfo(_loc9_.nextTaskId)))
                   {

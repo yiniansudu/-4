@@ -447,6 +447,43 @@ package
          return ret;
       }
       
+      // Old saves may contain several copies of a non-repeatable dungeon quest.
+      // Keep one whole record (completed first), never add their counters together.
+      public static function normalizeMainTasks(active:Array, history:Array) : void
+      {
+         if(!active || !history) return;
+         var claimed:Object = {};
+         var slots:Object = {};
+         for each(var old:Object in history)
+         {
+            if(old) claimed[int(old.taskId)] = true;
+         }
+         for(var i:int = 0; i < active.length; ++i)
+         {
+            var row:Object = active[i];
+            if(!row) continue;
+            var id:int = int(row.taskId);
+            var config:Object = TaskModelManager.getIns().getTaskVoById(id);
+            if(!config || config.taskClass != 0 || config.taskType != 0 || config.isRepeat) continue;
+            if(!claimed[id])
+            {
+               if(!slots.hasOwnProperty(id))
+               {
+                  slots[id] = i;
+                  continue;
+               }
+               var previous:Object = active[slots[id]];
+               if(int(row.taskState) > int(previous.taskState) ||
+                  (row.taskState == previous.taskState && row.taskData &&
+                   (!previous.taskData || int(row.taskData.dungeonCnt) > int(previous.taskData.dungeonCnt))))
+               {
+                  active[slots[id]] = row;
+               }
+            }
+            active.splice(i--,1);
+         }
+      }
+
       public static function startTask(param:Object) : *
       {
          LocalHold.showMsg("发起新任务");
@@ -455,6 +492,21 @@ package
          ret.code = 200;
          var taskConfig:* = TaskModelManager.getIns().getTaskVoById(param.taskId);
          ret.taskData = [];
+         if(taskConfig.taskClass == 0 && taskConfig.taskType == 0 && !taskConfig.isRepeat)
+         {
+            if(LocalServerPlayerHandler.getObjFromArrayById("taskId",param.taskId,curSave.oldTasks,false))
+            {
+               return {"code":400,"taskId":param.taskId,"message":"主线任务已领取"};
+            }
+            for each(var active:Object in curSave.curTasks)
+            {
+               if(active && int(active.taskId) == int(param.taskId))
+               {
+                  ret.taskData.push(active);
+                  return ret;
+               }
+            }
+         }
          var task:Object = {
             "taskId":param.taskId,
             "taskState":0,

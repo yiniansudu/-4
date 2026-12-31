@@ -13,6 +13,30 @@ import round_five
 import run
 
 
+def check_main(result):
+    game, digest = run.copy_build(run.prepare(), "explore")
+    def seed(fixture):
+        d = fixture[0]["data"]
+        d["p1"]["level"] = 75
+        d["oldTasks"] = [dict(taskId=i, num=1) for i in range(1, 30)]
+        d["curTasks"] = [dict(taskId=30, taskState=n, taskData=dict(
+            dungeonCnt=n, mobKilled=0, collectedNum=0, killedList=[0]*5)) for n in (0, 1)]
+    profile = run.profile(seed)
+    sessions = []
+    for action in ("duplicate-main", "pet-task-reload"):
+        path = run.native(game, profile, run.BASE + [[12000, action], [15000, "exit"]])
+        sessions.append(path.name)
+        if run.load(path / "process.json").get("exit") != 0 or not run.result_ok(path):
+            raise AssertionError(str(path))
+        if action == "duplicate-main":
+            row = run.load(path / "obs-duplicate-main.json")
+            assert row == dict(ids=[30], active=[30], state=1, claim=200, duplicate=400, restart=400), row
+    reload = run.load(path / "obs-pet-task-reload.json")
+    assert [t["num"] for t in reload["oldTasks"] if t["taskId"] == 30] == [1]
+    assert all(t["taskId"] != 30 for t in reload["curTasks"])
+    result.update(build=game, sha256=digest, sessions=sessions, main=row)
+
+
 def check(result):
     launcher = run.prepare()
     game, digest = run.copy_build(launcher, "explore")
@@ -95,7 +119,7 @@ def main():
         result = {"desktop": name}
         try:
             code = desk.run_on_private_desktop(
-                name, [sys.executable, "-B", "-X", "utf8", str(Path(__file__).resolve()), name],
+                name, [sys.executable, "-B", "-X", "utf8", str(Path(__file__).resolve()), name, *sys.argv[1:]],
                 run.HERE, deadline=240)
             child = run.load(report) if report.exists() else {"error": "child report missing"}
             result.update(child)
@@ -113,11 +137,11 @@ def main():
     return result["exit"]
 
 
-if len(sys.argv) == 2:
+if len(sys.argv) >= 2 and sys.argv[1].startswith(desk.PREFIX):
     name = sys.argv[1]
     result = {"desktop": name}
     try:
-        check(result)
+        (check_main if "--main-task" in sys.argv else check)(result)
     except Exception:
         result["error"] = traceback.format_exc()
         return_code = 1
