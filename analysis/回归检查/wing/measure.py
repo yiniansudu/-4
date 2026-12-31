@@ -1,5 +1,6 @@
 """仅在私有桌面用外部测试副本逐局采样。"""
 import argparse
+import re
 from timelines import ASSETS
 import json
 import shutil
@@ -57,6 +58,18 @@ def compile_driver(source):
     r.prepare()
     with tempfile.TemporaryDirectory(dir=r.SANDBOX) as temp:
         folder = shutil.copytree(source / "harness", Path(temp) / "harness")
+        # 只在临时驱动记录收到现有日志的时刻。内存缓冲，触发时不写磁盘。
+        handler = folder/"com/dusk/AUtils/fileHandler.as"
+        body = handler.read_text(encoding="utf8")
+        for old, new in [
+            ("public static var writes:int", "public static var sealTicks:Array=[]; public static var writes:int"),
+            ("buffer += param1.substr(0,350);",
+             'if(param1.indexOf("ZhouYin trigger:")>=0 && param1.indexOf("skill=9300320 ")>=0) '
+             'sealTicks.push(getTimer()); buffer += param1.substr(0,350);'),
+        ]:
+            require(body.count(old)==1, "日志插入点变化 "+old)
+            body = body.replace(old,new)
+        handler.write_bytes(body.encode())
         path = folder / "DevLauncher.as"
         body = path.read_text(encoding="utf8")
         for old, new in [
@@ -83,6 +96,12 @@ def validate(dest, du, cut):
     result = r.load(dest/"result.json")
     require(not any(result[k] for k in ["requests","denied","errors","blocked"]), "AIR 错误或越界请求")
     require(r.load(dest/"process.json")["exit"] == 0, "AIR 退出失败")
+    if cut=="sealPixels":
+        rows = r.load(dest/"seal-pixels.json")
+        expected = [["idle",3],["effect1",43]] + [
+            ["zhouyineffect1_"+str(i),n] for i,n in enumerate([16,10,16,18,18],1)]
+        require([row[:2] for row in rows]==expected and all(row[3]>0 for row in rows[1:]), "咒印像素审计不完整")
+        return "两图集及七个动作像素、矩形一致"
     if cut=="pixels":
         data = r.load(dest/"pixels.json")
         require([row[0] for row in data]==["assets/man/"+n+".swf" for n in ASSETS] and all(row[2] for row in data), "像素审计不完整")
@@ -116,6 +135,12 @@ def validate(dest, du, cut):
         require(time_of("charge",10000) < next(t for t,active,_ in w["ws"] if active), "未触发无双")
     require(gear == expected, f"装备 {gear}")
     log = (dest/"events.log").read_text(encoding="utf8",errors="replace")
+    if cut == "full":
+        require(len(w["sealTicks"]) == log.count("zhouYin=930002006 skill=9300320 nextCd=") > 0,
+                "明王咒印触发与计时不符")
+        require("SWF_LOADER_DONE assets/wing/610006/1.swf" in log, "刑天之翼未加载")
+        require(any(e[1:]==["visible",2,2,2] for e in ev), "全开组隐藏了特效")
+        require(any(e[1]=="foxAction" and (71<=e[2]<=75 or 711<=e[2]<=756) for e in ev), "未观察到狐仙技能动作")
     require(("ZhouYin trigger:" in log)==(cut!="seal"), "明王咒印分组错误")
     require(not any(s in log for s in ["RESOURCE_TIMEOUT","RESOURCE_FAILED","REAL_BUNDLE_FAIL","资源加载阶段超时","资源加载失败收敛","素材解码失败","资源失败回调异常"]), "资源错误")
     require(len(r.load(dest/"frames.json")) < 54000, "采样不完整")
@@ -127,7 +152,7 @@ def worker(args, log):
     require(desktop.thread_desktop() == args.worker, "非隔离桌面")
     source = args.project / "analysis/回归检查"
     r.PROJECT, r.LIVE = args.project, args.project / "造梦西游4"
-    require(args.profile.name != "play.json" and args.profile.is_file(), "仅允许隔离副本")
+    require(args.profile.resolve().name.lower() != "play.json" and args.profile.is_file(), "仅允许隔离副本")
     protected = r.protected_paths()
     init = r.sha(args.profile)
     with r.run_lock():
@@ -138,14 +163,17 @@ def worker(args, log):
         shutil.copy2(args.build, r.APP/game)
         require(r.sha(r.APP/game)==digest, "复制失败")
         def play(label):
-            du, cut = label.split(":") if label!="pixels" else (0,"pixels")
+            audit = label in ("pixels","sealPixels")
+            du, cut = (0,label) if audit else label.split(":")
             du = int(du)
-            require(label=="pixels" or (du in BOSS and cut in MODES), label)
+            require(audit or (du in BOSS and cut in MODES), label)
             def check(result):
                 steps = [[6500,"click","btn_start"],[7500,"click","start_save_btn"],
                          [11500,"notify","cmdCreateBattle",du,args.debug,cut],[280000,"exit"]]
                 if cut=="pixels":
                     steps = [[7000,"pixels",["assets/man/"+n+".swf" for n in ASSETS]],[90000,"exit"]]
+                if cut=="sealPixels":
+                    steps = [[7000,"sealPixels"],[90000,"exit"]]
                 threads, errors = [], []
                 def observe(proc, dest):
                     log("start", label, dest.name, digest)
@@ -163,13 +191,25 @@ def worker(args, log):
                         t = threading.Thread(target=fn)
                         t.start()
                         threads.append(t)
+                refs = []
                 profile = setup(args.profile,cut)
                 try:
+                    if cut=="sealPixels":
+                        folder = r.APP/"assets/man/9300300"
+                        for name in ("man","skill"):
+                            src = folder/(name+".swf")
+                            ref = folder/(name+"_reference.swf")
+                            with ref.open("xb") as out:
+                                refs.append(ref)
+                                out.write(src.read_bytes())
+                            require(r.sha(src)==r.sha(ref), "咒印参照文件不一致")
                     dest = r.native(game,profile.stem,steps,observer=observe)
                 finally:
                     for t in threads:
                         t.join(10)
                     profile.unlink(missing_ok=True)
+                    for ref in refs:
+                        ref.unlink(missing_ok=True)
                 require(not errors and not any(t.is_alive() for t in threads), str(errors))
                 result.add("WING", lambda:validate(dest,du,cut),dest)
             res = r.run_parallel_group("explore",game,{"WING"},check)["WING"]
@@ -182,7 +222,7 @@ def worker(args, log):
         for label in args.jobs:
             if not play(label):
                 failed.append(label)
-                if label=="pixels" or len(failed)>=2:
+                if label in ("pixels","sealPixels") or len(failed)>=2:
                     break
         require(not failed, "未完成 "+str(failed))
 
@@ -192,10 +232,22 @@ if __name__=="__main__":
     ap.add_argument("--worker")
     ap.add_argument("--project",type=Path,default=r.PROJECT)
     ap.add_argument("--profile",type=Path,required=True)
-    ap.add_argument("--build",type=Path,required=True)
+    ap.add_argument("--build",type=Path)
+    ap.add_argument("--reverse",action="store_true",help="三关反序复跑")
     ap.add_argument("--debug", action="store_true")
-    ap.add_argument("jobs",nargs="+")
+    ap.add_argument("jobs",nargs="*")
     args=ap.parse_args()
+    suite = not args.jobs
+    if not suite and args.reverse:
+        ap.error("--reverse 仅用于默认三关")
+    if suite:
+        args.jobs = ["2126:full","2067:full","2054:full"]
+        if args.reverse:
+            args.jobs.reverse()
+    if args.build is None:
+        launcher = (args.project/"Start-Game.cs").read_text(encoding="utf-8-sig")
+        game, = re.findall(r'private const string ExplorerGameFile = "(game-[a-f0-9]{16}\.swf)";',launcher)
+        args.build = args.project/"造梦西游4"/game
     if args.worker:
         def log(*items):
             with (r.SANDBOX/(args.worker+".log")).open("a",encoding="utf8") as f:
@@ -210,5 +262,12 @@ if __name__=="__main__":
         print(name,flush=True)
         code=desktop.run_on_private_desktop(name,[sys.executable,"-B","-X","utf8",str(Path(__file__).resolve()),
                    "--worker",name,*sys.argv[1:]],Path.cwd(),deadline=180+350*len(args.jobs))
-        print((r.SANDBOX/(name+".log")).read_text(encoding="utf8"))
+        path = r.SANDBOX/(name+".log")
+        print(path.read_text(encoding="utf8"))
+        if suite and code == 0:
+            import stats
+            dest = r.SANDBOX/("wing-"+name)
+            stats.from_log(path,dest,"reverse" if args.reverse else "forward")
+            stats.table(dest)
+            print(dest/"summary.csv")
         raise SystemExit(code)

@@ -25,7 +25,7 @@ def export(session, label, sha, out, group):
     result = read(session/"result.json")
     if any(result[k] for k in ("requests","errors","denied","blocked")):
         raise ValueError("测试异常")
-    if any(e[1] not in {"sealBody","jump","level","enter","gear","fox","hero","spawn","wave","comic","charge","kill","gate","return-click","town"} for e in w["events"]):
+    if any(e[1] not in {"visible","foxAction","sealBody","jump","level","enter","gear","fox","hero","spawn","wave","comic","charge","kill","gate","return-click","town"} for e in w["events"]):
         raise ValueError("未识别的事件")
     if not any(e[1:]==["return-click",True] for e in w["events"]):
         raise ValueError("没有胜利")
@@ -117,8 +117,56 @@ def from_log(path, dest, group):
             current, sha = pending.pop(session)
             if current!=label:
                 raise ValueError("会话不匹配")
-            if label!="pixels":
+            if label not in ("pixels","sealPixels"):
                 export(sessions/session,label,sha,dest,group)
+
+
+def seal_windows(w):
+    """从日志调用后第一个严格晚于触发时刻的帧终点起，取两个间隔。"""
+    frames = w["frames"]
+    i = 0
+    peaks = []
+    for tick in w.get("sealTicks", []):
+        while i<len(frames) and frames[i][0]<=tick:
+            i += 1
+        if i+1>=len(frames):
+            raise ValueError("咒印触发窗口未采全")
+        peaks.append(max(frames[i][1],frames[i+1][1]))
+    return peaks
+
+
+def table(folder):
+    """只汇总同一构建各一场的全开三关，拒绝残缺、混版和重复场次。"""
+    rows = []
+    builds = set()
+    for path in sorted(folder.glob("run-*.json.gz")):
+        w = json.loads(gzip.decompress(path.read_bytes()))
+        if w["mode"] != "full":
+            raise ValueError("需要全开组")
+        builds.add(w["sha"])
+        phases = {row["phase"]:row for row in summarize(w)}
+        game, clear = phases["整局"], phases["清怪"]
+        peaks = seal_windows(w)
+        rows.append(dict(关卡=w["dungeon"], 会话=w["session"], 构建=w["sha"],
+                         进场ms=phases["加载"]["durationMs"], 整局ms=game["durationMs"],
+                         FPS=game["fps"], low1=game["low1"], 中位ms=game["medianMs"],
+                         P95ms=game["p95Ms"], P99ms=game["p99Ms"], 清怪ms=clear["durationMs"],
+                         清怪超100ms=clear["gt100"], 每分钟超100ms=round(clear["gt100"]*60000/clear["durationMs"],2),
+                         清怪FPS=clear["fps"], 清怪low1=clear["low1"], 咒印次数=w["seal"],
+                         咒印两帧超100ms次数=sum(v>100 for v in peaks) if peaks else "未获取",
+                         咒印两帧最慢ms=max(peaks,default="未获取"),
+                         平均核数=game["cores"], 峰值工作集MiB=game["rssMiB"], 峰值私有MiB=game["privateMiB"],
+                         GPU峰值百分比=game["gpuPeak"] or "未获取"))
+    if len(builds)!=1 or sorted(row["关卡"] for row in rows)!=[2054,2067,2126]:
+        raise ValueError("缺关、重复或混用构建")
+    rows.sort(key=lambda row:row["关卡"])
+    with (folder/"summary.csv").open("w",encoding="utf-8-sig",newline="") as f:
+        writer = csv.DictWriter(f,fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    print("关卡  整局FPS  1%low  清怪>100ms/分钟  进场ms")
+    for row in rows:
+        print("{关卡}  {FPS:7.2f}  {low1:5.2f}  {每分钟超100ms:15.2f}  {进场ms:6}".format(**row))
 
 
 if __name__=="__main__":

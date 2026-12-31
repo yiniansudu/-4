@@ -9,7 +9,24 @@
 ```powershell
 $tool = 'analysis/回归检查/wing'
 $save = 'E:/独立测试/哪吒副本.json'
-$build = '造梦西游4/game-1b0bc82929afced7.swf'
+# 默认从 Start-Game.cs 取当前探索版。只传隔离副本就会顺序跑城西、三才、四象。
+python -B -X utf8 "$tool/measure.py" --profile $save
+# 下轮可用 --reverse 反向采样，也可用 --build 指定独立、无探针的构建。
+python -B -X utf8 "$tool/measure.py" --profile $save --reverse
+# 单独验证明王咒印。此项不计入整局数据。
+python -B -X utf8 "$tool/measure.py" --profile $save sealPixels
+```
+
+默认三关只有全部通过才输出控制台表和 `sandbox/wing-ZaomengRegression-编号/summary.csv`。同目录下的三份 `run-*.json.gz` 可用 stats.py 复算。换版本时按 A 正序、B 反序、B 正序、A 反序分批运行，全程保持同一副本和驱动，不要混用诊断版或减特效组。每个批次逐局汇总，记录整局 FPS、1% low、中位帧时间、P95/P99、进场、清怪慢帧频率、进程 CPU 和内存。GPU 计数器全零或缺失时汇总为“未获取”。退出码非零时查看打印的私桌日志和会话编号，保留失败记录。显式指定单关或像素检查沿用旧模式，不生成三关表。
+
+- 全开组还核对显示开关、刑天之翼资源加载、出战狐狸技能动作、无双状态及明王咒印技能 9300320 日志。临时驱动在接收已有触发日志时读取 getTimer，缓存在内存中，退出时写入 sealTicks。取终点严格晚于触发时刻的前两个帧间隔，每次触发用其中较大值判断是否超过 100 ms。包含同帧其他工作，不能视为技能净耗时。旧日志不回填。
+- sealPixels 在沙盒中独占新建两份同字节参照，使用不同路径走原有解码逻辑。独立 DragonFactory 加载并用 BitmapData.compare 比较整图，再以 30 Hz 逐帧中点比较 idle、effect1 和五段技能的本地矩形与透明底绘制像素。结束后移除本次参照。动作清单为 v57.3 资源，换素材要重新核验帧数。该测试不代表屏幕合成、缩放或帧时序检查。
+- 74 项标准回归另行在仓库根目录执行 `python -B -X utf8 analysis/回归检查/run.py --version explore --jobs 1`。核对报告中的构建哈希、74 个检查 ID、通过数和保护路径。
+
+指定历史构建和原有单项组合的示例如下。先将对应构建保存在隔离目录。
+
+```powershell
+$build = 'E:/独立测试/game-1b0bc82929afced7.swf'
 python -B -X utf8 "$tool/timelines.py"
 python -B -X utf8 "$tool/measure.py" --profile $save --build $build pixels 2054:full 2067:full 2126:full
 ```

@@ -3,6 +3,8 @@ private var logWing:Array=[];
 private var traceWing:Array=[];
 private var stopWing:Boolean;
 private var liveWing:Boolean;
+private var foxType:Class;
+private var foxActions:Object={};
 private var actions:int;
 private var charged:Boolean;
 private var debugWing:Boolean;
@@ -28,11 +30,17 @@ private function sendInput(code:int,down:Boolean):void {
    if(code) (stage.focus || this.game).dispatchEvent(new KeyboardEvent(down?"keyDown":"keyUp",true,true,0,code));
 }
 private function markStep(a:Array):void {
+   if(a[1]=="sealPixels"){sealNext();return;}
    if(a[1]=="pixels"){pendingAssets=a[2];checkNext();return;}
    if(a[1]=="notify" && a[2]=="cmdCreateBattle"){
       manager=domain.getDefinition("models.managers.BattleModelManager")["getIns"]();
       roleType=domain.getDefinition("viewers.entitys.man.RoleEntity") as Class;
+      foxType=domain.getDefinition("viewers.entitys.man.pets.P2002030") as Class;
       wingStart=getTimer(); targetLevel=int(a[3]); debugWing=a[4]; without=a[5];
+      if(without=="full"){
+         var view:Object=domain.getDefinition("models.managers.RecordNewManager")["getIns"]();
+         logWing.push([wingStart,"visible",view.showWing,view.showZhouYin,view.showZhouYinSkill]);
+      }
       if(without=="sealBody"){
          var prefs:Object=domain.getDefinition("models.managers.RecordNewManager")["getIns"]();
          prefs.showZhouYin=1;
@@ -48,7 +56,7 @@ private function flushPerf():void {
       var t:Object=domain.getDefinition("devlocal.BenchTrace");
       dump("times.json",JSON.stringify(t.data.slice(0,t.cursor)));
    }
-   dump("wing.json",JSON.stringify({events:logWing,trace:traceWing,ws:status,clock:clocks}));
+   dump("wing.json",JSON.stringify({events:logWing,trace:traceWing,ws:status,clock:clocks,sealTicks:fileHandler.sealTicks}));
 }
 private function sampleFrame(now:int):void {
    if(!wingStart || stopWing) return;
@@ -58,7 +66,16 @@ private function drive(now:int):void {
    var p:Object,u:Object,a:Object,l:Object=manager.levelInfo;
    var level:int=l?l.id:-1;
    if(lastLevel!=level) {logWing.push([now,"level",level]);lastLevel=level;}
-   for each(a in manager.getCamp1()) if(a is roleType){p=a;break;}
+   for each(a in manager.getCamp1()){
+      if(!p && a is roleType)p=a;
+      if(a is foxType && a.display && a.display.stage){
+         var act:int=a.currentActionState;
+         if(!foxActions[act]){
+            foxActions[act]=true;
+            logWing.push([now,"foxAction",act]);
+         }
+      }
+   }
    var units:Array=[];
    var closest:Number=1e8,dx:Number=0,dy:Number=0;
    for(var prev:Object in prevUnits) {
