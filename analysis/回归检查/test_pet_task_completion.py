@@ -13,6 +13,105 @@ import round_five
 import run
 
 
+def check_kill_progress(result):
+    """Exercise separate kill reports without simulating a victory or claim."""
+    game, digest = run.copy_build(run.prepare(), "explore")
+    result.update(build=game, sha256=digest, sessions=[])
+
+    def seed(fixture):
+        data = fixture[0]["data"]
+        data["p1"]["level"] = 75
+        data["oldTasks"] = [dict(taskId=i, num=1) for i in range(1,31)]
+        data["curTasks"] = [dict(taskId=31, taskState=0, taskData=dict(
+            dungeonCnt=0, mobKilled=0, collectedNum=0, killedList=initial,
+            killListString="战胜暑寒大王"))]
+
+    for label, initial, batches in (
+        ("partial", ["1",0,0,0,0], [([], [1,0]), ([3371,3371], [1,0]), ([3372], [1,1])]),
+        ("fresh", [0]*5, [([3372], [0,1]), ([3372], [0,1]), ([3371], [1,1])]),
+    ):
+        steps = [[11500+i*500,"main-flow",label+str(i),"hanshan","kills",ids]
+                 for i,(ids,_) in enumerate(batches)]
+        path = run.native(game, run.profile(seed), run.BASE + steps + [[13700,"exit"]])
+        result["sessions"].append(path.name)
+        run.result_ok(path)
+        assert run.load(path / "process.json")["exit"] == 0
+        result[label] = []
+        for i,(_,expected) in enumerate(batches):
+            obs = run.get_obs(path, label+str(i))
+            task, = [t for t in obs["active"] if t["taskId"] == 31]
+            live, = [t for t in obs["live"] if t[0] == 31]
+            got = task["taskData"]["killedList"][:2]
+            assert got == expected == live[2][:2]
+            assert live[1] == task["taskState"] == int(expected == [1,1])
+            if task["taskState"] == 0:
+                assert obs["early"] == 400
+            result[label].append([got,task["taskState"]])
+
+
+def check_hanshan(result):
+    game, digest = run.copy_build(run.prepare(), "explore")
+    result.update(build=game, sha256=digest, sessions=[])
+
+    def seed(fixture):
+        data = fixture[0]["data"]
+        data["p1"]["level"] = 75
+        data["areaId"] = 1
+        data["copyHistory"].extend(dict(id=i, num=1, level=1) for i in range(3,32))
+        data["oldTasks"] = [dict(taskId=i, num=1) for i in range(1,31)]
+        data["curTasks"] = [dict(taskId=i, taskState=0, taskData=dict(
+            dungeonCnt=0, mobKilled=0, collectedNum=0, killedList=([0]*5 if i != 31 else ["1",0,0,0,0]),
+            killListString="战胜暑寒大王" if i == 31 else "战胜四象祖巫")) for i in (100003,31)]
+
+    profile = run.profile(seed)
+
+    def visit(steps):
+        path = run.native(game, profile, run.BASE + steps)
+        result["sessions"].append(path.name)
+        run.result_ok(path)
+        assert run.load(path / "process.json")["exit"] == 0
+        return path
+
+    path = visit([[11500,"click","btn_rw"],[12900,"main-flow","before","hanshan"],
+                  [13400,"click","btn_gobattle"],[15000,"hanshan-run"],
+                  [23000,"shot"],[116000,"shot"],[129000,"click","btn_fhdt"],
+                  [133500,"click","btn_rw"],[135000,"main-flow","ready","hanshan"],
+                  [135500,"shot"],[136000,"click","btn_getreward"],
+                  [138000,"main-flow","reward","hanshan","retry"],[138500,"shot"],[139500,"exit"]])
+    log = run.log(path)
+    before, ready, reward = [run.get_obs(path, key) for key in ("before","ready","reward")]
+    assert before["go"] and not before["claim"] and before["main"] == [31]
+    assert "click btn_gobattle " in log and "assets/map/hanshanpoV2.dat" in log
+    assert "HILLS mob=3371 screen=5" in log and "HILLS mob=3372 screen=5" in log
+    assert "HILLS exit " in log and 'scene.copyHandler.finishDungeon {"dungeonId":31}' in log
+    assert re.search(r"_finishCopy\.killMonsters=[^\n]*,3371,3372",log)
+    assert ready["clears"] == before["clears"] + 1 and "click btn_fhdt " in log
+    assert ready["main"] == [31] and ready["claim"] and not ready["go"]
+    task, = [row for row in ready["active"] if row["taskId"] == 31]
+    assert task["taskState"] == 1 and task["taskData"]["killedList"][:2] == [1,1]
+    assert [x[1] for x in ready["live"] if x[0] == 31] == [1]
+    assert "click btn_getreward " in log and reward["duplicate"] == reward["repeat"] == 400
+    assert log.count('联网接口获取: scene.taskHandler.startTask {"taskId":32}') == 1
+    items = ("106100002","145300001")
+    def delta(obs):
+        return [obs[k] - ready[k] for k in ("spirit","exp")] + [
+            obs["items"].get(i,0) - ready["items"].get(i,0) for i in items]
+
+    def verify(obs):
+        assert obs["main"] == [32] and len(obs["rows"]) == 1 and "万化天气" in obs["rows"][0]
+        assert [row["num"] for row in obs["history"] if row["taskId"] == 31] == [1]
+        assert sorted(row["taskId"] for row in obs["active"]) == [32,100003]
+        assert delta(obs) == [111000,510000,1,1], delta(obs)
+
+    verify(reward)
+    reload_path = visit([[11500,"click","btn_rw"],[13200,"main-flow","reload","hanshan"],[14100,"exit"]])
+    reloaded = run.get_obs(reload_path, "reload")
+    verify(reloaded)
+    result.update(progress=task, cleared=ready["clears"], next=reloaded["main"],
+                  rewardDelta=delta(reward), persisted=delta(reloaded),
+                  duplicate=reward["duplicate"], repeat=reward["repeat"])
+
+
 def check_flow(result):
     game, digest = run.copy_build(run.prepare(), "explore")
     result.update(build=game, sha256=digest, sessions=[])
@@ -203,7 +302,11 @@ if len(sys.argv) >= 2 and sys.argv[1].startswith(desk.PREFIX):
     name = sys.argv[1]
     result = {"desktop": name}
     try:
-        if "--main-flow" in sys.argv:
+        if "--kill-progress" in sys.argv:
+            check_kill_progress(result)
+        elif "--hanshan" in sys.argv:
+            check_hanshan(result)
+        elif "--main-flow" in sys.argv:
             check_flow(result)
         else:
             (check_main if "--main-task" in sys.argv else check)(result)

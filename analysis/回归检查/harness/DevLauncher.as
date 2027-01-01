@@ -1061,6 +1061,50 @@ package
             });
             petFacade.sendNotification("cmdRequestServer",petRewardRequest);
          }
+         if(a[1] == "hanshan-run") {
+            // Drive only the anonymous AIR instance. Let normal spawning, death,
+            // drops and victory notifications produce the task progress.
+            var hsBattle:Object = domain.getDefinition("models.managers.BattleModelManager")["getIns"]();
+            var hsTicks:int = 0;
+            var hsBossDown:int = 0;
+            var hsDirection:int = 68;
+            var hsTimer:uint = setInterval(function():void {
+               if(++hsTicks > 560 || (hsTicks > 30 && (!hsBattle.levelInfo || hsBattle.levelInfo.id != 31))) {
+                  clearInterval(hsTimer);
+                  (stage.focus || game).dispatchEvent(new KeyboardEvent("keyUp",true,true,0,hsDirection));
+                  return;
+               }
+               if(!hsBattle.levelInfo || hsBattle.levelInfo.id != 31) return;
+               var heroes:* = hsBattle.getCamp1();
+               if(!heroes || !heroes.length) return;
+               if(hsTicks % 8 == 1) fileHandler.note("HILLS " + hsBattle.nowScreen + " x=" + heroes[0].position.x);
+               if(hsBossDown && hsTicks - hsBossDown > 18 && heroes[0].getInGateWay()) {
+                  fileHandler.note("HILLS exit x=" + heroes[0].position.x);
+                  clearInterval(hsTimer);
+                  (stage.focus || game).dispatchEvent(new KeyboardEvent("keyUp",true,true,0,hsDirection));
+                  heroes[0].handKey(87,1);
+                  setTimeout(function():void {
+                     if(heroes.length && heroes[0]) heroes[0].handKey(87,0);
+                  },300);
+                  return;
+               }
+               if(hsBossDown && (heroes[0].position.x > 4935 || heroes[0].position.x < 4770)) {
+                  (stage.focus || game).dispatchEvent(new KeyboardEvent("keyUp",true,true,0,hsDirection));
+                  hsDirection = heroes[0].position.x > 4935 ? 65 : 68;
+               }
+               (stage.focus || game).dispatchEvent(new KeyboardEvent("keyDown",true,true,0,hsDirection));
+               var enemies:Array = [];
+               for each(var enemy:Object in hsBattle.getCamp2()) {
+                  if(enemy && enemy.userVo && !enemy.isDie && [3367,3368,3369,3371,3372].indexOf(enemy.userVo.charID) >= 0)
+                     enemies.push(enemy);
+               }
+               for each(var foe:Object in enemies) {
+                  fileHandler.note("HILLS mob=" + foe.userVo.charID + " screen=" + hsBattle.nowScreen);
+                  if(foe.userVo.charID == 3372) hsBossDown = hsTicks;
+                  foe.goToDieNoKillBySelf();
+               }
+            },200);
+         }
          if(a[1] == "main-flow") {
             var flowSave:Object = domain.getDefinition("LocalServerMethod")["curSave"];
             var flowPlayer:Object = domain.getDefinition("models.managers.UserModelManager")["getIns"]().getCurretPlayerInfo();
@@ -1071,6 +1115,26 @@ package
             var flowData:Object = {active:flowSave.curTasks, history:flowSave.oldTasks, live:[], main:[],
                spirit:flowSave.spirit, rows:[], panel:!!flowPanel,
                claim:!!find(flowPanel,"btn_getreward")};
+            if(a[3] == "hanshan") {
+               var hsCopy:Class = domain.getDefinition("LocalServerCopyHandler") as Class;
+               if(a[4] == "kills") {
+                  hsCopy["syncDropInfo1"]({killMonsters:a[5]});
+                  if(flowSave.curTasks[0].taskState == 0)
+                     flowData.early = hsCopy["handoverTask"]({taskId:31}).code;
+               }
+               if(a[4] == "retry") {
+                  flowData.duplicate = hsCopy["handoverTask"]({taskId:31}).code;
+                  flowData.repeat = hsCopy["startTask"]({taskId:31}).code;
+               }
+               flowData.exp = flowSave.p1.experience;
+               flowData.items = {};
+               for each(var hsItem:Object in flowSave.itemsBag.items)
+                  flowData.items[hsItem.id] = hsItem.count;
+               flowData.go = !!find(flowPanel,"btn_gobattle");
+               flowData.clears = 0;
+               for each(var hsClear:Object in flowSave.copyHistory)
+                  if(hsClear.id == 31) flowData.clears = hsClear.num;
+            }
             for each(var flowInfo:Object in flowPlayer.taskListVo.taskInfoVos)
                flowData.live.push([flowInfo.taskId,flowInfo.taskState,flowInfo.taskDataVo.killedList]);
             for each(var flowMain:Object in domain.getDefinition("modules.task.model.TaskModelManager")["getIns"]().getMainTaskVos())

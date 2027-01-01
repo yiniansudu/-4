@@ -93,7 +93,7 @@ package
          if(param.killMonsters)
          {
             LocalHold.showMsg("更新任务");
-            checkTask(param.killMonsters);
+            checkTask(param.killMonsters,true);
          }
          if(param.killMonsters && param.copyId)
          {
@@ -261,7 +261,35 @@ package
          LocalHold.saveDataAll();
       }
       
-      public static function checkTask(ids:Array = null) : *
+      // Type 3 main quests store a count per monster, not a single mobKilled.
+      // Each sync contains the whole run. Scan it independently per objective
+      // and cap counts so a repeated sync cannot count the same kills twice.
+      private static function updateMainKills(task:Object, config:Object, kills:Array) : void
+      {
+         var targets:Array = config.targetIdList.split(";");
+         var needed:Array = config.targetNumList.split(";");
+         if(!task.taskData || targets.length != needed.length) return;
+         var counts:Array = task.taskData.killedList as Array;
+         if(!counts) return;
+         var complete:Boolean = true;
+         for(var i:int = 0; i < targets.length; i++)
+         {
+            var target:int = int(targets[i]);
+            var required:int = int(needed[i]);
+            if(target <= 0 || required <= 0) return;
+            var hits:int = 0;
+            for each(var id:int in kills)
+            {
+               if(id == target && ++hits >= required) break;
+            }
+            // Older saves used the string returned by split, e.g. "1".
+            counts[i] = int(Math.min(required,Math.max(int(counts[i]),hits)));
+            if(counts[i] < required) complete = false;
+         }
+         if(complete) task.taskState = 1;
+      }
+
+      public static function checkTask(ids:Array = null, monsterSync:Boolean = false) : *
       {
          var curSave:Object = LocalServerMethod.curSave;
          var i:int = 0;
@@ -335,6 +363,10 @@ package
                         j++;
                      }
                   }
+               }
+               else if(taskConfig.taskClass == 0 && taskConfig.taskType == 3)
+               {
+                  if(monsterSync) updateMainKills(task,taskConfig,ids);
                }
                else
                {
