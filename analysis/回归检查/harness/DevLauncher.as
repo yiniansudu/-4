@@ -1351,6 +1351,54 @@ package
                " controls=" + layoutData.controls.length + " bitmaps=" + layoutData.bitmaps.length +
                " denied=" + layoutData.denied);
          }
+         if(a[1] == "percent-text") {
+            var pctView:Object = find(stage,"modules.skill.view::PassiveSkillView");
+            var pctSkill:Object = domain.getDefinition("modules.skill.model.SkillUpgradeModel")["getIns"]().getSkillLev(10003);
+            var pctAttr:Object = domain.getDefinition("modules.utils.AttributeValue");
+            var pctRole:Object = domain.getDefinition("models.managers.UserModelManager")["getIns"]().getCurretPlayerInfo().currentUserVo;
+            var pctSave:Object = domain.getDefinition("LocalServerMethod")["curSave"];
+            var pctBefore:String = JSON.stringify(pctSave);
+            var pctOriginal:String = pctSkill.attributeV;
+            var pctValues:Array = pctOriginal.split(";");
+            var pctRow:DisplayObject = find(stage,"pskill3");
+            var pctData:Object = {nativeText:collectText(pctRow), before:[pctRole.critical,pctRole.allcritical]};
+            try {
+               pctValues[5] = "0.070000000003";
+               pctValues[6] = "0.0725";
+               pctSkill.attributeV = pctValues.join(";");
+               pctView.refreshLevels();
+               pctData.injected = collectText(pctRow);
+               pctView.skillItems[2].setData(10003,0);
+               pctData.unlearned = collectText(pctRow);
+               pctView.skillItems[2].setData(10003,10);
+               pctData.maxLevel = collectText(pctRow);
+            } finally {
+               pctSkill.attributeV = pctOriginal;
+               pctView.refreshLevels();
+            }
+            pctData.restored = collectText(pctRow);
+            pctData.percent = [];
+            for each(var pctValue:Number in [0.070000000003,0.0725,0.29,0.0001,-0.07005,0,1,1.25,0.1+0.2])
+               pctData.percent.push(pctAttr.attributeToPercent("critical",pctValue));
+            pctData.flat = pctAttr.attributeToPercent("atk",7.25);
+            var pctItem:Object = {id:0,critical:0.070000000003};
+            pctData.whole = {};
+            var pctEquipment:Object = {id:0,critical:0.070000000003,dodge:0.29,hit:0.1+0.2,
+                                       magRes:0.07,reduceMagDef:0.08,toughness:0.09};
+            for each(var pctStat:Object in pctAttr.getNameValues(pctEquipment))
+               pctData.whole[pctStat.numName] = pctStat.num;
+            for each(var pctField:Object in pctAttr.getNameValuesNumber(pctItem))
+               if(pctField.numName == "critical") pctData.raw = pctField.num;
+            if(domain.hasDefinition("modules.utils.PercentText")) {
+               var pctFormat:Object = domain.getDefinition("modules.utils.PercentText");
+               pctData.points = [pctFormat.points(7.0000000003),pctFormat.points(7.005),pctFormat.points(-0.001)];
+               for each(pctField in pctAttr.getDisplayValues({id:0,critical:"0.070000000003;0.0725"}))
+                  if(pctField.numName == "critical") pctData.range = pctField.num;
+            }
+            pctData.after = [pctRole.critical,pctRole.allcritical];
+            pctData.sameSave = pctBefore == JSON.stringify(pctSave);
+            dump("obs-" + a[2] + ".json",JSON.stringify(pctData));
+         }
          if(a[1] == "map-light") {
             var mapView:Object = find(stage,"viewers.container::TownMap");
             var mapRows:Array = [];

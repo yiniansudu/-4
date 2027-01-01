@@ -21,7 +21,7 @@ python -B -X utf8 analysis/回归检查/run.py --case TASK --case SAVE
 - 无法归类的路径逐条提示。有匹配项时继续运行匹配项。没有匹配项时退出 2，不启动游戏。Git 参数错误退出 2。三种筛选互斥，均可配合 `--list` 预览。省略筛选才按原规则执行全量。
 - 自动运行结束可搜索 `case=` 读取一行摘要，含编号、通过、失败、跳过（未执行）、阻塞、保护变化数和 JSON 路径。跳过只统计所选范围内的未执行项。
 
-### 主线、地图和顶栏专项
+### 主线、地图、属性显示和顶栏专项
 
 以下专项独立于标准编号。逐条串行执行，保留报告和会话数据。
 
@@ -32,6 +32,7 @@ python -B -X utf8 analysis/回归检查/test_pet_task_completion.py --hanshan
 python -B -X utf8 analysis/回归检查/test_pet_task_completion.py --kill-progress
 python -B -X utf8 analysis/回归检查/test_pet_task_completion.py
 python -B -X utf8 analysis/回归检查/map_light.py --worlds
+python -B -X utf8 analysis/回归检查/test_percent.py
 python -B -X utf8 analysis/回归检查/caption_bounds.py
 python -B -X utf8 -m unittest discover -s analysis/回归检查 -p test_window_activation.py
 ```
@@ -42,6 +43,7 @@ python -B -X utf8 -m unittest discover -s analysis/回归检查 -p test_window_a
 - 主线专项在 75 级匿名档中放入任务 30 的未完成和完成记录，检查重复接取后任务列表、领取、再次接取及重启。无参数时沿用 100006–100009 等六项次数和奖励检查。
 - 地图专项模拟前 29 关通关，采集苍梧渊及北俱芦洲按钮各 14 帧，比较同帧有无外发光时的像素，核对悬停、移出和返回。可加 `--stable` 记录 5aa77d53 的无附加光晕基线。
 - `map_light.py --worlds` 在原地图专项后补测七个世界图标。先按过完 31 的进度检查北俱芦洲 23 帧、悬停与移出、返回及冻天按钮，再以六个大陆各留一关的匿名进度和全通进度检查覆盖范围。须弥山是城镇入口。
+- `test_percent.py` 读取匿名角色 6 级狂暴的当前、下级效果和背包暴击文字，临时在测试进程中替换预览输入并恢复。检查百分比区间、装备和称号共用的六种整数属性、未学习和满级、融合读取精度、角色暴击和存档快照。仅复现旧探索包 b61164b6 时加 `--baseline`。
 - 窗口单测覆盖探索版原生标题的配置隔离、缩放时不叠加第二顶栏、最大化和切换失败后的样式恢复。
 - 顶栏专项检查原有独立顶栏路径，在私有桌面使用真实 Win32 测试窗口及模拟的 Magpie 目标矩形和 DPI 数值。涵盖放大、缩小、尺寸切换、全屏收放和后台稳定性。未启动真实 Magpie 或切换物理显示器。
 
