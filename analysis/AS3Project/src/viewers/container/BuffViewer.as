@@ -1,5 +1,6 @@
 package viewers.container
 {
+   import modules.utils.PercentText;
    import flash.events.MouseEvent;
    import models.managers.BuffModelManager;
    import models.managers.BuffSceneManager;
@@ -69,7 +70,7 @@ package viewers.container
          {
             if(BuffModelManager.getIns().typeIsPercent(_loc6_.vo.isPercent))
             {
-               _loc5_ = _loc5_.split("{")[0] + int(getbuffValue(_loc6_.vo.buffEffect) * 100) + "%";
+               _loc5_ = _loc5_.split("{")[0] + PercentText.ratio(getbuffValue(_loc6_.vo.buffEffect));
             }
             else
             {

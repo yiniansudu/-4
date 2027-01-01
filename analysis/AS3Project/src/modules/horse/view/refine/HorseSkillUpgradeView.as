@@ -1,5 +1,6 @@
 package modules.horse.view.refine
 {
+   import modules.utils.PercentText;
    import flash.text.TextField;
    import models.vo.horse.HorseInfoVo;
    import models.vo.horse.HorseSkillLevVo;
@@ -110,8 +111,8 @@ package modules.horse.view.refine
                this.shows(["btn_upgrade","btn_upgrade_more","arrow"]);
                txtLevel.text = "坐骑等级到达：" + _loc1_.horseLev;
                txtConsume.text = "消耗妖灵花：" + needNum;
-               txtCurr.text = _loc6_.skillPower + "%";
-               txtNext.text = _loc1_.skillPower + "%";
+               txtCurr.text = PercentText.points(_loc6_.skillPower);
+               txtNext.text = PercentText.points(_loc1_.skillPower);
                txtDownTip.text = "技能强度提升：";
                txtDownTip.x = 247;
             }
@@ -122,7 +123,7 @@ package modules.horse.view.refine
                txtConsume.text = "";
                txtCurr.text = "";
                txtNext.text = "";
-               txtDownTip.text = "技能强度：" + _loc6_.skillPower + "%";
+               txtDownTip.text = "技能强度：" + PercentText.points(_loc6_.skillPower);
                txtDownTip.x = 388;
             }
             myNum = Unify.getItemNumById(_loc6_.itemId);

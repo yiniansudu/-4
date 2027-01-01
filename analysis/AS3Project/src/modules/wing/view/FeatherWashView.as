@@ -444,6 +444,7 @@ import modules.basic.BasicView;
 import modules.utils.AttributeValue;
 import modules.utils.CreateComponent;
 import modules.utils.MaterialManager;
+import modules.utils.PercentText;
 import modules.utils.prop.Prop;
 import modules.utils.prop.PropBody;
 import modules.wing.model.WingModelManager;
@@ -743,11 +744,12 @@ class TargetProp extends BasicView
             while(_loc7_ < _loc5_.length)
             {
                _loc11_ = _loc5_[_loc7_];
+               _loc4_ += Number(_loc11_) < 1 ? PercentText.ratio(Number(_loc11_)) : _loc11_;
+               // Keep the original comparison string for maxAttrs.
                if((Number(_loc11_)) < 1)
                {
                   _loc11_ = Number(_loc11_) * 100 + "%";
                }
-               _loc4_ += _loc11_;
                if(_loc7_ < _loc5_.length - 1)
                {
                   _loc4_ += "-";

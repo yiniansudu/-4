@@ -109,7 +109,7 @@ class ItemView extends BasicView
       txtName.text = param1.name + "Lv" + param1.lv;
       txtDesc.text = param1.describe;
       txtValue.text = "";
-      var _loc4_:Array = AttributeValue.getNameValuesNumber(param1);
+      var _loc4_:Array = AttributeValue.getDisplayValues(param1);
       _loc3_ = 0;
       while(_loc3_ < _loc4_.length)
       {

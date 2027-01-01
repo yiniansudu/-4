@@ -1,5 +1,6 @@
 package modules.pet.view.refine
 {
+   import modules.utils.PercentText;
    import flash.text.TextField;
    import models.vo.horse.HorseSkillLevVo;
    import models.vo.module.ItemVoManager;
@@ -116,8 +117,8 @@ package modules.pet.view.refine
             this.shows(["btn_upgrade","btn_upgrade_more","arrow"]);
             txtLevel.text = "宠物等级到达：" + _loc1_.horseLev;
             txtConsume.text = "消耗幻梦果：" + needNum;
-            txtCurr.text = _loc6_.skillPower + "%";
-            txtNext.text = _loc1_.skillPower + "%";
+            txtCurr.text = PercentText.points(_loc6_.skillPower);
+            txtNext.text = PercentText.points(_loc1_.skillPower);
             txtDownTip.text = "技能强度提升：";
             txtDownTip.x = 247;
          }
@@ -128,7 +129,7 @@ package modules.pet.view.refine
             txtConsume.text = "";
             txtCurr.text = "";
             txtNext.text = "";
-            txtDownTip.text = "技能强度：" + _loc6_.skillPower + "%";
+            txtDownTip.text = "技能强度：" + PercentText.points(_loc6_.skillPower);
             txtDownTip.x = 388;
          }
          myNum = Unify.getItemNumById(_loc6_.itemId);

@@ -1,5 +1,6 @@
 package org.moon
 {
+   import modules.utils.PercentText;
    import com.ywxgame.models.manager.JudgmentManager;
    import flash.display.MovieClip;
    import flash.text.TextField;
@@ -136,7 +137,7 @@ package org.moon
                   {
                      if(_loc62_.num < 1)
                      {
-                        _loc62_.num = _loc62_.num * 100 + "%";
+                        _loc62_.num = PercentText.ratio(_loc62_.num);
                      }
                      _loc8_ = _loc62_.name + "+" + _loc62_.num;
                   }
@@ -210,7 +211,7 @@ package org.moon
                         _loc62_ = _loc31_[0];
                         if(_loc62_.num < 1)
                         {
-                           _loc62_.num = _loc62_.num * 100 + "%";
+                           _loc62_.num = PercentText.ratio(_loc62_.num);
                         }
                         setTextField(_loc62_.name + _loc62_.sign + _loc62_.num,25,_loc7_,16776960,15);
                      }
@@ -490,7 +491,7 @@ package org.moon
                            setTextField("莲珠加成：",25,_loc7_ += 25,16776960,15);
                         }
                         _loc18_++;
-                        _loc32_ = "魂器" + AttributeValue.attributeToName(_loc61_.attribute) + "值增幅:" + _loc61_.attributeT1 * 100 + "%";
+                        _loc32_ = "魂器" + AttributeValue.attributeToName(_loc61_.attribute) + "值增幅:" + PercentText.ratio(_loc61_.attributeT1);
                         setTextField(_loc32_,25,_loc7_ += 25,16776960,15);
                         _loc14_.splice(_loc54_--,1);
                      }
@@ -551,7 +552,7 @@ package org.moon
             _loc32_ = "";
             if(prop.soulBeadVo.isZhu())
             {
-               _loc32_ = "魂器" + AttributeValue.attributeToName(prop.soulBeadVo.attribute) + "值增幅:" + prop.soulBeadVo.attributeT1 * 100 + "%";
+               _loc32_ = "魂器" + AttributeValue.attributeToName(prop.soulBeadVo.attribute) + "值增幅:" + PercentText.ratio(prop.soulBeadVo.attributeT1);
             }
             else if(prop.soulBeadVo.soulStoneId > 0)
             {

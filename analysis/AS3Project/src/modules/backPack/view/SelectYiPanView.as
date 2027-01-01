@@ -81,7 +81,7 @@ package modules.backPack.view
          itemVo = param1 as ItemVo;
          var _loc2_:PropVo = ItemVoManager.getIns().getPropVoById(itemVo.id);
          var _loc5_:YiPanVo = Unify.vo(_loc2_.attributeT4,"YiPan.xml");
-         array = AttributeValue.getNameValuesNumber(_loc5_);
+         array = AttributeValue.getDisplayValues(_loc5_);
          _loc6_ = 0;
          while(_loc6_ < total)
          {

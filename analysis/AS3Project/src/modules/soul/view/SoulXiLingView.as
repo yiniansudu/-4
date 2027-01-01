@@ -1,5 +1,6 @@
 package modules.soul.view
 {
+   import modules.utils.PercentText;
    import flash.display.DisplayObject;
    import flash.display.SimpleButton;
    import flash.events.MouseEvent;
@@ -207,7 +208,7 @@ package modules.soul.view
                while(_loc18_ < _loc3_.length)
                {
                   _loc4_ = _loc3_[_loc18_];
-                  _loc4_ = Math.abs(_loc4_) < 1 ? int(_loc4_ * 100) + "%" : _loc4_;
+                  _loc4_ = Math.abs(_loc4_) < 1 ? PercentText.ratio(_loc4_) : _loc4_;
                   _loc16_ += _loc4_;
                   if(_loc18_ == 0)
                   {

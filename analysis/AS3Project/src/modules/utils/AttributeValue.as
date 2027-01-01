@@ -22,15 +22,26 @@ package modules.utils
          super();
       }
       
+      // FuseView reads these strings back as numbers. Keep full precision.
       public static function getNameValuesNumber(param1:Object, param2:int = 0) : Array
       {
+         return buildValues(param1,param2,false);
+      }
+
+      public static function getDisplayValues(item:Object) : Array
+      {
+         return buildValues(item,0,true);
+      }
+
+      private static function buildValues(param1:Object, param2:int, displayOnly:Boolean) : Array
+      {
          var _loc3_:Array = [];
-         setNameValues(_loc3_,param2,"魔抗",param1,"magRes",1,true);
-         setNameValues(_loc3_,param2,"破魔",param1,"reduceMagDef",1,true);
-         setNameValues(_loc3_,param2,"命中",param1,"hit",1,true);
-         setNameValues(_loc3_,param2,"闪避",param1,"dodge",1,true);
-         setNameValues(_loc3_,param2,"暴击",param1,"critical",1,true);
-         setNameValues(_loc3_,param2,"韧性",param1,"toughness",1,true);
+         setNameValues(_loc3_,param2,"魔抗",param1,"magRes",1,true,displayOnly);
+         setNameValues(_loc3_,param2,"破魔",param1,"reduceMagDef",1,true,displayOnly);
+         setNameValues(_loc3_,param2,"命中",param1,"hit",1,true,displayOnly);
+         setNameValues(_loc3_,param2,"闪避",param1,"dodge",1,true,displayOnly);
+         setNameValues(_loc3_,param2,"暴击",param1,"critical",1,true,displayOnly);
+         setNameValues(_loc3_,param2,"韧性",param1,"toughness",1,true,displayOnly);
          setNameValues(_loc3_,param2,"生命",param1,"hpMax",1,false);
          setNameValues(_loc3_,param2,"魔法",param1,"mpMax",1,false);
          setNameValues(_loc3_,param2,"攻击",param1,"atk",1,false);
@@ -148,7 +159,7 @@ package modules.utils
          return _loc11_;
       }
       
-      private static function setNameValues(param1:Array, param2:int, param3:String, param4:Object, param5:String, param6:Number = 1, param7:Boolean = false) : void
+      private static function setNameValues(param1:Array, param2:int, param3:String, param4:Object, param5:String, param6:Number = 1, param7:Boolean = false, displayOnly:Boolean = false) : void
       {
          var _loc16_:Object = null;
          var _loc15_:Array = null;
@@ -175,7 +186,7 @@ package modules.utils
                   _loc11_ = 0;
                   while(_loc11_ < _loc15_.length)
                   {
-                     _loc8_ += getIsNumber(_loc15_[_loc11_] * 100,param7) + "%";
+                     _loc8_ += displayOnly ? PercentText.ratio(Number(_loc15_[_loc11_])) : getIsNumber(_loc15_[_loc11_] * 100,param7) + "%";
                      if(_loc11_ == 0 && _loc15_.length == 2)
                      {
                         _loc8_ += "~";
@@ -492,7 +503,7 @@ package modules.utils
                         _loc8_ = Number(_loc17_[1]);
                         if(_loc8_ > 0)
                         {
-                           _loc20_ = _loc8_ > 1 ? String(_loc8_) : int(_loc8_ * 100) + "%";
+                           _loc20_ = _loc8_ > 1 ? String(_loc8_) : PercentText.ratio(_loc8_);
                            _loc28_ = {
                               "name":_loc16_,
                               "num":_loc20_,
@@ -883,38 +894,9 @@ package modules.utils
       
       public static function attributeToPercent(param1:String, param2:Number) : String
       {
-         var _loc3_:String = null;
-         if(param1 == "magRes")
-         {
-            _loc3_ = int(param2 * 100) + "%";
-         }
-         else if(param1 == "reduceMagDef")
-         {
-            _loc3_ = int(param2 * 100) + "%";
-         }
-         else if(param1 == "hit")
-         {
-            _loc3_ = int(param2 * 100) + "%";
-         }
-         else if(param1 == "dodge")
-         {
-            _loc3_ = int(param2 * 100) + "%";
-         }
-         else if(param1 == "critical")
-         {
-            _loc3_ = int(param2 * 100) + "%";
-         }
-         else if(param1 == "toughness")
-         {
-            _loc3_ = int(param2 * 100) + "%";
-         }
-         else
-         {
-            _loc3_ = param2.toString();
-         }
-         return _loc3_;
+         return isPercent(param1) ? PercentText.ratio(param2) : param2.toString();
       }
-      
+
       public static function vipTitleBuff(param1:TitleVo) : Array
       {
          var _loc2_:BuffSceneConfigVo = null;

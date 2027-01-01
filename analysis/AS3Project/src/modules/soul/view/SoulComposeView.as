@@ -1,5 +1,6 @@
 package modules.soul.view
 {
+   import modules.utils.PercentText;
    import com.greensock.TweenMax;
    import flash.text.TextField;
    import models.managers.ClickRoleHead;
@@ -189,7 +190,7 @@ package modules.soul.view
          }
          txtCurr.htmlText = TipsManager.align(_loc6_);
          txtMoney.text = "消耗：" + vo.consumeSpirit + "灵魂";
-         txtPro.text = "成功率：" + int(vo.probability * 100) + "%";
+         txtPro.text = "成功率：" + PercentText.ratio(vo.probability);
          _loc10_ = [];
          _loc11_ = 1;
          while(_loc11_ < propMessage.array.length)

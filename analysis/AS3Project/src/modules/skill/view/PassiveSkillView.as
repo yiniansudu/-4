@@ -165,6 +165,7 @@ import modules.basic.BasicSprite;
 import modules.skill.model.SkillUpgradeModel;
 import modules.skill.utils.SkillConst;
 import modules.utils.CreateComponent;
+import modules.utils.PercentText;
 import org.moon.TipsManager;
 import org.moon.event.MoonEvent;
 import org.moon.sun.McButton;
@@ -315,9 +316,7 @@ class SkillItem extends BasicSprite
             }
             else
             {
-               _loc3_ *= 100;
-               _loc3_ += _loc4_[1];
-               lastvalue.text = _loc4_[0] + _loc3_;
+               lastvalue.text = _loc4_[0] + PercentText.ratio(Number(_loc3_));
             }
          }
          else if(_loc3_ == "----")
@@ -377,9 +376,7 @@ class SkillItem extends BasicSprite
             }
             else
             {
-               _loc1_ *= 100;
-               _loc1_ += _loc2_[1];
-               attvalue.text = _loc2_[0] + _loc1_;
+               attvalue.text = _loc2_[0] + PercentText.ratio(Number(_loc1_));
             }
          }
          else if(_loc1_ == "----")

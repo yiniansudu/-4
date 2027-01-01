@@ -1,5 +1,6 @@
 package modules.gameover
 {
+   import modules.utils.PercentText;
    import com.bit101.components.HBox;
    import com.game.engine.utils.SimpleTextLog;
    import com.game.net.AssetManager;
@@ -181,26 +182,26 @@ package modules.gameover
             {
                vipAdd = this.vipAddValue(lev.fu);
                vipLev = VipModelManager.getIns().vipVo.id;
-               addPre = VipModelManager.getIns().vipVo.flsBuffAdd * 100 + "%";
+               addPre = PercentText.ratio(VipModelManager.getIns().vipVo.flsBuffAdd);
                vipVal = vipAdd > 0 ? "+" + vipAdd + "（VIP" + vipLev + "加成" + addPre + "）" : "";
                gailv = Number(GameOverModelManager.getIns().getBuffEffect(lev.id + "" + lev.level,lev.fu + vipAdd));
             }
             if(lev.isFU())
             {
                timeTxt.text = "福星积分 " + lev.fu + vipVal;
-               statusTxt.text = "掉宝加成 " + int(gailv * 100) + "%";
+               statusTxt.text = "掉宝加成 " + PercentText.ratio(gailv);
                calcFuTotalScore();
             }
             else if(lev.isLU())
             {
                timeTxt.text = "禄星积分 " + lev.fu + vipVal;
-               statusTxt.text = "灵魂加成 " + int(gailv * 100) + "%";
+               statusTxt.text = "灵魂加成 " + PercentText.ratio(gailv);
                calcFuTotalScore();
             }
             else if(lev.isShou())
             {
                timeTxt.text = "寿星积分 " + lev.fu + vipVal;
-               statusTxt.text = "经验加成 " + int(gailv * 100) + "%";
+               statusTxt.text = "经验加成 " + PercentText.ratio(gailv);
                calcFuTotalScore();
             }
             else if(lev.id == 2056)
@@ -213,7 +214,7 @@ package modules.gameover
             {
                timeTxt.text = "心愿积分 " + lev.fu;
                statusTxt.text = "心愿币 " + getXyBi() + "";
-               bestTxt.text = "灵魂祝福 " + int(getXyBuff() * 100) + "%";
+               bestTxt.text = "灵魂祝福 " + PercentText.ratio(getXyBuff());
                calcXyTotalScore();
             }
             else if(lev.isSummonCL())

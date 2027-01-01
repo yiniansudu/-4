@@ -1,5 +1,6 @@
 package modules.refine.view
 {
+   import modules.utils.PercentText;
    import flash.display.MovieClip;
    import flash.display.SimpleButton;
    import flash.utils.clearTimeout;
@@ -203,7 +204,7 @@ package modules.refine.view
             if(composeVo)
             {
                mainPanel.txt_lh.text = composeVo.consumeSpirit + "";
-               mainPanel.txt_cgl.text = composeVo.probability * 100 + "%";
+               mainPanel.txt_cgl.text = PercentText.ratio(composeVo.probability);
                _loc5_ = new ItemVo();
                _loc5_.id = composeVo.id;
                _loc5_.count = 1;
@@ -337,7 +338,7 @@ package modules.refine.view
          }
          else
          {
-            mainPanel.txt_cgl.text = composeVo.probability * 100 + "%";
+            mainPanel.txt_cgl.text = PercentText.ratio(composeVo.probability);
          }
       }
       

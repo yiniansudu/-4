@@ -1,5 +1,6 @@
 package modules.utils.buff
 {
+   import modules.utils.PercentText;
    import com.game.net.AssetItem;
    import flash.events.Event;
    import flash.events.MouseEvent;
@@ -69,7 +70,7 @@ package modules.utils.buff
             {
                if(BuffModelManager.getIns().typeIsPercent(_loc4_.isPercent))
                {
-                  _loc3_ = _loc3_.split("{")[0] + int(getbuffValue(_loc4_.buffEffect) * 100) + "%";
+                  _loc3_ = _loc3_.split("{")[0] + PercentText.ratio(getbuffValue(_loc4_.buffEffect));
                }
                else
                {

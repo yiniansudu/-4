@@ -359,7 +359,7 @@ class SelectYiPanView extends BasicView
       {
          _loc4_ = Unify.vo(itemVo.id - _loc4_.level,"YiPan.xml");
       }
-      array = AttributeValue.getNameValuesNumber(_loc4_);
+      array = AttributeValue.getDisplayValues(_loc4_);
       _loc5_ = 0;
       while(_loc5_ < total)
       {
