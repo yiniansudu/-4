@@ -1293,12 +1293,12 @@ package
             var lightTarget:MovieClip = null;
             for each(var mapButton:Object in mapView.btns) {
                var mapIcon:MovieClip = mapButton.display;
-               if(mapIcon.name == "s30" || mapIcon.name == "st30") lightTarget = mapIcon;
+               if(a[5] ? mapIcon.name == a[5] : (mapIcon.name == "s30" || mapIcon.name == "st30")) lightTarget = mapIcon;
                if(a[3] && mapIcon.name == a[3]) mapIcon.dispatchEvent(new MouseEvent(a[4],true));
                var mapRect:Rectangle = mapIcon.getBounds(stage);
                var mapRow:Object = {name:mapIcon.name, frame:mapIcon.currentFrame, frames:mapIcon.totalFrames,
                   enabled:mapIcon.mouseEnabled, x:mapRect.x, y:mapRect.y, width:mapRect.width, height:mapRect.height,
-                  filters:mapIcon.filters.length, layers:[]};
+                  filters:mapIcon.filters.length, glow:mapIcon.filters.length ? mapIcon.filters[0].alpha : 0, layers:[]};
                for(var mi:int=0;mi<mapIcon.numChildren;mi++) {
                   var layer:DisplayObject = mapIcon.getChildAt(mi);
                   mapRow.layers.push([getQualifiedClassName(layer), layer is MovieClip ? MovieClip(layer).currentFrame : 0,

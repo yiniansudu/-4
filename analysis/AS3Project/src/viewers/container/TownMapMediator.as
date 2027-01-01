@@ -74,6 +74,31 @@ package viewers.container
          }
       }
       
+      // town0 stN points at the first stage of each town. Its enabled state
+      // still comes from that entrance, but the hint covers all normal sN
+      // buttons in the town resource. st2 leads to the Xumi hub, not stage 2.
+      private function hasNewWorldStage(first:int) : Boolean
+      {
+         var last:int;
+         switch(first)
+         {
+            case 1: last = 16; break;
+            case 17: last = 29; break;
+            case 30: last = 39; break;
+            case 40: last = 46; break;
+            case 47: last = 62; break;
+            case 63: last = 64; break;
+            default: return false;
+         }
+         var levels:LevelModelManager = LevelModelManager.getIns();
+         for(var id:int = first; id <= last; id++)
+         {
+            var stage:LevelConfigVO = levels.getLevelByID(id);
+            if(stage && stage.passNum == 0 && stage.getCanEnter(false)) return true;
+         }
+         return false;
+      }
+
       private function updateTown() : void
       {
          var _loc4_:int = 0;
@@ -104,7 +129,12 @@ package viewers.container
                }
                if(!(_loc3_.passNum == 0 && _loc1_ == false))
                {
-                  if(_loc3_.passNum == 0 && _loc1_)
+                  var showHint:Boolean = _loc3_.passNum == 0 && _loc1_;
+                  if(UserModelManager.getIns().townID == 0)
+                  {
+                     showHint = hasNewWorldStage(_loc2_[_loc4_].getTownID());
+                  }
+                  if(showHint)
                   {
                      _loc2_[_loc4_].showFirstCanEnter(true);
                   }
